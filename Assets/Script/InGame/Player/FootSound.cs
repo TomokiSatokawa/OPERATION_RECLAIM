@@ -25,15 +25,21 @@ namespace InGame.Player
                 MaxDistance = _distance,
                 RolloffMode = AudioRolloffMode.Logarithmic,
             };
+
+            if (_movementState == null)
+                _movementState = transform.root.GetComponentInChildren<MovementStateProvider>();
         }
 
         private void OnCollisionEnter(Collision collision)
         {
             if (collision.gameObject.CompareTag(_groundTag))
             {
+                var soundSetting = _soundData.GetFootSoundSetting(_movementState.GetState());
+                if (soundSetting == null)
+                    return;
+
                 Sound3DPlayer.Play3D(_groundSound, this.transform.position, _setting);
                 TargetPerceptionManager.HearNoise(this.transform.root, this.transform.position);
-                var soundSetting = _soundData.GetFootSoundSetting(_movementState.GetState());
                 SoundSensor.AddSoundData(this.transform.position, soundSetting.HearingRange, _myTeam);
             }
         }
@@ -43,9 +49,12 @@ namespace InGame.Player
         {
             if (other.gameObject.CompareTag(_groundTag))
             {
+                var soundSetting = _soundData.GetFootSoundSetting(_movementState.GetState());
+                if (soundSetting == null)
+                    return;
+
                 Sound3DPlayer.Play3D(_groundSound, this.transform.position, _setting);
                 TargetPerceptionManager.HearNoise(this.transform.root, this.transform.position);
-                var soundSetting = _soundData.GetFootSoundSetting(_movementState.GetState());
                 SoundSensor.AddSoundData(this.transform.position, soundSetting.HearingRange, _myTeam);
             }
         }

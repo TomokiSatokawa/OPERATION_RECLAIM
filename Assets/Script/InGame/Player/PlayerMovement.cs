@@ -27,7 +27,7 @@ public class PlayerMovement : MovementStateProvider
         if (InputService.Player.Crouching.Down)
         {
             _isCrouching = !_isCrouching;
-            _animationPlayer.SetCrouching(!_isCrouching);
+            _animationPlayer.SetCrouching(_isCrouching);
         }
     }
 
@@ -101,7 +101,7 @@ public class PlayerMovement : MovementStateProvider
             return MovementState.Idle;
         }
 
-        if (!_isCrouching)
+        if (_isCrouching)
         {
             if (IsRun)
                 return MovementState.CrouchRun;

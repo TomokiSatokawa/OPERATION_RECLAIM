@@ -575,7 +575,7 @@ CapsuleCollider:
   m_Radius: 0.27
   m_Height: 1.8179784
   m_Direction: 1
-  m_Center: {x: 0, y: 0.8835156, z: 0}
+  m_Center: {x: 0, y: 0.9100001, z: 0}
 --- !u!1 &2213979518336127090
 GameObject:
   m_ObjectHideFlags: 0
@@ -938,17 +938,25 @@ PrefabInstance:
       propertyPath: _myTeam
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3445531654755334759, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
+      propertyPath: _soundData
+      value: 
+      objectReference: {fileID: 11400000, guid: 900c0bfc64a77f04388c151bbbf65d22, type: 2}
+    - target: {fileID: 3445531654755334759, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
+      propertyPath: _movementState
+      value: 
+      objectReference: {fileID: 6196786328192379183}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.001
+      value: 0.0006
       objectReference: {fileID: 0}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.002
       objectReference: {fileID: 0}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.044
+      value: 0.022
       objectReference: {fileID: 0}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1004,17 +1012,25 @@ PrefabInstance:
       propertyPath: _myTeam
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3445531654755334759, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
+      propertyPath: _soundData
+      value: 
+      objectReference: {fileID: 11400000, guid: 900c0bfc64a77f04388c151bbbf65d22, type: 2}
+    - target: {fileID: 3445531654755334759, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
+      propertyPath: _movementState
+      value: 
+      objectReference: {fileID: 6196786328192379183}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.001
+      value: -0.0006
       objectReference: {fileID: 0}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.002
       objectReference: {fileID: 0}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.044
+      value: 0.022
       objectReference: {fileID: 0}
     - target: {fileID: 6243673104410583695, guid: d46b81756b3966e469297e14d2a8bb87, type: 3}
       propertyPath: m_LocalRotation.w

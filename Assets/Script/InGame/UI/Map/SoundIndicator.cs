@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using CoreKit.ObjectPool;
 using InGame.Bot.Perception;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace InGame.UI.Map
 {
@@ -16,36 +18,64 @@ namespace InGame.UI.Map
         [SerializeField] private Camera _mapCamera;
         [SerializeField] private PinData _pinData;
 
-        private void Start()
+        private readonly List<MapTarget> _mapTargets = new();
+
+        private void Awake()
+        {
+            if (_mapCamera != null && _mapRect != null)
+                _mapTargets.Add(new MapTarget(_mapCamera, _mapRect));
+
+            var cameras = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var images = UnityEngine.Object.FindObjectsByType<RawImage>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+            foreach (var camera in cameras)
+            {
+                if (camera == _mapCamera || camera.targetTexture == null)
+                    continue;
+
+                foreach (var image in images)
+                {
+                    if (image.texture != camera.targetTexture)
+                        continue;
+
+                    _mapTargets.Add(new MapTarget(camera, image.rectTransform));
+                    break;
+                }
+            }
+        }
+
+        private void OnEnable()
         {
             SoundSensor.OnAddSound += OnAddSound;
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             SoundSensor.OnAddSound -= OnAddSound;
         }
 
-        /// <summary>
-        /// World座標をマップUI上のanchoredPositionに変換する
-        /// </summary>
-        private Vector2 WorldToMapPosition(Vector3 worldPosition)
+        private static Vector2 WorldToMapPosition(Camera mapCamera, RectTransform mapRect, Vector3 worldPosition)
         {
-            Vector3 viewport = _mapCamera.WorldToViewportPoint(worldPosition);
-            var size = _mapRect.rect.size;
+            Vector3 viewport = mapCamera.WorldToViewportPoint(worldPosition);
+            var size = mapRect.rect.size;
             return new Vector2((viewport.x - 0.5f) * size.x, (viewport.y - 0.5f) * size.y);
         }
 
-        /// <summary>
-        /// World座標の半径をマップUI上の半径に変換する
-        /// </summary>
-        private float WorldToMapRadius(Vector3 worldCenter, float worldRadius)
+        private static float WorldToMapRadius(Camera mapCamera, RectTransform mapRect, Vector3 worldCenter, float worldRadius)
         {
-            var edge = worldCenter + _mapCamera.transform.right * worldRadius;
-            return Vector2.Distance(WorldToMapPosition(worldCenter), WorldToMapPosition(edge));
+            var edge = worldCenter + mapCamera.transform.right * worldRadius;
+            return Vector2.Distance(
+                WorldToMapPosition(mapCamera, mapRect, worldCenter),
+                WorldToMapPosition(mapCamera, mapRect, edge));
         }
 
         private void OnAddSound(SoundSensor.SoundData sound)
+        {
+            foreach (var mapTarget in _mapTargets)
+                DisplaySound(sound, mapTarget);
+        }
+
+        private void DisplaySound(SoundSensor.SoundData sound, MapTarget mapTarget)
         {
             var indicator = _poolManager.Get(_prefab);
             if (indicator == null)
@@ -55,14 +85,26 @@ namespace InGame.UI.Map
             }
 
             var rect = indicator.transform as RectTransform;
-            rect.SetParent(_content, false);
+            rect.SetParent(mapTarget.Camera == _mapCamera ? _content : mapTarget.Rect, false);
 
-            var radius = WorldToMapRadius(sound.Position, sound.Radius);
-            rect.anchoredPosition = WorldToMapPosition(sound.Position);
+            var radius = WorldToMapRadius(mapTarget.Camera, mapTarget.Rect, sound.Position, sound.Radius);
+            rect.anchoredPosition = WorldToMapPosition(mapTarget.Camera, mapTarget.Rect, sound.Position);
             rect.sizeDelta = Vector2.one * radius * 2f;
 
             var tracker = indicator.GetCustomComponent<MapPinTracker>();
-            tracker.Initialize(_mapCamera, new FixedPositionMapPin(_pinData, sound.Position), _mapRect, _pinData);
+            tracker.Initialize(mapTarget.Camera, new FixedPositionMapPin(_pinData, sound.Position), mapTarget.Rect, _pinData);
+        }
+
+        private readonly struct MapTarget
+        {
+            public readonly Camera Camera;
+            public readonly RectTransform Rect;
+
+            public MapTarget(Camera camera, RectTransform rect)
+            {
+                Camera = camera;
+                Rect = rect;
+            }
         }
     }
 }

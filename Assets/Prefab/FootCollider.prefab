@@ -67,6 +67,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e40d38468bab1841851ab8bdf63a9d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Player.FootSound
+  _movementState: {fileID: 0}
+  _soundData: {fileID: 11400000, guid: 900c0bfc64a77f04388c151bbbf65d22, type: 2}
+  _myTeam: 2
   _groundTag: Ground
   _groundSound:
     _definition: {fileID: 11400000, guid: 121d87b9277ee1547861505a2d9f0664, type: 2}
