@@ -14,6 +14,13 @@ public static class SceneTabWindow
         OpenScene(0);
     }
 
+    [MenuItem("Scene/1 Result", false, 101)]
+    public static void Scene01()
+    {
+        EditorSceneManager.SaveOpenScenes();
+        OpenScene(1);
+    }
+
     private static void OpenScene(int sceneIndex)
     {
         string scenePath = SceneUtility.GetScenePathByBuildIndex(sceneIndex);

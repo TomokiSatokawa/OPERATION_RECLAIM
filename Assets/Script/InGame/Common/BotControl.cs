@@ -8,7 +8,7 @@ namespace InGame.Common
         [SerializeField] private TeamUnitRegistry _teamUnitRegistry;
         [SerializeField] private HealthControl _healthControl;
         [SerializeField] private Collider _collider;
-        [SerializeField] private EnemyIcon _enemyIcon;
+        [SerializeField] private BotIcon _enemyIcon;
 
         private void Start()
         {
@@ -18,7 +18,7 @@ namespace InGame.Common
         private void OnDie()
         {
             _collider.enabled = false;
-            _enemyIcon?.gameObject.SetActive(false);
+            _enemyIcon?.gameObject?.SetActive(false);
             _teamUnitRegistry.ExitTeam();
         }
     }

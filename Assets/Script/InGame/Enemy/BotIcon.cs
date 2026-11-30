@@ -7,7 +7,7 @@ namespace InGame.Enemy
     /// <summary>
     /// 敵の頭上アイコンの種類の切り替えと、表示・切り替え・非表示時のポップアニメーションを担当する
     /// </summary>
-    public class EnemyIcon : MonoBehaviour
+    public class BotIcon : MonoBehaviour
     {
         public enum IconType
         {

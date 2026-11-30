@@ -1,5 +1,7 @@
-﻿using Common.Motion;
+﻿using System.Net.NetworkInformation;
+using Common.Motion;
 using InGame.Bot.Perception;
+using InGame.Enemy;
 using InGame.Player.Motion;
 using InGame.Player.Rifle;
 using UnityEngine;
@@ -21,6 +23,7 @@ namespace InGame.Bot
         [SerializeField] private AnimationPlayer _animationPlayer;
         [SerializeField] private BotRifleControl _rifleControl;
         [SerializeField] private PerceptionSystem _perceptionSystem;
+        [SerializeField] private BotIcon _enemyIcon;
         [SerializeField] private float _walkSpeed = 2f;
         [SerializeField] private float _runSpeed = 4f;
         [SerializeField] private float _runDistance = 8f;
@@ -131,6 +134,11 @@ namespace InGame.Bot
         public void Reload()
         {
             _rifleControl.Reload();
+        }
+
+        public void SetIcon(BotIcon.IconType type)
+        {
+            _enemyIcon.UpdateType(type);
         }
 
         /// <summary>

@@ -24,7 +24,7 @@ namespace InGame.Enemy.StateMachine
                 return;
             }
 
-            context.Icon.UpdateType(EnemyIcon.IconType.None);
+            context.Icon.UpdateType(BotIcon.IconType.None);
             MoveToCurrentPoint(context);
         }
 

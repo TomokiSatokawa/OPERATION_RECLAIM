@@ -122,8 +122,6 @@ namespace InGame.UI.Map
                 return Vector3.zero;
             }
 
-            Debug.Log("update");
-
             return _positionGetter();
         }
     }

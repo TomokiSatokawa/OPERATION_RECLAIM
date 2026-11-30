@@ -52,7 +52,7 @@ namespace InGame.Bot.StateMachine
         public Transform Bot;
         public AnimationPlayer AnimationPlayer;
         public BotRifleControl RifleControl;
-        public EnemyIcon Icon;
+        public BotIcon Icon;
 
         public BotController BotController;
     }

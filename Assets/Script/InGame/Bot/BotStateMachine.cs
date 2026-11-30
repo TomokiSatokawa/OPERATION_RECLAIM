@@ -14,7 +14,7 @@ namespace InGame.Bot.StateMachine
         [SerializeField] private AnimationPlayer _animation;
         [SerializeField] private BotRifleControl _rifleControl;
         [SerializeField] private HealthControl _healthControl;
-        [SerializeField] private EnemyIcon _icon;
+        [SerializeField] private BotIcon _icon;
 
         private StateMachineBase<BotStateBase, StateContext> _stateMachine;
 

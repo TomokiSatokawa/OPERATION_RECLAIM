@@ -29,6 +29,8 @@ namespace InGame.Enemy.StateMachine
             }
 
             _target = context.BotController.Perception.GetBestTarget();
+
+            context.BotController.SetIcon(BotIcon.IconType.Vigilance);
         }
 
         protected override void OnUpdate(StateContext context)
@@ -38,8 +40,10 @@ namespace InGame.Enemy.StateMachine
                 return;
             }
 
+            context.BotController.SetIcon(BotIcon.IconType.Battle);
+
             //情報の信頼度が低かったらターゲットを再検索
-            if(_target.Confidence == TrackingConfidence.Low)
+            if (_target.Confidence == TrackingConfidence.Low)
             {
                 _target = context.BotController.Perception.GetBestTarget();
             }
@@ -75,6 +79,7 @@ namespace InGame.Enemy.StateMachine
         protected override void OnExit(StateContext context)
         {
             context.BotController.StopMove();
+            context.BotController.SetIcon(BotIcon.IconType.None);
         }
 
         private void ChaseVisibleTarget(StateContext context, Vector3 position)

@@ -20,6 +20,7 @@ public static class InputService
         public readonly InputVector2 Zoom;
         public readonly InputButton Reload;
         public readonly InputButton Crouching;
+        public readonly InputButton Use;
 
         internal PlayerGroup() : base("Player")
         {
@@ -36,6 +37,7 @@ public static class InputService
             Zoom = new InputVector2("Player/Zoom", this);
             Reload = new InputButton("Player/Reload", this);
             Crouching = new InputButton("Player/Crouching", this);
+            Use = new InputButton("Player/Use", this);
         }
     }
 
