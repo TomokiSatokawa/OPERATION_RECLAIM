@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using CoreKit.ObjectPool;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace InGame.UI.Map
@@ -37,10 +36,10 @@ namespace InGame.UI.Map
             _poolDic.Add(data, poolObject);
         }
 
-        private void DeletePin(MapPinBase data )
+        private void DeletePin(MapPinBase data)
         {
             _poolManager.Release(_poolDic[data]);
             _poolDic.Remove(data);
         }
-    }   
+    }
 }

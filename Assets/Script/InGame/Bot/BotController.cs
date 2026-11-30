@@ -14,7 +14,7 @@ namespace InGame.Bot
     /// Behaviour(Unity Behavior)からの指示を受け、NavMeshAgentによる移動と射撃を実行する。
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class BotController : MonoBehaviour
+    public class BotController : MovementStateProvider
     {
         /// <summary>走行時にAnimationPlayerへ渡す入力のY値(歩きは最大1)。</summary>
         private const float RunInputY = 2f;
@@ -261,6 +261,23 @@ namespace InGame.Bot
             _agent = GetComponent<NavMeshAgent>();
             _animationPlayer = GetComponentInChildren<AnimationPlayer>();
             _rifleControl = GetComponent<BotRifleControl>();
+        }
+
+        /// <summary>
+        /// 実際の移動速度から移動状態を返す。
+        /// 停止していれば Idle、歩行速度と走行速度の中間を超えていれば Run、それ以外は Walk。
+        /// </summary>
+        public override MovementState GetState()
+        {
+            float speed = _agent.velocity.magnitude;
+
+            if (speed < Mathf.Epsilon)
+            {
+                return MovementState.Idle;
+            }
+
+            float runThreshold = (_walkSpeed + _runSpeed) * 0.5f;
+            return speed >= runThreshold ? MovementState.Run : MovementState.Walk;
         }
     }
 }

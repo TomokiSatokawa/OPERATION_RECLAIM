@@ -1,4 +1,5 @@
 using System;
+using Cysharp.Threading.Tasks;
 using InGame;
 using InGame.Common;
 using PlayerInput;
@@ -14,6 +15,7 @@ public class PlayerManager : SingletonMonoBehaviour<PlayerManager>
     [SerializeField] private Rigidbody _rb;
 
     private PlayerStatus _currentStatus = PlayerStatus.Normal;
+    private bool _isDead;
 
     private ReactiveProperty<MotionType> _motionType = new(MotionType.Free);
     public ReadOnlyReactiveProperty<MotionType> Type => _motionType;
@@ -43,14 +45,30 @@ public class PlayerManager : SingletonMonoBehaviour<PlayerManager>
         _motionType.Value = motionType;
     }
 
-    private void OnDie()
+    private async void OnDie()
     {
+        if (_isDead)
+            return;
+
+        _isDead = true;
         _collider.enabled = false;
         _rb.isKinematic = true;
         _teamUnitRegistry.ExitTeam();
         SetPlayerStatus(PlayerStatus.Locked);
-    }
+        GameManager.Instance.GameOver();
 
+        try
+        {
+            // A retry destroys this PlayerManager. Cancel the delayed cursor update
+            // so it cannot affect the newly loaded game.
+            await UniTask.WaitForSeconds(2f, cancellationToken: destroyCancellationToken);
+            MousePointerControl.Free();
+        }
+        catch (OperationCanceledException)
+        {
+            // The scene was unloaded before the game-over delay completed.
+        }
+    }
     public void SetPlayerStatus(PlayerStatus status)
     {
         _currentStatus = status;

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 859b92a9a5e7c584498f987978f27658, type: 3}
+  m_Name: FootSoundData
+  m_EditorClassIdentifier: Assembly-CSharp::FootSoundData
+  _walk:
+    _hearingRange: 6.035
+    _volume: 0.507
+  _run:
+    _hearingRange: 12.5
+    _volume: 1
+  _crouchWalk:
+    _hearingRange: 3.5
+    _volume: 0.27
+  _crouchRun:
+    _hearingRange: 11.5
+    _volume: 0.883

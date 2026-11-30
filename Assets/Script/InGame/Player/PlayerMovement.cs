@@ -1,9 +1,8 @@
 using Common.Motion;
 using PlayerInput;
-using UnityEditor;
 using UnityEngine;
 
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : MovementStateProvider
 {
     [SerializeField] private Transform _camera;
     [SerializeField] private Rigidbody _rigidbody;
@@ -18,7 +17,9 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 _velocity;
     private bool _isCrouching = false;
     public Vector2 MoveAmount { get; private set; }
-    public bool IsRun {  get; private set; }    
+    public bool IsRun { get; private set; }
+
+    private MovementState _movementState;
 
     public void Update()
     {
@@ -43,7 +44,7 @@ public class PlayerMovement : MonoBehaviour
         if (moveInput.y < 1f || Mathf.Abs(moveInput.x) > 0.9f)
             dashAmount = 0f;
 
-            float moveSpeed = dashAmount > 0f ? _dashSpeed : _moveSpeed;
+        float moveSpeed = dashAmount > 0f ? _dashSpeed : _moveSpeed;
 
         Vector3 cameraInput = GetCameraDirection(moveInput);
 
@@ -91,5 +92,26 @@ public class PlayerMovement : MonoBehaviour
         right.Normalize();
 
         return (forward * input.y) + (right * input.x);
+    }
+
+    public override MovementState GetState()
+    {
+        if (MoveAmount.magnitude <= 0.01f)
+        {
+            return MovementState.Idle;
+        }
+
+        if (!_isCrouching)
+        {
+            if (IsRun)
+                return MovementState.CrouchRun;
+            else
+                return MovementState.CrouchWalk;
+        }
+
+        if (IsRun)
+            return MovementState.Run;
+
+        return MovementState.Walk;
     }
 }

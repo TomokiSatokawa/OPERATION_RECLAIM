@@ -1,3 +1,4 @@
+using System;
 using Common.UI;
 using CoreKit.SceneLoading;
 using Cysharp.Threading.Tasks;
@@ -10,7 +11,12 @@ namespace InGame
     public class GameManager : SingletonMonoBehaviour<GameManager>
     {
         [SerializeField] private FadeImageControl _fade;
+        [SerializeField] private string _inGameSceneName;
         [SerializeField] private string _resultSceneName;
+
+        public event Action OnGameOver; 
+        private bool _isSceneChanging;
+
         private void Start()
         {
             MousePointerControl.Locked();
@@ -23,11 +29,42 @@ namespace InGame
 
         public async void GameClear()
         {
-            var fade = _fade.FadeOut();
-            var scene = SceneLoader.LoadAsync(_resultSceneName);
+            await FadeChange(_resultSceneName);
+        }
 
-            await UniTask.WhenAll(fade, scene);
-            await SceneLoader.TryMoveSceneAsync();
+        private async UniTask FadeChange(string sceneName)
+        {
+            if (_isSceneChanging)
+                return;
+
+            _isSceneChanging = true;
+            var sceneMoved = false;
+
+            try
+            {
+                var fade = _fade.FadeOut();
+                var scene = SceneLoader.LoadAsync(sceneName);
+
+                await UniTask.WhenAll(fade, scene);
+                sceneMoved = await SceneLoader.TryMoveSceneAsync();
+            }
+            finally
+            {
+                // Keep the transition lock only after a successful scene activation.
+                // If loading fails, the player can try again.
+                if (!sceneMoved)
+                    _isSceneChanging = false;
+            }
+        }
+
+        public void GameOver()
+        {
+            OnGameOver?.Invoke();
+        }
+
+        public async void ReTry()
+        {
+            await FadeChange(_inGameSceneName);
         }
     }
 }
