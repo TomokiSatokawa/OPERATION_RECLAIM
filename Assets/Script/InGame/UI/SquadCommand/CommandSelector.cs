@@ -37,6 +37,7 @@ namespace InGame.UI.SquadCommand
             {
                 _onSelectPosition?.Invoke(position);
                 _state = SelectState.Idle;
+                _onSelectPosition = null;
                 return;
             }
         }
@@ -83,17 +84,27 @@ namespace InGame.UI.SquadCommand
             if (_state != SelectState.Idle)
                 return;
 
-            _onSelectPosition = OnSelectPosition;
+            _onSelectPosition = pos => OnSelectPosition(typeof(AllyMovementState), pos);
 
             _state = SelectState.Position;
         }
 
-        private void OnSelectPosition(Vector3 pos)
+        public void FollowCommand()
+        {
+            if (_state != SelectState.Idle)
+                return;
+
+            OnSelectPosition(typeof(AllyFollowState), Vector3.zero);
+                
+            _state = SelectState.Position;
+        }
+
+        private void OnSelectPosition(Type type, Vector3 pos)
         {
             var trackingData = MapPinRegistry.RegisterPin(_pinData, pos);
             var commandSession = new CommandSession(pos);
             commandSession.OnFinish += () => MapPinRegistry.TryUnregisterPin(trackingData);
-            OnSelect?.Invoke(typeof(AllyMovementState), commandSession);
+            OnSelect?.Invoke(type, commandSession);
         }
 
         private enum SelectState

@@ -23,10 +23,11 @@ public class AllyFollowState : BotStateBase
 
     protected override void OnUpdate(StateContext context)
     {
+        Debug.Log("Follow");
         //追従開始距離なったらプレイヤーに向かう
         if ((context.Bot.position - context.Player.position).sqrMagnitude >= _followDistance * _followDistance)
         {
-            context.BotController.SetMoveTarget(context.Player.position);
+            context.BotController.SetMoveTarget(context.Player.position,true);
         }
     }
 }

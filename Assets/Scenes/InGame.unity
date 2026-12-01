@@ -3189,6 +3189,9 @@ MonoBehaviour:
   _hoverChecker: {fileID: 45702936}
   _mapCamera: {fileID: 657252725}
   _uiCamera: {fileID: 0}
+  _pinData:
+    Image: {fileID: 0}
+    Color: {r: 1, g: 0, b: 0, a: 1}
   _depth: 0
 --- !u!1001 &637672489
 PrefabInstance:
@@ -6326,7 +6329,7 @@ GameObject:
   - component: {fileID: 1185796122}
   - component: {fileID: 1185796121}
   m_Layer: 5
-  m_Name: Move (1)
+  m_Name: Follow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6395,7 +6398,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1185796122}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 635524409}
+        m_TargetAssemblyTypeName: InGame.UI.SquadCommand.CommandSelector, Assembly-CSharp
+        m_MethodName: FollowCommand
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1185796122
 MonoBehaviour:
   m_ObjectHideFlags: 0

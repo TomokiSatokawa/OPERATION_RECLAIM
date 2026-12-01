@@ -433,7 +433,8 @@ MonoBehaviour:
   _enemyState:
   - rid: 7286859728833216864
   - rid: 7286859728833216866
-  _player: {fileID: 0}
+  - rid: 7286860041992536470
+  _player: {fileID: 2743518810354485803}
   _controller: {fileID: 6196786328192379183}
   _animation: {fileID: 6167305908382815879}
   _rifleControl: {fileID: 4406972102753648321}
@@ -452,6 +453,12 @@ MonoBehaviour:
       data:
         _stopDistance: 3
         _waitSecond: 0
+    - rid: 7286860041992536470
+      type: {class: AllyFollowState, ns: , asm: Assembly-CSharp}
+      data:
+        _stopDistance: 3
+        _waitSecond: 0
+        _followDistance: 2
 --- !u!114 &3261130753893819686
 MonoBehaviour:
   m_ObjectHideFlags: 0
