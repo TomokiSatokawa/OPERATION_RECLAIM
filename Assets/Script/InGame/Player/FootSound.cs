@@ -17,6 +17,7 @@ namespace InGame.Player
         [SerializeField] private float _radius;
 
         private Sound3DSetting _setting;
+        private Transform _ownerTransform;
 
         private void Start()
         {
@@ -28,35 +29,40 @@ namespace InGame.Player
 
             if (_movementState == null)
                 _movementState = transform.root.GetComponentInChildren<MovementStateProvider>();
+
+            _ownerTransform = _movementState != null ? _movementState.transform : transform.root;
         }
 
         private void OnCollisionEnter(Collision collision)
         {
             if (collision.gameObject.CompareTag(_groundTag))
-            {
-                var soundSetting = _soundData.GetFootSoundSetting(_movementState.GetState());
-                if (soundSetting == null)
-                    return;
-
-                Sound3DPlayer.Play3D(_groundSound, this.transform.position, _setting);
-                TargetPerceptionManager.HearNoise(this.transform.root, this.transform.position);
-                SoundSensor.AddSoundData(this.transform.position, soundSetting.HearingRange, _myTeam);
-            }
+                PlayFootstep();
         }
 
 
         private void OnTriggerEnter(Collider other)
         {
             if (other.gameObject.CompareTag(_groundTag))
-            {
-                var soundSetting = _soundData.GetFootSoundSetting(_movementState.GetState());
-                if (soundSetting == null)
-                    return;
+                PlayFootstep();
+        }
 
-                Sound3DPlayer.Play3D(_groundSound, this.transform.position, _setting);
-                TargetPerceptionManager.HearNoise(this.transform.root, this.transform.position);
-                SoundSensor.AddSoundData(this.transform.position, soundSetting.HearingRange, _myTeam);
-            }
+        private void PlayFootstep()
+        {
+            if (_soundData == null || _movementState == null)
+                return;
+
+            var soundSetting = _soundData.GetFootSoundSetting(_movementState.GetState());
+            if (soundSetting == null)
+                return;
+
+            Vector3 footPosition = transform.position;
+            Vector3 ownerPosition = _ownerTransform.position;
+
+            // Keep the 3D sound at the foot, but report the actor's position once
+            // so both feet do not create markers at two different points.
+            Sound3DPlayer.Play3D(_groundSound, footPosition, _setting);
+            TargetPerceptionManager.HearNoise(_ownerTransform, ownerPosition);
+            SoundSensor.AddSoundData(ownerPosition, soundSetting.HearingRange, _myTeam, _ownerTransform.GetInstanceID());
         }
     }
 }

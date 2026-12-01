@@ -18,6 +18,7 @@ namespace InGame.Player
 
         [SerializeField] private PanelControl _commandSelectPanel;
         [SerializeField] private CommandPointSelector _commandPointSelector;
+        [SerializeField] private CommandSelector _commandSelector;
         [SerializeField] private AllySelector _allySelector;
 
         private readonly Dictionary<Transform, BotStateMachine> _stateMap = new();
@@ -35,6 +36,8 @@ namespace InGame.Player
 
             _commandPointSelector.Initialize(_commands);
             _commandPointSelector.OnSelectCommand += OnSelectCommand;
+
+            _commandSelector.OnSelect += OnSelectCommand;
         }
 
         private void Update()
@@ -93,6 +96,11 @@ namespace InGame.Player
                 return;
             }
 
+            OnSelectCommand(commandType,command);
+        }
+
+        private void OnSelectCommand(Type commandType, CommandSession command)
+        {
             var targetStates = new List<BotStateMachine>();
 
             var allies = _allySelector.GetCurrentSelectAlly();

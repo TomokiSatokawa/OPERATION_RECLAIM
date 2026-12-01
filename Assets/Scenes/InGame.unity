@@ -3064,6 +3064,7 @@ GameObject:
   - component: {fileID: 635524408}
   - component: {fileID: 635524404}
   - component: {fileID: 635524407}
+  - component: {fileID: 635524409}
   m_Layer: 5
   m_Name: SquadCommand
   m_TagString: Untagged
@@ -3102,7 +3103,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 635524402}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e1a0376b2c22c9449b77b94a60df36aa, type: 3}
   m_Name: 
@@ -3171,6 +3172,24 @@ MonoBehaviour:
   _hiddenAction:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &635524409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 635524402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6dbc94412a93224cb993a1197e9755b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.SquadCommand.CommandSelector
+  _rect: {fileID: 635524403}
+  _mapRect: {fileID: 45702933}
+  _hoverChecker: {fileID: 45702936}
+  _mapCamera: {fileID: 657252725}
+  _uiCamera: {fileID: 0}
+  _depth: 0
 --- !u!1001 &637672489
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6021,7 +6040,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1146173595}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 635524409}
+        m_TargetAssemblyTypeName: InGame.UI.SquadCommand.CommandSelector, Assembly-CSharp
+        m_MethodName: MoveCommand
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1146173595
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10772,6 +10803,7 @@ MonoBehaviour:
   - {fileID: 0}
   _commandSelectPanel: {fileID: 635524408}
   _commandPointSelector: {fileID: 635524404}
+  _commandSelector: {fileID: 635524409}
   _allySelector: {fileID: 154853166}
 --- !u!114 &1636034721
 MonoBehaviour:

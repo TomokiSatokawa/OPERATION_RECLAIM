@@ -71,7 +71,7 @@ namespace InGame.Bot.Perception
         /// <summary>
         /// 音を発生させる。radius内にいるセンサーだけが聞き取る
         /// </summary>
-        public static void AddSoundData(Vector3 position, float radius,TeamType team)
+        public static void AddSoundData(Vector3 position, float radius, TeamType team, int sourceId = 0)
         {
             var soundData = new SoundData()
             {
@@ -79,6 +79,7 @@ namespace InGame.Bot.Perception
                 Time = Time.time,
                 Radius = radius,
                 Team = team,
+                SourceId = sourceId,
             };
 
             float radiusSqr = radius * radius;
@@ -95,7 +96,17 @@ namespace InGame.Bot.Perception
                 if ((botPosition - position).sqrMagnitude > radiusSqr)
                     continue;
 
-                sensor._soundDatas.Add(soundData);
+                if (sourceId == 0)
+                {
+                    sensor._soundDatas.Add(soundData);
+                    continue;
+                }
+
+                int existingIndex = sensor._soundDatas.FindIndex(data => data.SourceId == sourceId);
+                if (existingIndex >= 0)
+                    sensor._soundDatas[existingIndex] = soundData;
+                else
+                    sensor._soundDatas.Add(soundData);
             }
 
             OnAddSound?.Invoke(soundData);
@@ -126,6 +137,7 @@ namespace InGame.Bot.Perception
             public float Time;
             public float Radius;
             public TeamType Team;
+            public int SourceId;
         }
     }
 }

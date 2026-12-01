@@ -1,9 +1,104 @@
+using System;
+using CoreKit.UI;
+using InGame.UI.Map;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace InGame.UI.SquadCommand
 {
     public class CommandSelector : MonoBehaviour
     {
+        [SerializeField] private RectTransform _rect;
+        [SerializeField] private RectTransform _mapRect;
+        [SerializeField] private HoverChecker _hoverChecker;
+        [SerializeField] private Camera _mapCamera;
+        [SerializeField] private Camera _uiCamera;
+        [SerializeField] private PinData _pinData;
+        [SerializeField] private float _depth;
 
+        public event Action<Type, CommandSession> OnSelect;
+
+        private Action<Vector3> _onSelectPosition;
+
+        private SelectState _state = SelectState.Idle;
+
+        private void Start()
+        {
+            Canvas canvas = _rect.GetComponentInParent<Canvas>().rootCanvas;
+            _uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        }
+
+        private void Update()
+        {
+            if (_state != SelectState.Position)
+                return;
+
+            if (TryGetSelectPosition(out var position))
+            {
+                _onSelectPosition?.Invoke(position);
+                _state = SelectState.Idle;
+                return;
+            }
+        }
+
+        private bool TryGetSelectPosition(out Vector3 pos)
+        {
+            pos = Vector3.zero;
+
+            //Map上がクリックされた
+            if (InputService.UI.Click.Down && _hoverChecker.IsHovering)
+            {
+                var _hasSelectPoint = false;
+                Vector2 screenPoint = Mouse.current.position.ReadValue();
+
+                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, screenPoint, _uiCamera, out Vector2 localPoint))
+                {
+                    return false;
+                }
+
+                // Map画像内の座標をカメラのビューポート座標に変換する
+                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_mapRect, screenPoint, _uiCamera, out Vector2 mapLocalPoint))
+                {
+                    return false;
+                }
+
+                // クリックした瞬間にワールド座標を確定させる
+                Vector2 viewport = Rect.PointToNormalized(_mapRect.rect, mapLocalPoint);
+                Ray ray = _mapCamera.ViewportPointToRay(new Vector3(viewport.x, viewport.y, 0f));
+                Plane plane = new Plane(Vector3.up, new Vector3(0f, _depth, 0f));
+
+                _hasSelectPoint = plane.Raycast(ray, out float distance);
+                if (_hasSelectPoint)
+                {
+                    pos = ray.GetPoint(distance);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public void MoveCommand()
+        {
+            if (_state != SelectState.Idle)
+                return;
+
+            _onSelectPosition = OnSelectPosition;
+
+            _state = SelectState.Position;
+        }
+
+        private void OnSelectPosition(Vector3 pos)
+        {
+            var trackingData = MapPinRegistry.RegisterPin(_pinData, pos);
+            var commandSession = new CommandSession(pos);
+            commandSession.OnFinish += () => MapPinRegistry.TryUnregisterPin(trackingData);
+            OnSelect?.Invoke(typeof(AllyMovementState), commandSession);
+        }
+
+        private enum SelectState
+        {
+            Idle, Position
+        }
     }
 }

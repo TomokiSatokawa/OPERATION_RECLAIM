@@ -19,18 +19,17 @@ namespace InGame.UI.Map
         [SerializeField] private PinData _pinData;
 
         private readonly List<MapTarget> _mapTargets = new();
+        private readonly Dictionary<int, PoolObject> _soundIndicators = new();
+        private readonly List<int> _inactiveSourceIds = new();
 
         private void Awake()
         {
-            if (_mapCamera != null && _mapRect != null)
-                _mapTargets.Add(new MapTarget(_mapCamera, _mapRect));
-
             var cameras = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var images = UnityEngine.Object.FindObjectsByType<RawImage>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
             foreach (var camera in cameras)
             {
-                if (camera == _mapCamera || camera.targetTexture == null)
+                if (camera.name != "FullMapCamera" || camera.targetTexture == null)
                     continue;
 
                 foreach (var image in images)
@@ -41,9 +40,14 @@ namespace InGame.UI.Map
                     _mapTargets.Add(new MapTarget(camera, image.rectTransform));
                     break;
                 }
-            }
-        }
 
+                if (_mapTargets.Count > 0)
+                    break;
+            }
+
+            if (_mapTargets.Count == 0 && _mapCamera != null && _mapRect != null)
+                _mapTargets.Add(new MapTarget(_mapCamera, _mapRect));
+        }
         private void OnEnable()
         {
             SoundSensor.OnAddSound += OnAddSound;
@@ -71,17 +75,34 @@ namespace InGame.UI.Map
 
         private void OnAddSound(SoundSensor.SoundData sound)
         {
+            RemoveInactiveIndicators();
+
             foreach (var mapTarget in _mapTargets)
                 DisplaySound(sound, mapTarget);
         }
 
         private void DisplaySound(SoundSensor.SoundData sound, MapTarget mapTarget)
         {
-            var indicator = _poolManager.Get(_prefab);
-            if (indicator == null)
+            PoolObject indicator = null;
+            if (sound.SourceId != 0
+                && _soundIndicators.TryGetValue(sound.SourceId, out var existing)
+                && existing != null
+                && existing.IsActive)
             {
-                Debug.LogError("[SoundIndicator] Pool‚©‚çIndicator‚ðŽæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½");
-                return;
+                indicator = existing;
+                indicator.Activate();
+            }
+            else
+            {
+                indicator = _poolManager.Get(_prefab);
+                if (indicator == null)
+                {
+                    Debug.LogError("[SoundIndicator] Failed to get an indicator from the pool.");
+                    return;
+                }
+
+                if (sound.SourceId != 0)
+                    _soundIndicators[sound.SourceId] = indicator;
             }
 
             var rect = indicator.transform as RectTransform;
@@ -95,6 +116,18 @@ namespace InGame.UI.Map
             tracker.Initialize(mapTarget.Camera, new FixedPositionMapPin(_pinData, sound.Position), mapTarget.Rect, _pinData);
         }
 
+        private void RemoveInactiveIndicators()
+        {
+            _inactiveSourceIds.Clear();
+            foreach (var pair in _soundIndicators)
+            {
+                if (pair.Value == null || !pair.Value.IsActive)
+                    _inactiveSourceIds.Add(pair.Key);
+            }
+
+            foreach (int sourceId in _inactiveSourceIds)
+                _soundIndicators.Remove(sourceId);
+        }
         private readonly struct MapTarget
         {
             public readonly Camera Camera;
