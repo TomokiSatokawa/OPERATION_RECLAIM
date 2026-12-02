@@ -11,6 +11,8 @@ namespace InGame.UI.SquadCommand
         [SerializeField] private RectTransform _rect;
         [SerializeField] private RectTransform _mapRect;
         [SerializeField] private HoverChecker _hoverChecker;
+        [SerializeField] private Texture2D _pinPointer;
+        [SerializeField] private Color _pinterColor;
         [SerializeField] private Camera _mapCamera;
         [SerializeField] private Camera _uiCamera;
         [SerializeField] private PinData _pinData;
@@ -38,6 +40,7 @@ namespace InGame.UI.SquadCommand
                 _onSelectPosition?.Invoke(position);
                 _state = SelectState.Idle;
                 _onSelectPosition = null;
+                MousePointerControl.SetTexture(null);
                 return;
             }
         }
@@ -86,6 +89,7 @@ namespace InGame.UI.SquadCommand
 
             _onSelectPosition = pos => OnSelectPosition(typeof(AllyMovementState), pos);
 
+            MousePointerControl.SetTexture(_pinPointer,_pinterColor);
             _state = SelectState.Position;
         }
 

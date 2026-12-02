@@ -3187,6 +3187,7 @@ MonoBehaviour:
   _rect: {fileID: 635524403}
   _mapRect: {fileID: 45702933}
   _hoverChecker: {fileID: 45702936}
+  _pinPointer: {fileID: 2800000, guid: b293b3c5f73246445af15d9fc4b8bd04, type: 3}
   _mapCamera: {fileID: 657252725}
   _uiCamera: {fileID: 0}
   _pinData:
@@ -10961,6 +10962,10 @@ PrefabInstance:
       propertyPath: _movementState
       value: 
       objectReference: {fileID: 1653045988}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: _player
+      value: 
+      objectReference: {fileID: 1636034708}
     - target: {fileID: 1189892605092398508, guid: 792854589715e854eb177f0df0281107, type: 3}
       propertyPath: m_Name
       value: Ally (1)
@@ -11065,6 +11070,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: _player
+      value: 
+      objectReference: {fileID: 1636034708}
     - target: {fileID: 1189892605092398508, guid: 792854589715e854eb177f0df0281107, type: 3}
       propertyPath: m_Name
       value: Ally (2)
@@ -13861,6 +13870,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: _player
+      value: 
+      objectReference: {fileID: 1636034708}
     - target: {fileID: 1189892605092398508, guid: 792854589715e854eb177f0df0281107, type: 3}
       propertyPath: m_Name
       value: Ally
