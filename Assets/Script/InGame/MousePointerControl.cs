@@ -19,10 +19,19 @@ namespace InGame
 
         public static void SetTexture(Texture2D texture)
         {
-            Cursor.SetCursor(texture,Vector2.zero, CursorMode.Auto);
+            SetTexture(texture, Vector2.zero);
         }
 
+        public static void SetTexture(Texture2D texture, Vector2 hotspot)
+        {
+            Cursor.SetCursor(texture, hotspot, CursorMode.Auto);
+        }
         public static void SetTexture(Texture2D texture, Color color)
+        {
+            SetTexture(texture, color, Vector2.zero);
+        }
+
+        public static void SetTexture(Texture2D texture, Color color, Vector2 hotspot)
         {
             Texture2D coloredTexture = new Texture2D(
                 texture.width,
@@ -41,11 +50,7 @@ namespace InGame
             coloredTexture.SetPixels(pixels);
             coloredTexture.Apply();
 
-            Cursor.SetCursor(
-                coloredTexture,
-                Vector2.zero,
-                CursorMode.Auto
-            );
+            Cursor.SetCursor(coloredTexture, hotspot, CursorMode.Auto);
         }
     }
 }

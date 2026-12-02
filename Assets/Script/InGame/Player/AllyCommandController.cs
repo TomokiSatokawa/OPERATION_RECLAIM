@@ -142,6 +142,8 @@ namespace InGame.Player
 
                 _activeCommand.Remove(command);
             };
+
+            _allySelector.Clear();
         }
     }
 }

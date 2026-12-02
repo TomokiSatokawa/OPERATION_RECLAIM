@@ -40,4 +40,12 @@ public class AllySelector : ScrollViewBase
 
         return selectAlly;
     }
+
+    public void Clear()
+    {
+        foreach (var index in _selectionController.GetSelectIndex())
+        {
+            _selectionController.SetSelect(index, false);
+        }
+    }
 }

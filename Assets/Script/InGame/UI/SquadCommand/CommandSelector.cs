@@ -89,7 +89,7 @@ namespace InGame.UI.SquadCommand
 
             _onSelectPosition = pos => OnSelectPosition(typeof(AllyMovementState), pos);
 
-            MousePointerControl.SetTexture(_pinPointer,_pinterColor);
+            MousePointerControl.SetTexture(_pinPointer, _pinterColor, new Vector2(_pinPointer.width / 2f, _pinPointer.height));
             _state = SelectState.Position;
         }
 

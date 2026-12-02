@@ -1177,9 +1177,6 @@ MonoBehaviour:
   - {fileID: 790601701}
   - {fileID: 1670768985}
   - {fileID: 1679190182}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
 --- !u!1 &175738142
 GameObject:
   m_ObjectHideFlags: 0
@@ -3188,6 +3185,7 @@ MonoBehaviour:
   _mapRect: {fileID: 45702933}
   _hoverChecker: {fileID: 45702936}
   _pinPointer: {fileID: 2800000, guid: b293b3c5f73246445af15d9fc4b8bd04, type: 3}
+  _pinterColor: {r: 0, g: 0.46612787, b: 1, a: 1}
   _mapCamera: {fileID: 657252725}
   _uiCamera: {fileID: 0}
   _pinData:
