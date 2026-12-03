@@ -49,11 +49,13 @@ MonoBehaviour:
   _moveSpeed: 100
   _deleteDistance: 3
   _damageAmount: 10
-  _rayDistance: 3
+  _rayDistance: 5
   _rayMask:
     serializedVersion: 2
     m_Bits: 4294967295
   _bulletHole: {fileID: 7942318127120524119, guid: ddc9f465775ec3e4e8cca7f115482199, type: 3}
+  _hitEffect: {fileID: 5763116664787653955, guid: 9d9c9468651af34409b34f07a341d88c, type: 3}
+  _effectOffset: 0.075
   _bulletWhizSoundDistance: 5
 --- !u!96 &8380687029116701619
 TrailRenderer:

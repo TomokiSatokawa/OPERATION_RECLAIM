@@ -48,18 +48,16 @@ public class PlayerMovement : MovementStateProvider
 
         Vector3 cameraInput = GetCameraDirection(moveInput);
 
-        Vector3 groundDirection = cameraInput;
         var hit = GroundRayHit();
+        Vector3 moveDirection = cameraInput;
         if (hit.HasValue)
         {
-            groundDirection = Vector3.ProjectOnPlane(cameraInput, hit.Value.normal);
-            _velocity = groundDirection * moveSpeed * GameTimer.TimeScale;
+            moveDirection = Vector3.ProjectOnPlane(cameraInput, hit.Value.normal);
         }
-        else
-        {
-            _velocity = -Vector3.up * _gravityPower;
-            moveInput = Vector2.zero;
-        }
+
+        Vector3 horizontalVelocity = moveDirection * moveSpeed * GameTimer.TimeScale;
+        float verticalVelocity = hit.HasValue ? 0f : _rigidbody.linearVelocity.y;
+        _velocity = new Vector3(horizontalVelocity.x, verticalVelocity, horizontalVelocity.z);
 
         MoveAmount = moveInput + Vector2.up * dashAmount;
         _rigidbody.linearVelocity = _velocity;

@@ -12,7 +12,6 @@ namespace InGame.UI.Map
         private Camera _mapCamera;
         private MapPinBase _target;
         private RectTransform _mapRect;
-        private FloatRange _viewRange = FloatRange.Create(0, 1);
 
         public void Initialize(Camera mapCamera, MapPinBase tracking, RectTransform mapRect,PinData pinData)
         {

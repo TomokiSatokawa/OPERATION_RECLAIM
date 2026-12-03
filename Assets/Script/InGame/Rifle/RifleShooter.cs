@@ -3,6 +3,7 @@ using Common;
 using InGame.Player.Rifle;
 using UnityEngine;
 using System;
+using CoreKit.ObjectPool;
 
 public enum ShotResult { Fired, Interval, NoAmmo, Reloading }
 
@@ -15,6 +16,7 @@ public class RifleShooter : MonoBehaviour
     [SerializeField] private PoseOverridePlayer _poseOverride;
     [SerializeReference] private EnumGroupBase _reloadAnimation;
     [SerializeReference] private EnumGroupBase _shotAnimation;
+    [SerializeField] private PoolManager _poolManager;
     [SerializeField] private LayerMask _rayMask;
     [SerializeField] private float _rayDistance;
     [SerializeField] private float _bulletDistance;
@@ -29,6 +31,12 @@ public class RifleShooter : MonoBehaviour
     /// <summary>次の射撃を即座に可能にする(トリガーを引いた瞬間用)</summary>
     public void ResetInterval() => _nextShotTime = 0f;
 
+    private void Start()
+    {
+        if(_poolManager == null)
+            _poolManager = FindAnyObjectByType<PoolManager>();
+    }
+
     public ShotResult TryShot()
     {
         if (Time.time < _nextShotTime) return ShotResult.Interval;
@@ -39,7 +47,7 @@ public class RifleShooter : MonoBehaviour
 
         var shotPos = rifle.ShotPosition;
         var bullet = Instantiate(_bulletPrefab, shotPos.position, shotPos.rotation);
-        bullet.SetData(GetRayPosition(), _team);
+        bullet.SetData(GetRayPosition(), _team, _poolManager);
 
         rifle.RemoveBulletCount();
         _poseOverride.PlayOneShot(_shotAnimation);

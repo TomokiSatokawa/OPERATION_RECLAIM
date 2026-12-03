@@ -1,3 +1,4 @@
+using CoreKit.ObjectPool;
 using CoreKit.Sound;
 using Generated.DynamicEnums;
 using InGame.Common;
@@ -15,11 +16,14 @@ namespace InGame.Player.Rifle
         [SerializeField] private float _rayDistance;
         [SerializeField] private LayerMask _rayMask;
         [SerializeField] private GameObject _bulletHole;
+        [SerializeField] private PoolObject _hitEffect;
+        [SerializeField] private float _effectOffset;
         [SerializeField] private float _bulletWhizSoundDistance;
 
         private Vector3 _targetPosition;
         private TeamType _teamType;
         private static Sound3DSetting _setting;
+        private PoolManager _pool;
 
         private void Start()
         {
@@ -60,6 +64,9 @@ namespace InGame.Player.Rifle
 
             CreateBulletHole(hit.Value);
             Destroy(this.gameObject);
+
+            var effect = _pool.Get(_hitEffect);
+            effect.transform.position = hit.Value.point + hit.Value.normal * _effectOffset;
         }
 
         private RaycastHit? HitCheck()
@@ -82,10 +89,11 @@ namespace InGame.Player.Rifle
             Destroy(hole, 3f);
         }
 
-        public void SetData(Vector3 target, TeamType team)
+        public void SetData(Vector3 target, TeamType team,PoolManager pool)
         {
             _targetPosition = target;
             _teamType = team;
+            _pool = pool;
         }
     }
 }
