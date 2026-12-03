@@ -29,5 +29,8 @@ namespace InGame.Ally
 
         /// <summary> ‘Ò‹@ </summary>
         Idle,
+        
+        /// <summary> ‰¹‚ğo‚· </summary>
+        Sound,
     }
 }

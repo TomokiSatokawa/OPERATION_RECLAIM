@@ -87,10 +87,7 @@ namespace InGame.UI.SquadCommand
             if (_state != SelectState.Idle)
                 return;
 
-            _onSelectPosition = pos => OnSelectPosition(typeof(AllyMovementState), pos);
-
-            MousePointerControl.SetTexture(_pinPointer, _pinterColor, new Vector2(_pinPointer.width / 2f, _pinPointer.height));
-            _state = SelectState.Position;
+            ChangeState(typeof(AllyMovementState));
         }
 
         public void FollowCommand()
@@ -99,8 +96,14 @@ namespace InGame.UI.SquadCommand
                 return;
 
             OnSelectPosition(typeof(AllyFollowState), Vector3.zero);
-                
-            _state = SelectState.Position;
+        }
+
+        public void SoundCommand()
+        {
+            if (_state != SelectState.Idle)
+                return;
+
+            ChangeState(typeof(AllySoundState));
         }
 
         private void OnSelectPosition(Type type, Vector3 pos)
@@ -109,6 +112,14 @@ namespace InGame.UI.SquadCommand
             var commandSession = new CommandSession(pos);
             commandSession.OnFinish += () => MapPinRegistry.TryUnregisterPin(trackingData);
             OnSelect?.Invoke(type, commandSession);
+        }
+
+        private void ChangeState(Type type)
+        {
+            _onSelectPosition = pos => OnSelectPosition(type, pos);
+
+            MousePointerControl.SetTexture(_pinPointer, _pinterColor, new Vector2(_pinPointer.width / 2f, _pinPointer.height));
+            _state = SelectState.Position;
         }
 
         private enum SelectState

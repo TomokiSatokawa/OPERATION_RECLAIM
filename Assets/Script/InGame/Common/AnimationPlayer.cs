@@ -214,6 +214,7 @@ namespace Common.Motion
 
         public void PlayDie()
         {
+            Debug.Log("Die");
             _topLayerToken?.Cancel();
             PlayDieAsync().Forget();
         }

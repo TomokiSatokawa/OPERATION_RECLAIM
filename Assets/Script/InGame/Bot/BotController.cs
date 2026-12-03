@@ -126,9 +126,9 @@ namespace InGame.Bot
             return Quaternion.Angle(transform.rotation, targetRotation) <= _facingAngleThreshold;
         }
 
-        public void Shot()
+        public bool Shot()
         {
-            _rifleControl.ShotUpdate();
+            return _rifleControl.ShotUpdate();
         }
 
         public void Reload()

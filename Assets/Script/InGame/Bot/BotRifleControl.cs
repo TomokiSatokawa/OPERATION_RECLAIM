@@ -26,16 +26,19 @@ namespace InGame.Bot
 
         private float _nextShotTime = 0;
 
-        public void ShotUpdate()
+        public bool ShotUpdate()
         {
             //‚Ü‚¾ŽŸ‚Ì”­ŽËŽžŠÔ‚É‚È‚Á‚Ä‚¢‚È‚¢
-            if (Time.time < _nextShotTime) return;
+            if (Time.time < _nextShotTime) return false;
 
             //”­ŽË‚Å‚«‚½ê‡‚Ì‚ÝAŒ»ÝŽžŠî€‚ÅŽŸ‚Ì”­ŽËŽžŠÔ‚ðXV‚·‚é
             if (TryShot())
             {
                 _nextShotTime = Time.time + _interval;
+                return true;
             }
+
+            return true;
         }
 
         private bool TryShot()

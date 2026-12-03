@@ -2710,7 +2710,7 @@ GameObject:
   - component: {fileID: 540362224}
   - component: {fileID: 540362223}
   m_Layer: 5
-  m_Name: Move (2)
+  m_Name: Sound
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2779,7 +2779,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 540362224}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 635524409}
+        m_TargetAssemblyTypeName: InGame.UI.SquadCommand.CommandSelector, Assembly-CSharp
+        m_MethodName: SoundCommand
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &540362224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10964,6 +10976,50 @@ PrefabInstance:
       propertyPath: _player
       value: 
       objectReference: {fileID: 1636034708}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[-2]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: _enemyState.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: '_enemyState.Array.data[3]'
+      value: 1176120168806350959
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[1176120168806350956]'
+      value: Assembly-CSharp AllySoundState
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[1176120168806350959]'
+      value: Assembly-CSharp AllySoundState
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350956]._soundCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350956]._waitSecond
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350959]._soundCount
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350959]._waitSecond
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350956]._stopDistance
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350959]._stopDistance
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 1189892605092398508, guid: 792854589715e854eb177f0df0281107, type: 3}
       propertyPath: m_Name
       value: Ally (1)
@@ -11072,6 +11128,50 @@ PrefabInstance:
       propertyPath: _player
       value: 
       objectReference: {fileID: 1636034708}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[-2]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: _enemyState.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: '_enemyState.Array.data[3]'
+      value: 1176120168806350960
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[1176120168806350957]'
+      value: Assembly-CSharp AllySoundState
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[1176120168806350960]'
+      value: Assembly-CSharp AllySoundState
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350957]._soundCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350957]._waitSecond
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350960]._soundCount
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350960]._waitSecond
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350957]._stopDistance
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350960]._stopDistance
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 1189892605092398508, guid: 792854589715e854eb177f0df0281107, type: 3}
       propertyPath: m_Name
       value: Ally (2)
@@ -13872,6 +13972,50 @@ PrefabInstance:
       propertyPath: _player
       value: 
       objectReference: {fileID: 1636034708}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[-2]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: _enemyState.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: '_enemyState.Array.data[3]'
+      value: 1176120168806350961
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[1176120168806350958]'
+      value: Assembly-CSharp AllySoundState
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: 'managedReferences[1176120168806350961]'
+      value: Assembly-CSharp AllySoundState
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350958]._soundCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350958]._waitSecond
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350961]._soundCount
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350961]._waitSecond
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350958]._stopDistance
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 993473199284223969, guid: 792854589715e854eb177f0df0281107, type: 3}
+      propertyPath: managedReferences[1176120168806350961]._stopDistance
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 1189892605092398508, guid: 792854589715e854eb177f0df0281107, type: 3}
       propertyPath: m_Name
       value: Ally
