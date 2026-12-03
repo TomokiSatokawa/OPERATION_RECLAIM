@@ -34,6 +34,13 @@ namespace Common.Motion
         private StateMotionData.MotionGroup _currentGroup;
         private StateMotionData.MotionGroup _crouchGroup;
         private bool _isCrouching;
+        private AnimationClipPlayable _walkForwardPlayable;
+        private AnimationClipPlayable _walkRightPlayable;
+        private AnimationClipPlayable _walkLeftPlayable;
+        private AnimationClipPlayable _walkBackPlayable;
+        private AnimationClipPlayable _runPlayable;
+        private float _walkPlaybackSpeed = 1f;
+        private float _runPlaybackSpeed = 1f;
 
         private enum AnimationLayer
         {
@@ -132,6 +139,18 @@ namespace Common.Motion
             _isCrouching = isCrouching;
         }
 
+        public void SetLocomotionPlaybackSpeed(float moveSpeed, float walkSpeed, float runSpeed)
+        {
+            _walkPlaybackSpeed = walkSpeed > 0f ? Mathf.Max(0f, moveSpeed / walkSpeed) : 1f;
+            _runPlaybackSpeed = runSpeed > 0f ? Mathf.Max(0f, moveSpeed / runSpeed) : 1f;
+
+            SetPlaybackSpeed(_walkForwardPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_walkRightPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_walkLeftPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_walkBackPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_runPlayable, _runPlaybackSpeed);
+        }
+
         public void Tick(Vector2 moveAmount)
         {
 
@@ -170,11 +189,16 @@ namespace Common.Motion
 
             var idle = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.IdleClip).Clip);
             var idle2 = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.IdleClip).Clip);
-            var walkForward = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkForwardClip).Clip);
-            var walkRight = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkRightClip).Clip);
-            var walkLeft = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkLeftClip).Clip);
-            var walkBack = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkBackClip).Clip);
-            var run = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.RunClip).Clip);
+            _walkForwardPlayable = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkForwardClip).Clip);
+            _walkRightPlayable = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkRightClip).Clip);
+            _walkLeftPlayable = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkLeftClip).Clip);
+            _walkBackPlayable = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.WalkBackClip).Clip);
+            _runPlayable = AnimationClipPlayable.Create(_graph, _container.GetAnimation(_currentGroup.RunClip).Clip);
+            SetPlaybackSpeed(_walkForwardPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_walkRightPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_walkLeftPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_walkBackPlayable, _walkPlaybackSpeed);
+            SetPlaybackSpeed(_runPlayable, _runPlaybackSpeed);
 
             TryDisconnect(_horizontalMixer, 0);
             TryDisconnect(_horizontalMixer, 1);
@@ -185,15 +209,23 @@ namespace Common.Motion
             TryDisconnect(_verticalMixer, 2);
             TryDisconnect(_verticalMixer, 3);
 
-            _horizontalMixer.ConnectInput(0, walkLeft, 0);
+            _horizontalMixer.ConnectInput(0, _walkLeftPlayable, 0);
             _horizontalMixer.ConnectInput(1, idle, 0);
-            _horizontalMixer.ConnectInput(2, walkRight, 0);
+            _horizontalMixer.ConnectInput(2, _walkRightPlayable, 0);
 
-            _verticalMixer.ConnectInput(0, walkBack, 0);
+            _verticalMixer.ConnectInput(0, _walkBackPlayable, 0);
             _verticalMixer.ConnectInput(1, idle2, 0);
-            _verticalMixer.ConnectInput(2, walkForward, 0);
-            _verticalMixer.ConnectInput(3, run, 0);
+            _verticalMixer.ConnectInput(2, _walkForwardPlayable, 0);
+            _verticalMixer.ConnectInput(3, _runPlayable, 0);
 
+        }
+
+        private static void SetPlaybackSpeed(AnimationClipPlayable playable, float speed)
+        {
+            if (playable.IsValid())
+            {
+                playable.SetSpeed(speed);
+            }
         }
 
         public IReadOnlyAnimationPlaybackState PlayOneShot(EnumGroupBase groupBase)

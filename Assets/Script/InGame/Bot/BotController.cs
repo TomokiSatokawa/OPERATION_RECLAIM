@@ -59,6 +59,7 @@ namespace InGame.Bot
 
             UpdateMoveSpeed();
             UpdateMoveFacing();
+            _animationPlayer.SetLocomotionPlaybackSpeed(_agent.velocity.magnitude, _walkSpeed, _runSpeed);
             _animationPlayer.Tick(GetMoveDirection());
         }
 
