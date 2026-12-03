@@ -9,7 +9,6 @@ namespace InGame.Bot.StateMachine
     public class BotStateMachine : MonoBehaviour
     {
         [SerializeReference, SubclassSelector] private BotStateBase[] _enemyState;
-        [SerializeField] private Transform _player;
         [SerializeField] private BotController _controller;
         [SerializeField] private AnimationPlayer _animation;
         [SerializeField] private BotRifleControl _rifleControl;
@@ -23,7 +22,6 @@ namespace InGame.Bot.StateMachine
             var context = new StateContext()
             {
                 TargetTeam = TeamType.Player,
-                Player = _player,
                 Bot = this.transform,
                 AnimationPlayer = _animation,
                 RifleControl = _rifleControl,

@@ -9,8 +9,8 @@ using UnityEngine.Playables;
 namespace Common.Motion
 {
     /// <summary>
-    /// PlayableGraphï¿½ï¿½ï¿½gï¿½ï¿½ï¿½ÄƒLï¿½ï¿½ï¿½ï¿½ï¿½Nï¿½^ï¿½[ï¿½ÌƒAï¿½jï¿½ï¿½ï¿½[ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½Äï¿½ï¿½ï¿½ï¿½Ç—ï¿½ï¿½ï¿½ï¿½ï¿½Nï¿½ï¿½ï¿½Xï¿½B
-    /// ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½á‚ªï¿½İ‚ÌˆÚ“ï¿½ï¿½uï¿½ï¿½ï¿½ï¿½ï¿½hï¿½ÆAï¿½ã”¼ï¿½gï¿½È‚Ç‚Ìƒï¿½ï¿½Cï¿½ï¿½ï¿½[ï¿½É‘Î‚ï¿½ï¿½ï¿½Pï¿½ï¿½ï¿½Aï¿½jï¿½ï¿½ï¿½[ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½Äï¿½ï¿½ï¿½Sï¿½ï¿½ï¿½ï¿½ï¿½ï¿½B
+    /// PlayableGraph‚ğg‚Á‚ÄƒLƒƒƒ‰ƒNƒ^[‚ÌƒAƒjƒ[ƒVƒ‡ƒ“Ä¶‚ğŠÇ—‚·‚éƒNƒ‰ƒXB
+    /// —§‚¿/‚µ‚á‚ª‚İ‚ÌˆÚ“®ƒuƒŒƒ“ƒh‚ÆAã”¼g‚È‚Ç‚ÌƒŒƒCƒ„[‚É‘Î‚·‚é’P”­ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶‚ğ’S“–‚·‚éB
     /// </summary>
     public class AnimationPlayer : MonoBehaviour
     {
@@ -62,79 +62,69 @@ namespace Common.Motion
             _container.Initialize();
 
             _graph = PlayableGraph.Create($"PlayerAnimation {transform.root.gameObject.name}");
-            _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
 
-            //ï¿½ï¿½ï¿½Cï¿½ï¿½ï¿½[ï¿½~ï¿½Lï¿½Tï¿½[
+            //ƒŒƒCƒ„[ƒ~ƒLƒT[
             _layerMixer = AnimationLayerMixerPlayable.Create(_graph, Enum.GetNames(typeof(AnimationLayer)).Length);
 
-            //OutPutï¿½ï¿½ï¿½ï¿½
+            //OutPutˆ—
             var output = AnimationPlayableOutput.Create(_graph, "AnimationOutput", _animator);
             output.SetSourcePlayable(_layerMixer);
 
-            //ï¿½Ú“ï¿½ï¿½~ï¿½Lï¿½Tï¿½[(ï¿½ï¿½ï¿½ï¿½)
+            //ˆÚ“®ƒ~ƒLƒT[(—§‚¿)
             _axisMixer = AnimationMixerPlayable.Create(_graph, 2);
             _horizontalMixer = AnimationMixerPlayable.Create(_graph, 3);
             _verticalMixer = AnimationMixerPlayable.Create(_graph, 4);
 
-            //ï¿½Ú“ï¿½ï¿½~ï¿½Lï¿½Tï¿½[(ï¿½ï¿½ï¿½á‚ªï¿½ï¿½)ï¿½Bï¿½ï¿½ï¿½á‚ªï¿½İ‚ï¿½Runï¿½Í–ï¿½ï¿½ï¿½ï¿½Ì‚Å‘Oï¿½ï¿½ï¿½3ï¿½ï¿½ï¿½ï¿½
+            //ˆÚ“®ƒ~ƒLƒT[(‚µ‚á‚ª‚İ)B‚µ‚á‚ª‚İ‚ÉRun‚Í–³‚¢‚Ì‚Å‘OŒã‚à3“ü—Í
             _crouchAxisMixer = AnimationMixerPlayable.Create(_graph, 2);
             _crouchHorizontalMixer = AnimationMixerPlayable.Create(_graph, 3);
             _crouchVerticalMixer = AnimationMixerPlayable.Create(_graph, 4);
 
-            //ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½á‚ªï¿½İØ‚ï¿½Ö‚ï¿½ï¿½~ï¿½Lï¿½Tï¿½[
+            //—§‚¿/‚µ‚á‚ª‚İØ‚è‘Ö‚¦ƒ~ƒLƒT[
             _stanceMixer = AnimationMixerPlayable.Create(_graph, 2);
 
             UpdateBaseClip(_startMotionType);
             UpdateCrouchClip();
 
-            //ï¿½ï¿½ï¿½Eï¿½~ï¿½Lï¿½Tï¿½[ï¿½ï¿½oï¿½^(ï¿½ï¿½ï¿½ï¿½)
+            //¶‰Eƒ~ƒLƒT[‚ğ“o˜^(—§‚¿)
             _axisMixer.ConnectInput(0, _horizontalMixer, 0);
             _axisMixer.ConnectInput(1, _verticalMixer, 0);
 
             _axisMixer.SetInputWeight(0, 0.5f);
             _axisMixer.SetInputWeight(1, 0.5f);
 
-            //ï¿½ï¿½ï¿½Eï¿½~ï¿½Lï¿½Tï¿½[ï¿½ï¿½oï¿½^(ï¿½ï¿½ï¿½á‚ªï¿½ï¿½)
+            //¶‰Eƒ~ƒLƒT[‚ğ“o˜^(‚µ‚á‚ª‚İ)
             _crouchAxisMixer.ConnectInput(0, _crouchHorizontalMixer, 0);
             _crouchAxisMixer.ConnectInput(1, _crouchVerticalMixer, 0);
 
             _crouchAxisMixer.SetInputWeight(0, 0.5f);
             _crouchAxisMixer.SetInputWeight(1, 0.5f);
 
-            //ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½á‚ªï¿½İ‚ï¿½oï¿½^(ï¿½ï¿½ï¿½ï¿½ï¿½Í—ï¿½ï¿½ï¿½)
+            //—§‚¿/‚µ‚á‚ª‚İ‚ğ“o˜^(‰Šú‚Í—§‚¿)
             _stanceMixer.ConnectInput(0, _axisMixer, 0);
             _stanceMixer.ConnectInput(1, _crouchAxisMixer, 0);
 
             _stanceMixer.SetInputWeight(0, 1f);
             _stanceMixer.SetInputWeight(1, 0f);
 
-            //ï¿½pï¿½ï¿½ï¿½~ï¿½Lï¿½Tï¿½[ï¿½ï¿½ï¿½ï¿½ï¿½Cï¿½ï¿½ï¿½[ï¿½É“oï¿½^
+            //p¨ƒ~ƒLƒT[‚ğƒŒƒCƒ„[‚É“o˜^
             _layerMixer.ConnectInput((int)AnimationLayer.Base, _stanceMixer, 0);
             _layerMixer.SetInputWeight((int)AnimationLayer.Base, 1f);
 
-            //ï¿½uï¿½ï¿½ï¿½ï¿½ï¿½hï¿½~ï¿½Lï¿½Tï¿½[(ï¿½ï¿½ï¿½ï¿½)
+            //ƒuƒŒƒ“ƒhƒ~ƒLƒT[(—§‚¿)
             _axisBlend = new(_baseBlend, 2);
             _horizontalBlend = new(_baseBlend, 3);
             _verticalBlend = new(_baseBlend, 4);
 
-            //ï¿½uï¿½ï¿½ï¿½ï¿½ï¿½hï¿½~ï¿½Lï¿½Tï¿½[(ï¿½ï¿½ï¿½á‚ªï¿½ï¿½)
+            //ƒuƒŒƒ“ƒhƒ~ƒLƒT[(‚µ‚á‚ª‚İ)
             _crouchAxisBlend = new(_baseBlend, 2);
             _crouchHorizontalBlend = new(_baseBlend, 3);
             _crouchVerticalBlend = new(_baseBlend, 4);
 
-            //ï¿½uï¿½ï¿½ï¿½ï¿½ï¿½hï¿½~ï¿½Lï¿½Tï¿½[(ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½á‚ªï¿½ï¿½)
+            //ƒuƒŒƒ“ƒhƒ~ƒLƒT[(—§‚¿/‚µ‚á‚ª‚İ)
             _stanceBlend = new(_baseBlend, 2);
 
             _graph.Play();
-        }
-
-        private void Update()
-        {
-            SetPlaybackSpeed(_walkForwardPlayable, _walkPlaybackSpeed);
-            SetPlaybackSpeed(_walkRightPlayable, _walkPlaybackSpeed);
-            SetPlaybackSpeed(_walkLeftPlayable, _walkPlaybackSpeed);
-            SetPlaybackSpeed(_walkBackPlayable, _walkPlaybackSpeed);
-            SetPlaybackSpeed(_runPlayable, _runPlaybackSpeed);
         }
 
         private void OnDestroy()
@@ -169,11 +159,11 @@ namespace Common.Motion
             clampedMoveAmount.x = Mathf.Clamp(moveAmount.x, -1f, 1f) + 1f;
             clampedMoveAmount.y = Mathf.Clamp(moveAmount.y, -1f, 2f) + 1f;
 
-            //ï¿½ï¿½ï¿½ï¿½
+            //—§‚¿
             _horizontalBlend.Tick(_horizontalMixer,clampedMoveAmount.x);
             _verticalBlend.Tick(_verticalMixer,clampedMoveAmount.y);
 
-            //ï¿½ï¿½ï¿½á‚ªï¿½ï¿½(Runï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì‚Å‘Oï¿½ï¿½ÍÅ‘ï¿½1)
+            //‚µ‚á‚ª‚İ(Run‚ª–³‚¢‚Ì‚Å‘OŒã‚ÍÅ‘å1)
             _crouchHorizontalBlend.Tick(_crouchHorizontalMixer, clampedMoveAmount.x);
             _crouchVerticalBlend.Tick(_crouchVerticalMixer, clampedMoveAmount.y);
 
@@ -186,7 +176,7 @@ namespace Common.Motion
             _axisBlend.Tick(_axisMixer, target);
             _crouchAxisBlend.Tick(_crouchAxisMixer, target);
 
-            //ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½á‚ªï¿½İ‚ÌØ‚ï¿½Ö‚ï¿½
+            //—§‚¿/‚µ‚á‚ª‚İ‚ÌØ‚è‘Ö‚¦
             _stanceBlend.Tick(_stanceMixer, _isCrouching ? 1f : 0f);
         }
 
@@ -234,13 +224,13 @@ namespace Common.Motion
         {
             if (playable.IsValid())
             {
-                playable.SetSpeed(speed * GameTimer.TimeScale);
+                playable.SetSpeed(speed);
             }
         }
 
         public IReadOnlyAnimationPlaybackState PlayOneShot(EnumGroupBase groupBase)
         {
-            //ï¿½ï¿½ï¿½Éï¿½ï¿½sï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê‡ï¿½ÍƒLï¿½ï¿½ï¿½ï¿½ï¿½Zï¿½ï¿½
+            //Šù‚ÉÀs’†‚¾‚Á‚½ê‡‚ÍƒLƒƒƒ“ƒZƒ‹
             _topLayerToken?.Cancel();
             _topLayerToken?.Dispose();
             _topLayerToken = new CancellationTokenSource();
@@ -297,13 +287,13 @@ namespace Common.Motion
             var animationData = _container.GetAnimation(_currentGroup.DieClip);
 
             var playable = AnimationClipPlayable.Create(_graph, animationData.Clip);
-            playable.SetSpeed(animationData.Speed * GameTimer.TimeScale);
+            playable.SetSpeed(animationData.Speed);
 
             TryDisconnect(_layerMixer, (int)AnimationLayer.TopLayer);
             _layerMixer.ConnectInput((int)AnimationLayer.TopLayer, playable, 0);
             _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, 0f);
 
-            // Maskï¿½ï¿½İ’ï¿½
+            // Mask‚ğİ’è
             var mask = _container.GetMask(animationData.AvatarMaskType);
             _layerMixer.SetLayerMaskFromAvatarMask((int)AnimationLayer.TopLayer, mask);
 
@@ -322,11 +312,11 @@ namespace Common.Motion
 
                 _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, progress);
 
-                elapsedTime += Time.deltaTime * GameTimer.TimeScale;
+                elapsedTime += Time.deltaTime;
                 await UniTask.Yield(destroyCancellationToken);
             }
 
-            // ï¿½ÅŒï¿½É•Kï¿½ï¿½1ï¿½É‚ï¿½ï¿½ï¿½
+            // ÅŒã‚É•K‚¸1‚É‚·‚é
             _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, 1f);
         }
 
@@ -336,12 +326,12 @@ namespace Common.Motion
             var playable = AnimationClipPlayable.Create(_graph, animationData.Clip);
             _currentPlayOneShot = playbackState;
 
-            //ï¿½Pï¿½ï¿½ï¿½Nï¿½ï¿½ï¿½bï¿½vï¿½ï¿½ï¿½pï¿½ï¿½ï¿½Cï¿½ï¿½ï¿½[ï¿½ÉƒZï¿½bï¿½g
+            //’P”­ƒNƒŠƒbƒv‚ğê—pƒŒƒCƒ„[‚ÉƒZƒbƒg
             TryDisconnect(_layerMixer, (int)AnimationLayer.TopLayer);
             _layerMixer.ConnectInput((int)AnimationLayer.TopLayer, playable, 0);
             _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, 0f);
 
-            //Maskï¿½ï¿½İ’ï¿½
+            //Mask‚ğİ’è
             var mask = _container.GetMask(animationData.AvatarMaskType);
             _layerMixer.SetLayerMaskFromAvatarMask((int)AnimationLayer.TopLayer, mask);
 
@@ -356,10 +346,10 @@ namespace Common.Motion
 
             try
             {
-                //Animationï¿½ï¿½ï¿½Ò‹@ï¿½ï¿½ï¿½ï¿½
+                //Animation’†‘Ò‹@ˆ—
                 while (elapsedTime < clipLength)
                 {
-                    // ï¿½Jï¿½nBlend
+                    // ŠJnBlend
                     if (elapsedTime < blendDuration)
                     {
                         float normalizedTime = elapsedTime / blendDuration;
@@ -367,7 +357,7 @@ namespace Common.Motion
 
                         _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, curveValue);
                     }
-                    // ï¿½Iï¿½ï¿½Blend
+                    // I—¹Blend
                     else if (elapsedTime >= clipLength - blendDuration)
                     {
                         float normalizedTime = (elapsedTime - (clipLength - blendDuration)) / blendDuration;
@@ -375,25 +365,25 @@ namespace Common.Motion
 
                         _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, 1f - curveValue);
                     }
-                    // Blendï¿½È‚ï¿½
+                    // Blend‚È‚µ
                     else
                     {
                         _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, 1f);
                     }
 
                     await UniTask.Yield(cancellationToken: token);
-                    elapsedTime += Time.deltaTime * GameTimer.TimeScale;
+                    elapsedTime += Time.deltaTime;
                     playbackState.Time = elapsedTime;
                 }
             }
             catch (OperationCanceledException)
             {
-                // ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½Äï¿½ï¿½ï¿½ TopLayer ï¿½ï¿½ï¿½gï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½Ì‚ÅGï¿½ï¿½È‚ï¿½
+                // V‚µ‚¢Ä¶‚ª TopLayer ‚ğg‚Á‚Ä‚¢‚é‚Ì‚ÅG‚ç‚È‚¢
                 playbackState.IsPlaying = false;
                 return;
             }
 
-            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ü‚ï¿½ï¿½ÅVï¿½Ì‚Æ‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ•tï¿½ï¿½ï¿½ï¿½
+            // ©•ª‚ª‚Ü‚¾ÅV‚Ì‚Æ‚«‚¾‚¯•Ğ•t‚¯‚é
             if (_currentPlayOneShot == playbackState)
             {
                 TryDisconnect(_layerMixer, (int)AnimationLayer.TopLayer);
@@ -413,7 +403,7 @@ namespace Common.Motion
     }
 
     /// <summary>
-    /// AnimationMixerPlayableï¿½ÌŠeï¿½ï¿½ï¿½ÍƒEï¿½Fï¿½Cï¿½gï¿½ï¿½ï¿½ABlendDataï¿½ÌƒJï¿½[ï¿½uï¿½É‰ï¿½ï¿½ï¿½ï¿½ÄŠï¿½ï¿½ç‚©ï¿½É‘Jï¿½Ú‚ï¿½ï¿½ï¿½ï¿½ï¿½Nï¿½ï¿½ï¿½Xï¿½B
+    /// AnimationMixerPlayable‚ÌŠe“ü—ÍƒEƒFƒCƒg‚ğABlendData‚ÌƒJ[ƒu‚É‰ˆ‚Á‚ÄŠŠ‚ç‚©‚É‘JˆÚ‚³‚¹‚éƒNƒ‰ƒXB
     /// </summary>
     [Serializable]
     public class BlendMixer
@@ -444,7 +434,7 @@ namespace Common.Motion
 
             if (!Mathf.Approximately(_blendStart, _blendTarget))
             {
-                _blendTime += Time.deltaTime * GameTimer.TimeScale;
+                _blendTime += Time.deltaTime;
 
                 var t = Mathf.Clamp01(_blendTime / _blendData.Duration);
                 t = _blendData.Curve.Evaluate(t);

@@ -694,7 +694,7 @@ MonoBehaviour:
   _team: 2
   _mainCamera: {fileID: 6328415949865296972}
   _bulletPrefab: {fileID: 8503042438991784427, guid: da2b0ba34038fcf45983d669fec9cfd2, type: 3}
-  _rifleEquipper: {fileID: 0}
+  _rifleEquipper: {fileID: 7613165216516648273}
   _poseOverride: {fileID: 1642518577278250}
   _reloadAnimation:
     rid: 1176120168806350998
