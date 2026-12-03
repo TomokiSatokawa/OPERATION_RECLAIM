@@ -3204,8 +3204,9 @@ MonoBehaviour:
   _rect: {fileID: 635524403}
   _mapRect: {fileID: 45702933}
   _hoverChecker: {fileID: 45702936}
+  _allySelector: {fileID: 154853166}
   _pinPointer: {fileID: 2800000, guid: b293b3c5f73246445af15d9fc4b8bd04, type: 3}
-  _pinterColor: {r: 0, g: 0.46612787, b: 1, a: 1}
+  _pointerColor: {r: 0, g: 0, b: 0, a: 0}
   _mapCamera: {fileID: 657252725}
   _uiCamera: {fileID: 0}
   _pinData:

@@ -11,8 +11,9 @@ namespace InGame.UI.SquadCommand
         [SerializeField] private RectTransform _rect;
         [SerializeField] private RectTransform _mapRect;
         [SerializeField] private HoverChecker _hoverChecker;
+        [SerializeField] private AllySelector _allySelector;
         [SerializeField] private Texture2D _pinPointer;
-        [SerializeField] private Color _pinterColor;
+        [SerializeField] private Color _pointerColor;
         [SerializeField] private Camera _mapCamera;
         [SerializeField] private Camera _uiCamera;
         [SerializeField] private PinData _pinData;
@@ -84,7 +85,7 @@ namespace InGame.UI.SquadCommand
 
         public void MoveCommand()
         {
-            if (_state != SelectState.Idle)
+            if (!TrySelectCommand())
                 return;
 
             ChangeState(typeof(AllyMovementState));
@@ -92,7 +93,7 @@ namespace InGame.UI.SquadCommand
 
         public void FollowCommand()
         {
-            if (_state != SelectState.Idle)
+            if (!TrySelectCommand())
                 return;
 
             OnSelectPosition(typeof(AllyFollowState), Vector3.zero);
@@ -100,7 +101,7 @@ namespace InGame.UI.SquadCommand
 
         public void SoundCommand()
         {
-            if (_state != SelectState.Idle)
+            if (!TrySelectCommand())
                 return;
 
             ChangeState(typeof(AllySoundState));
@@ -118,8 +119,19 @@ namespace InGame.UI.SquadCommand
         {
             _onSelectPosition = pos => OnSelectPosition(type, pos);
 
-            MousePointerControl.SetTexture(_pinPointer, _pinterColor, new Vector2(_pinPointer.width / 2f, _pinPointer.height));
+            MousePointerControl.SetTexture(_pinPointer, _pointerColor, new Vector2(_pinPointer.width / 2f, _pinPointer.height));
             _state = SelectState.Position;
+        }
+
+        private bool TrySelectCommand()
+        {
+            if (_state != SelectState.Idle)
+                return false;
+
+            if (_allySelector.GetCurrentSelectAlly().Count <= 0)
+                return false;
+
+            return true;
         }
 
         private enum SelectState
