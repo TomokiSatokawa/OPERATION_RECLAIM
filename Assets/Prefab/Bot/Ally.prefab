@@ -199,6 +199,7 @@ GameObject:
   - component: {fileID: 993473199284223969}
   - component: {fileID: 3261130753893819686}
   - component: {fileID: 1560749861909997656}
+  - component: {fileID: 2406673262871730546}
   m_Layer: 3
   m_Name: Ally
   m_TagString: Untagged
@@ -287,6 +288,7 @@ MonoBehaviour:
   _maxHp: 1
   _animationPlayer: {fileID: 6167305908382815879}
   _teamType: 1
+  IsDie: 0
 --- !u!114 &3506577063079446552
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -376,31 +378,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed78de1aa048d164c83691bbec14ea32, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Enemy.EnemyRifleControl
-  _mainCamera: {fileID: 0}
-  _bulletPrefab: {fileID: 8503042438991784427, guid: da2b0ba34038fcf45983d669fec9cfd2, type: 3}
-  _reloadOverride: {fileID: 4165339885662259909}
-  _rifleEquipper: {fileID: 8614882810002359024}
-  _reloadAnimation:
-    rid: 7286859728833216852
-  _shotAnimation:
-    rid: 7286859728833216853
-  _rayMask:
-    serializedVersion: 2
-    m_Bits: 0
-  _rayDistance: 100
-  _bulletDistance: 100
-  _interval: 0.5
-  references:
-    version: 2
-    RefIds:
-    - rid: 7286859728833216852
-      type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
-      data:
-        _type: 6
-    - rid: 7286859728833216853
-      type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
-      data:
-        _type: 7
+  _shooter: {fileID: 2406673262871730546}
 --- !u!114 &8614882810002359024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -434,7 +412,8 @@ MonoBehaviour:
   - rid: 7286859728833216864
   - rid: 7286859728833216866
   - rid: 7286860041992536470
-  _player: {fileID: 2743518810354485803}
+  - rid: 1176120168806350961
+  _player: {fileID: 0}
   _controller: {fileID: 6196786328192379183}
   _animation: {fileID: 6167305908382815879}
   _rifleControl: {fileID: 4406972102753648321}
@@ -443,6 +422,12 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 1176120168806350961
+      type: {class: AllySoundState, ns: , asm: Assembly-CSharp}
+      data:
+        _stopDistance: 3
+        _waitSecond: 0
+        _soundCount: 5
     - rid: 7286859728833216864
       type: {class: AllyIdleState, ns: , asm: Assembly-CSharp}
       data:
@@ -528,6 +513,44 @@ MonoBehaviour:
   _highPin:
     Image: {fileID: 0}
     Color: {r: 1, g: 0, b: 0.092609406, a: 1}
+--- !u!114 &2406673262871730546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1189892605092398508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb0f6274fd233e04aafa0c9788b0acbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RifleShooter
+  _team: 1
+  _mainCamera: {fileID: 2743518810354485803}
+  _bulletPrefab: {fileID: 8503042438991784427, guid: da2b0ba34038fcf45983d669fec9cfd2, type: 3}
+  _rifleEquipper: {fileID: 8614882810002359024}
+  _poseOverride: {fileID: 4165339885662259909}
+  _reloadAnimation:
+    rid: 1176120168806350998
+  _shotAnimation:
+    rid: 1176120168806350999
+  _rayMask:
+    serializedVersion: 2
+    m_Bits: 8183
+  _rayDistance: 50
+  _bulletDistance: 10
+  _intervalOverride: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 1176120168806350998
+      type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
+      data:
+        _type: 6
+    - rid: 1176120168806350999
+      type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
+      data:
+        _type: 7
 --- !u!1 &1307997118855072311
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,69 @@
+using Common.Motion;
+using Common;
+using InGame.Player.Rifle;
+using UnityEngine;
+using System;
+
+public enum ShotResult { Fired, Interval, NoAmmo, Reloading }
+
+public class RifleShooter : MonoBehaviour
+{
+    [SerializeField] private TeamType _team;
+    [SerializeField] private Transform _mainCamera;
+    [SerializeField] private BulletController _bulletPrefab;
+    [SerializeField] private RifleEquipper _rifleEquipper;
+    [SerializeField] private PoseOverridePlayer _poseOverride;
+    [SerializeReference] private EnumGroupBase _reloadAnimation;
+    [SerializeReference] private EnumGroupBase _shotAnimation;
+    [SerializeField] private LayerMask _rayMask;
+    [SerializeField] private float _rayDistance;
+    [SerializeField] private float _bulletDistance;
+    [SerializeField, Tooltip("0以下ならRifleDataのShotInterval")]
+    private float _intervalOverride;
+
+    public event Action OnShot;
+    public RifleData CurrentRifle => _rifleEquipper.CurrentRifle;
+
+    private float _nextShotTime;
+
+    /// <summary>次の射撃を即座に可能にする(トリガーを引いた瞬間用)</summary>
+    public void ResetInterval() => _nextShotTime = 0f;
+
+    public ShotResult TryShot()
+    {
+        if (Time.time < _nextShotTime) return ShotResult.Interval;
+
+        var rifle = CurrentRifle;
+        if (rifle.RemainingBulletCount.CurrentValue <= 0) return ShotResult.NoAmmo;
+        if (rifle.Reloading.CurrentValue) return ShotResult.Reloading;
+
+        var shotPos = rifle.ShotPosition;
+        var bullet = Instantiate(_bulletPrefab, shotPos.position, shotPos.rotation);
+        bullet.SetData(GetRayPosition(), _team);
+
+        rifle.RemoveBulletCount();
+        _poseOverride.PlayOneShot(_shotAnimation);
+
+        var interval = _intervalOverride > 0f ? _intervalOverride : rifle.ShotInterval;
+        _nextShotTime = Time.time + interval;
+
+        OnShot?.Invoke();
+        return ShotResult.Fired;
+    }
+
+    public void Reload()
+    {
+        CurrentRifle.Reload();
+        _poseOverride.PlayOneShot(_reloadAnimation);
+    }
+
+    private Vector3 GetRayPosition()
+    {
+        var ray = new Ray(_mainCamera.position, _mainCamera.forward);
+        Debug.DrawRay(ray.origin, ray.direction * _rayDistance);
+
+        return Physics.Raycast(ray, out var hit, _rayDistance, _rayMask)
+            ? hit.point
+            : ray.origin + ray.direction * _bulletDistance;
+    }
+}
