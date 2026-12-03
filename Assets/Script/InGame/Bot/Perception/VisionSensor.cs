@@ -93,7 +93,7 @@ namespace InGame.Bot.Perception
 
             foreach (var target in _targetUnit)
             {
-                if (target == null)
+                if (target == null || target.IsDestroyed)
                     continue;
 
                 _currentTargets.Add(target);

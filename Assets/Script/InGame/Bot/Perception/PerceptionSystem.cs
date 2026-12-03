@@ -31,7 +31,10 @@ namespace InGame.Bot.Perception
         {
             foreach (var target in TeamUnitDatabase.GetUnit(_perceptionBaseData.TargetTeam))
             {
-                _trackingDictionary.Add(target, new() { Target = target });
+                if (!target.root.TryGetComponent(out HealthControl healthControl))
+                    return;
+
+                _trackingDictionary.Add(target, new() { Target = healthControl });
             }
 
             _visionSensor.Initialize(_perceptionBaseData, _trackingDictionary.Values);

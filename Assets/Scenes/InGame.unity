@@ -318,6 +318,10 @@ PrefabInstance:
       propertyPath: _enemyIcon
       value: 
       objectReference: {fileID: 12027299}
+    - target: {fileID: 8241775061212167194, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: _baseBlend.Duration
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 9109211526205245146, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: _enemyIcon
       value: 
@@ -1739,6 +1743,10 @@ PrefabInstance:
       propertyPath: _enemyIcon
       value: 
       objectReference: {fileID: 256403136}
+    - target: {fileID: 8241775061212167194, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: _baseBlend.Duration
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 9109211526205245146, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: _enemyIcon
       value: 
@@ -3206,7 +3214,7 @@ MonoBehaviour:
   _hoverChecker: {fileID: 45702936}
   _allySelector: {fileID: 154853166}
   _pinPointer: {fileID: 2800000, guid: b293b3c5f73246445af15d9fc4b8bd04, type: 3}
-  _pointerColor: {r: 0, g: 0, b: 0, a: 0}
+  _pointerColor: {r: 0, g: 0.13915753, b: 1, a: 1}
   _mapCamera: {fileID: 657252725}
   _uiCamera: {fileID: 0}
   _pinData:
@@ -3301,6 +3309,10 @@ PrefabInstance:
       propertyPath: _enemyIcon
       value: 
       objectReference: {fileID: 668032085}
+    - target: {fileID: 8241775061212167194, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: _baseBlend.Duration
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 9109211526205245146, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: _enemyIcon
       value: 
@@ -8263,6 +8275,10 @@ PrefabInstance:
       propertyPath: _enemyIcon
       value: 
       objectReference: {fileID: 1452244962}
+    - target: {fileID: 8241775061212167194, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: _baseBlend.Duration
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 9109211526205245146, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: _enemyIcon
       value: 
@@ -10756,6 +10772,7 @@ MonoBehaviour:
   _maxHp: 1
   _animationPlayer: {fileID: 1406103531}
   _teamType: 1
+  IsDie: 0
 --- !u!114 &1636034717
 MonoBehaviour:
   m_ObjectHideFlags: 0

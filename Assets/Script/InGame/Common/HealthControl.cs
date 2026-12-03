@@ -13,6 +13,7 @@ namespace InGame.Common
 
         public TeamType Team => _teamType;
         public event Action OnDie;
+        public bool IsDie = false;
         private int _hp;
         public int HP => _hp;
 
@@ -30,6 +31,7 @@ namespace InGame.Common
         {
             _animationPlayer.PlayDie();
             OnDie?.Invoke();
+            IsDie = true;
         }
     }
 

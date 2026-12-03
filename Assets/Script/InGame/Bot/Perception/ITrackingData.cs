@@ -1,3 +1,4 @@
+using InGame.Common;
 using UnityEngine;
 
 namespace InGame.Bot.Perception
@@ -20,6 +21,7 @@ namespace InGame.Bot.Perception
     {
         public Vector3 Position { get; }
         public TrackingConfidence Confidence { get; }
+        public bool IsDestroyed { get; }
     }
 
     /// <summary>
@@ -27,9 +29,10 @@ namespace InGame.Bot.Perception
     /// </summary>
     public class TrackingTarget : ITrackingData
     {
-        public Transform Target;
+        public HealthControl Target;
         public TrackingConfidence Confidence => TrackingConfidence.High;
-        public Vector3 Position => Target.position;
+        public Vector3 Position => Target.transform.position;
+        public bool IsDestroyed => Target.IsDie;
     }
 
     /// <summary>
@@ -41,5 +44,6 @@ namespace InGame.Bot.Perception
         public TrackingConfidence TargetConfidence = TrackingConfidence.Low;
         public TrackingConfidence Confidence => TargetConfidence;
         public Vector3 Position => TargetPosition;
+        public bool IsDestroyed => false;
     }
 }

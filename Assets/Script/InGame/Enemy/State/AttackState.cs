@@ -41,6 +41,17 @@ namespace InGame.Enemy.StateMachine
 
         protected override void OnUpdate(StateContext context)
         {
+            //ターゲットなし
+            if (_trackingData.IsDestroyed)
+            {
+                _trackingData = context.BotController.Perception.GetBestTarget();
+                if (_trackingData == null)
+                {
+                    RequestChangeState = nameof(PatrolState);
+                    return;
+                }
+            }
+
             BotController bot = context.BotController;
 
             if (bot == null)
