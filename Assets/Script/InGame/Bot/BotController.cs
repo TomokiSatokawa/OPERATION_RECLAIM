@@ -1,5 +1,4 @@
-﻿using System.Net.NetworkInformation;
-using Common.Motion;
+﻿using Common.Motion;
 using InGame.Bot.Perception;
 using InGame.Enemy;
 using InGame.Player.Motion;
@@ -122,7 +121,7 @@ namespace InGame.Bot
             }
 
             Quaternion targetRotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _turnSpeed * Time.deltaTime * GameTimer.TimeScale);
 
             return Quaternion.Angle(transform.rotation, targetRotation) <= _facingAngleThreshold;
         }
@@ -155,7 +154,7 @@ namespace InGame.Bot
             }
 
             UpdateRunRate();
-            _agent.speed = Mathf.Lerp(_walkSpeed, _runSpeed, _runRate);
+            _agent.speed = Mathf.Lerp(_walkSpeed, _runSpeed, _runRate) * GameTimer.TimeScale;
         }
 
         /// <summary>
@@ -186,7 +185,7 @@ namespace InGame.Bot
                 return;
             }
 
-            _runBlendTime = Mathf.Min(_runBlendTime + Time.deltaTime, _runBlend.Duration);
+            _runBlendTime = Mathf.Min(_runBlendTime + Time.deltaTime * GameTimer.TimeScale, _runBlend.Duration);
             float t = _runBlendTime / _runBlend.Duration;
             float progress = _runBlend.Curve != null ? _runBlend.Curve.Evaluate(t) : t;
 

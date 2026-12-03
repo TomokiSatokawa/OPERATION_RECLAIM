@@ -51,8 +51,8 @@ namespace InGame.Bot.Perception
 
         private void Update()
         {
-            _visionSensor.Tick(Time.deltaTime);
-            _soundSensor.Tick(Time.deltaTime);
+            _visionSensor.Tick(Time.deltaTime * GameTimer.TimeScale);
+            _soundSensor.Tick(Time.deltaTime * GameTimer.TimeScale);
 
             foreach (var target in _visionSensor.VisibleTargets)
             {
@@ -68,12 +68,12 @@ namespace InGame.Bot.Perception
                     _targetTrackerDictionary.Add(target, tracker);
                 }
 
-                tracker.Track(target.Position, Time.deltaTime);
+                tracker.Track(target.Position, Time.deltaTime * GameTimer.TimeScale);
             }
 
             foreach (var tracker in _targetTrackerDictionary.Values)
             {
-                tracker.Tick(Time.deltaTime);
+                tracker.Tick(Time.deltaTime * GameTimer.TimeScale);
             }
         }
 

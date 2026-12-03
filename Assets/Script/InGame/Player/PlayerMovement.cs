@@ -53,7 +53,7 @@ public class PlayerMovement : MovementStateProvider
         if (hit.HasValue)
         {
             groundDirection = Vector3.ProjectOnPlane(cameraInput, hit.Value.normal);
-            _velocity = groundDirection * moveSpeed;
+            _velocity = groundDirection * moveSpeed * GameTimer.TimeScale;
         }
         else
         {

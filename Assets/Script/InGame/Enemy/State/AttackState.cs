@@ -94,7 +94,7 @@ namespace InGame.Enemy.StateMachine
             }
 
             // Œ©‚¦‚Ä‚¢‚È‚¢ŠÔ‚ÍŒ‚‚½‚È‚¢BŒ©Ž¸‚Á‚½ó‘Ô‚ª‘±‚¢‚½‚ç’ÇÕ‚Ö–ß‚·
-            _lostTimer += Time.deltaTime;
+            _lostTimer += Time.deltaTime * GameTimer.TimeScale;
 
             if (_lostTimer >= _lostDuration)
             {

@@ -63,12 +63,14 @@ namespace InGame.Player
                 PlayerManager.Instance.SetPlayerStatus(PlayerManager.PlayerStatus.Normal);
                 MousePointerControl.Locked();
                 _commandSelectPanel.OnHidden();
+                GameTimer.TimeScale = 1f;
             }
             else
             {
                 MousePointerControl.Free();
-                PlayerManager.Instance.SetPlayerStatus(PlayerManager.PlayerStatus.UIOperation);
+                PlayerManager.Instance.SetPlayerStatus(PlayerManager.PlayerStatus.UIOperation| PlayerManager.PlayerStatus.Move);
                 _commandSelectPanel.OnActive();
+                GameTimer.TimeScale = 0.2f;
             }
         }
 

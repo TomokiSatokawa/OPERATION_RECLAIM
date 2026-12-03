@@ -34,7 +34,7 @@ namespace InGame.Player
             var range = _camera.VerticalAxis.Range;
             _rifleRotation.SetCameraValue(range.x, range.y, verticalValue);
 
-            _fieldOfViewValue.Tick(Time.deltaTime);
+            _fieldOfViewValue.Tick(Time.deltaTime * GameTimer.TimeScale);
             _fieldOfViewValue.SetTarget(_playerMovement.IsRun ? _runFieldOfView : _defaultFieldOfView);
 
             LensSettings lens = _cinemachineCamera.Lens;

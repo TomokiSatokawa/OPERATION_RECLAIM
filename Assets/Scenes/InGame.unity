@@ -3229,14 +3229,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 497003003458170673, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _shooter
-      value: 
-      objectReference: {fileID: 1895305114}
-    - target: {fileID: 2120555540202077822, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _icon
-      value: 
-      objectReference: {fileID: 668032085}
     - target: {fileID: 2120555540202077822, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: _player
       value: 
@@ -3245,30 +3237,14 @@ PrefabInstance:
       propertyPath: managedReferences[7286859592749285749]._waypointGroup
       value: 
       objectReference: {fileID: 1982196633}
-    - target: {fileID: 2120555540202077822, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: managedReferences[7286859611784085616]._exitRangeMargin
-      value: 10
-      objectReference: {fileID: 0}
     - target: {fileID: 2931331300796294044, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: m_Name
       value: Enemy
       objectReference: {fileID: 0}
-    - target: {fileID: 5473223042424693513, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _movementState
+    - target: {fileID: 5584719829867223167, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: _rifleEquipper
       value: 
-      objectReference: {fileID: 1895305103}
-    - target: {fileID: 6168932859389573492, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _targetTracker._settings._speedDecay
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6168932859389573492, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _targetTracker._settings._maxPredictTime
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6295840060708022503, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _movementState
-      value: 
-      objectReference: {fileID: 1895305103}
+      objectReference: {fileID: 1653045991}
     - target: {fileID: 6328415949865296972, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: m_LocalPosition.x
       value: 26.44915
@@ -3309,29 +3285,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7072203687365422057, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _enemyIcon
-      value: 
-      objectReference: {fileID: 668032085}
-    - target: {fileID: 8241775061212167194, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _baseBlend.Duration
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 9109211526205245146, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      propertyPath: _enemyIcon
-      value: 
-      objectReference: {fileID: 668032085}
-    m_RemovedComponents:
-    - {fileID: 5784496095897749188, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2931331300796294044, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1895305114}
-    - targetCorrespondingSourceObject: {fileID: 4574187600674639405, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 668032085}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
 --- !u!1 &638004446
 GameObject:
@@ -3646,42 +3603,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 664239308}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &668032080 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4574187600674639405, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-  m_PrefabInstance: {fileID: 637672489}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &668032082 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9029212940824770383, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-  m_PrefabInstance: {fileID: 637672489}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 668032080}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
---- !u!114 &668032085
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 668032080}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc96013638c82a747b60c03725853216, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InGame.Enemy.BotIcon
-  _popInDuration: 0.35
-  _popOutDuration: 0.15
-  _fadeInDuration: 0.1
-  _switchStartScale: 0.5
-  _backOvershoot: 2
-  _image: {fileID: 668032082}
-  _vigilance: {fileID: 21300000, guid: ee5b500988dd9a342833cc5103319c73, type: 3}
-  _battle: {fileID: 21300000, guid: 1f1171c4a81b9f94eae937d54b87c3e2, type: 3}
 --- !u!1 &673127076 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3870070159703169336, guid: 3c61731c91f88364196a4223daee2386, type: 3}
@@ -5353,11 +5274,6 @@ CanvasRenderer:
 Transform:
   m_CorrespondingSourceObject: {fileID: 7934756007121485630, guid: 22bab11d4a6cfbb45a7ad80d04ad4b79, type: 3}
   m_PrefabInstance: {fileID: 1406103527}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1033156623 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2931331300796294044, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-  m_PrefabInstance: {fileID: 637672489}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1038258394 stripped
 GameObject:
@@ -11993,17 +11909,6 @@ MonoBehaviour:
     NearLimit: 5
     FarLimit: 30
     MaxQualityBoost: 0.2
---- !u!114 &1887823124 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1642518577278250, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-  m_PrefabInstance: {fileID: 637672489}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ddcfa5ec66eefaf44b1b407823f536e7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ReloadOverride
 --- !u!1 &1889758137 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 9213586795776051798, guid: 3c61731c91f88364196a4223daee2386, type: 3}
@@ -12031,60 +11936,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -3940353991161547619, guid: 3c61731c91f88364196a4223daee2386, type: 3}
---- !u!114 &1895305103 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9109211526205245146, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-  m_PrefabInstance: {fileID: 637672489}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1033156623}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ee7f26d79df6bdb40becafdf07718031, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InGame.Bot.BotController
---- !u!4 &1895305113 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6328415949865296972, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
-  m_PrefabInstance: {fileID: 637672489}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1895305114
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1033156623}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bb0f6274fd233e04aafa0c9788b0acbd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RifleShooter
-  _team: 2
-  _mainCamera: {fileID: 1895305113}
-  _bulletPrefab: {fileID: 8503042438991784427, guid: da2b0ba34038fcf45983d669fec9cfd2, type: 3}
-  _rifleEquipper: {fileID: 1653045991}
-  _poseOverride: {fileID: 1887823124}
-  _reloadAnimation:
-    rid: 1176120168806350998
-  _shotAnimation:
-    rid: 1176120168806350999
-  _rayMask:
-    serializedVersion: 2
-    m_Bits: 8183
-  _rayDistance: 50
-  _bulletDistance: 10
-  _intervalOverride: 0
-  references:
-    version: 2
-    RefIds:
-    - rid: 1176120168806350998
-      type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
-      data:
-        _type: 6
-    - rid: 1176120168806350999
-      type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
-      data:
-        _type: 7
 --- !u!1 &1914368460
 GameObject:
   m_ObjectHideFlags: 0

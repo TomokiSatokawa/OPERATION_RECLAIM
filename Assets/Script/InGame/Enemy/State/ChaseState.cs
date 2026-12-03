@@ -61,7 +61,7 @@ namespace InGame.Enemy.StateMachine
             //ターゲットがいない
             if (_target == null)
             {
-                _lostTimer -= Time.deltaTime;
+                _lostTimer -= Time.deltaTime * GameTimer.TimeScale;
 
                 if (_lostTimer <= 0)
                     RequestChangeState = nameof(PatrolState);
