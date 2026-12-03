@@ -1,4 +1,5 @@
 using InGame.Bot;
+using InGame.Bot.Perception;
 using InGame.Bot.StateMachine;
 using InGame.Player.Rifle;
 using UnityEngine;
@@ -13,18 +14,19 @@ namespace InGame.Enemy.StateMachine
     [System.Serializable]
     public class AttackState : BotStateBase
     {
-        [SerializeField] private float _attackRange = 8f;
         [SerializeField] private float _exitRangeMargin = 2f;
         [SerializeField] private float _lostDuration = 0.5f;
 
         private float _lostTimer;
+        private ITrackingData _trackingData;
 
         /// <summary>
         /// 開始条件: ターゲットが見えていて、射程内にいること
         /// </summary>
         public override bool CanTransition(StateContext context)
         {
-            return IsTargetVisible(context) && IsWithinRange(context, _attackRange);
+            //return IsTargetVisible(context) && IsWithinRange(context, _attackRange);
+            return true;
         }
 
         protected override void OnEnter(StateContext context)
@@ -33,6 +35,8 @@ namespace InGame.Enemy.StateMachine
 
             // 向き直して撃つので、移動中の場合はその場で止まる
             context.BotController.StopMove();
+
+            _trackingData = context.BotController.Perception.GetBestTarget();
         }
 
         protected override void OnUpdate(StateContext context)
@@ -53,8 +57,9 @@ namespace InGame.Enemy.StateMachine
             }
 
             // 入る距離より余裕を持たせ、境界のばたつきを防ぐ
-            if (!IsWithinRange(context, _attackRange + _exitRangeMargin))
+            if (!IsWithinRange(context, _exitRangeMargin))
             {
+                Debug.Log("範囲外");
                 RequestChangeState = nameof(ChaseState);
                 return;
             }
@@ -67,7 +72,7 @@ namespace InGame.Enemy.StateMachine
                 _lostTimer = 0f;
 
                 // リロード中も向きは追い続け、向き終わって撃てる状態になったら撃つ
-                bool isFacing = bot.FaceTarget(context.Player.position);
+                bool isFacing = bot.FaceTarget(_trackingData.Position);
 
                 if (isFacing && CanShoot(bot))
                 {
@@ -82,6 +87,7 @@ namespace InGame.Enemy.StateMachine
 
             if (_lostTimer >= _lostDuration)
             {
+                Debug.Log("見失った");
                 RequestChangeState = nameof(ChaseState);
             }
         }
@@ -114,15 +120,14 @@ namespace InGame.Enemy.StateMachine
             return !rifle.Reloading.CurrentValue && rifle.RemainingBulletCount.CurrentValue > 0;
         }
 
-        private static bool IsTargetVisible(StateContext context)
+        private bool IsTargetVisible(StateContext context)
         {
-            // 視認判定はここに集約。Perceptionの実際のAPIに合わせて差し替える
-            return true;
+            return context.BotController.Perception.CheckTargetVisibility(_trackingData);
         }
 
-        private static bool IsWithinRange(StateContext context, float range)
+        private bool IsWithinRange(StateContext context, float range)
         {
-            Vector3 toPlayer = context.Player.position - context.Bot.transform.position;
+            Vector3 toPlayer = _trackingData.Position  - context.Bot.transform.position;
             toPlayer.y = 0f;
             return toPlayer.sqrMagnitude <= range * range;
         }
