@@ -1,4 +1,5 @@
 using System;
+using System.Net.NetworkInformation;
 using Cysharp.Threading.Tasks;
 using InGame;
 using InGame.Common;
@@ -40,6 +41,12 @@ public class PlayerManager : SingletonMonoBehaviour<PlayerManager>
             MousePointerControl.Locked();
         }
     }
+
+    private void OnDestroy()
+    {
+        TeamUnitDatabase.Dispose();
+    }
+
     public void SetMotionType(MotionType motionType)
     {
         _motionType.Value = motionType;

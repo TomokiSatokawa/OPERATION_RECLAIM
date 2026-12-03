@@ -7,6 +7,12 @@ namespace InGame.Common
     {
         private static Dictionary<TeamType, List<Transform>> _teamUnit = new();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Initialize()
+        {
+            _teamUnit.Clear();
+        }
+
         public static void JoinUnit(TeamType team, Transform target)
         {
             if (!_teamUnit.TryGetValue(team, out List<Transform> list) || list == null)
@@ -40,6 +46,11 @@ namespace InGame.Common
             }
 
             return list;
+        }
+
+        public static void Dispose()
+        {
+            _teamUnit.Clear();
         }
     }
 }

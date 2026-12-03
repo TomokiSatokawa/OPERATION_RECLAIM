@@ -11,6 +11,7 @@ namespace InGame.UI.Map
     /// </summary>
     public class SoundIndicator : MonoBehaviour
     {
+        [SerializeField] private TeamType _targetTeam;
         [SerializeField] private PoolObject _prefab;
         [SerializeField] private PoolManager _poolManager;
         [SerializeField] private RectTransform _content;
@@ -24,26 +25,7 @@ namespace InGame.UI.Map
 
         private void Awake()
         {
-            var cameras = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            var images = UnityEngine.Object.FindObjectsByType<RawImage>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-
-            foreach (var camera in cameras)
-            {
-                if (camera.name != "FullMapCamera" || camera.targetTexture == null)
-                    continue;
-
-                foreach (var image in images)
-                {
-                    if (image.texture != camera.targetTexture)
-                        continue;
-
-                    _mapTargets.Add(new MapTarget(camera, image.rectTransform));
-                    break;
-                }
-
-                if (_mapTargets.Count > 0)
-                    break;
-            }
+            _mapTargets.Add(new MapTarget(_mapCamera, _mapRect));
 
             if (_mapTargets.Count == 0 && _mapCamera != null && _mapRect != null)
                 _mapTargets.Add(new MapTarget(_mapCamera, _mapRect));
@@ -75,6 +57,9 @@ namespace InGame.UI.Map
 
         private void OnAddSound(SoundSensor.SoundData sound)
         {
+            if (sound.Team != _targetTeam)
+                return;
+
             RemoveInactiveIndicators();
 
             foreach (var mapTarget in _mapTargets)
