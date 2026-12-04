@@ -132,12 +132,12 @@ namespace InGame.Bot
         public bool Shot()
         {
             var aim = this.transform.forward * 10f;
-            return _rifleControl.ShotUpdate(aim);
+            return _rifleControl.ShotUpdate(aim, aim);
         }
 
-        public bool Shot(Vector3 aim)
+        public bool Shot(Vector3 aim,Vector3 target)
         {
-            return _rifleControl.ShotUpdate(aim);
+            return _rifleControl.ShotUpdate(aim, target);
         }
 
         public void Reload()

@@ -90,7 +90,7 @@ namespace InGame.Enemy.StateMachine
 
                 if (isFacing && CanShoot(bot))
                 {
-                    bot.Shot(_aimRandomizer.RandomAim(aimPosition));
+                    bot.Shot(_aimRandomizer.RandomAim(aimPosition,context.Bot.position), aimPosition);
                 }
 
                 return;

@@ -15,9 +15,9 @@ public class BotRifleControl : MonoBehaviour
     private void Start() => _shooter.OnShot += HandleShot;
     private void OnDestroy() => _shooter.OnShot -= HandleShot;
 
-    public bool ShotUpdate(Vector3 aim)
+    public bool ShotUpdate(Vector3 aim,Vector3 target)
     {
-        _aiming.UpdateTarget(aim, CurrentRifle.ShotPosition.position);
+        _aiming.UpdateTarget(target, CurrentRifle.ShotPosition.position);
         var result = _shooter.TryShot(aim);
         return result is ShotResult.Fired or ShotResult.Interval;
     }
