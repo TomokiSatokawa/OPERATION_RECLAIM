@@ -250,6 +250,10 @@ PrefabInstance:
       propertyPath: managedReferences[7286859592749285749]._waypointGroup
       value: 
       objectReference: {fileID: 2026631571}
+    - target: {fileID: 2120555540202077822, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: managedReferences[7286859611784085616]._aimRandomizer
+      value: 
+      objectReference: {fileID: 1520556323}
     - target: {fileID: 2931331300796294044, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: m_Name
       value: Enemy (2)
@@ -1935,6 +1939,10 @@ PrefabInstance:
       propertyPath: managedReferences[7286859592749285749]._waypointGroup
       value: 
       objectReference: {fileID: 2026631571}
+    - target: {fileID: 2120555540202077822, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: managedReferences[7286859611784085616]._aimRandomizer
+      value: 
+      objectReference: {fileID: 1520556323}
     - target: {fileID: 2931331300796294044, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: m_Name
       value: Enemy (1)
@@ -3504,6 +3512,10 @@ PrefabInstance:
       propertyPath: managedReferences[7286859592749285749]._waypointGroup
       value: 
       objectReference: {fileID: 1982196633}
+    - target: {fileID: 2120555540202077822, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: managedReferences[7286859611784085616]._aimRandomizer
+      value: 
+      objectReference: {fileID: 1520556323}
     - target: {fileID: 2931331300796294044, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: m_Name
       value: Enemy
@@ -8352,6 +8364,10 @@ PrefabInstance:
       propertyPath: managedReferences[7286859592749285749]._waypointGroup
       value: 
       objectReference: {fileID: 1982196633}
+    - target: {fileID: 2120555540202077822, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
+      propertyPath: managedReferences[7286859611784085616]._aimRandomizer
+      value: 
+      objectReference: {fileID: 1520556323}
     - target: {fileID: 2931331300796294044, guid: 70d6527e4368e3242b0674b6b4c0bdcd, type: 3}
       propertyPath: m_Name
       value: Enemy (3)
@@ -9854,6 +9870,7 @@ GameObject:
   - component: {fileID: 1520556321}
   - component: {fileID: 1520556320}
   - component: {fileID: 1520556322}
+  - component: {fileID: 1520556323}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -9905,6 +9922,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: CoreKit::CoreKit.ObjectPool.PoolManager
   _prefabDatabase: {fileID: 11400000, guid: d898ce8f11847ab4f9e5ccd0eb0b7638, type: 2}
   _maxSpawnCountPerFrame: 1
+--- !u!114 &1520556323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520556319}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d647aebe47e0f404885618db4349586c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AimRandomizer
+  _randomAmount: 3
 --- !u!1 &1520557760 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 216597857850991164, guid: 3c61731c91f88364196a4223daee2386, type: 3}
@@ -10848,9 +10878,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63f9dd08d10d48847bf0ebc71e422213, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.HealthControl
-  _maxHp: 1
+  _maxHp: 2147483647
   _animationPlayer: {fileID: 1406103531}
-  _teamType: 2
+  _teamType: 1
   IsDie: 0
 --- !u!114 &1636034717
 MonoBehaviour:

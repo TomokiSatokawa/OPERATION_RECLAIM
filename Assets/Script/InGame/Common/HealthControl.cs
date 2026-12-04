@@ -17,6 +17,11 @@ namespace InGame.Common
         private int _hp;
         public int HP => _hp;
 
+        private void Start()
+        {
+            _hp = _maxHp;
+        }
+
         public void Damage(int damageAmount)
         {
             _hp -= damageAmount;

@@ -16,6 +16,7 @@ namespace InGame.Enemy.StateMachine
     {
         [SerializeField] private float _exitRangeMargin = 2f;
         [SerializeField] private float _lostDuration = 0.5f;
+        [SerializeField] private AimRandomizer _aimRandomizer;
 
         private float _lostTimer;
         private ITrackingData _trackingData;
@@ -81,13 +82,15 @@ namespace InGame.Enemy.StateMachine
             if (IsTargetVisible(context))
             {
                 _lostTimer = 0f;
+                Vector3 aimPosition = _trackingData.Position;
+                bot.Perception.TryGetVisibleAimPosition(_trackingData, out aimPosition);
 
                 // リロード中も向きは追い続け、向き終わって撃てる状態になったら撃つ
-                bool isFacing = bot.FaceTarget(_trackingData.Position);
+                bool isFacing = bot.FaceTarget(aimPosition);
 
                 if (isFacing && CanShoot(bot))
                 {
-                    bot.Shot(_trackingData.Position);
+                    bot.Shot(_aimRandomizer.RandomAim(aimPosition));
                 }
 
                 return;

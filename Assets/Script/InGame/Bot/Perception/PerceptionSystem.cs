@@ -170,6 +170,15 @@ namespace InGame.Bot.Perception
         {
             return _visionSensor.VisibleTargets.Contains(target);
         }
+        /// <summary>Returns the position of the part currently visible to the VisionSensor.</summary>
+        public bool TryGetVisibleAimPosition(ITrackingData target, out Vector3 position)
+        {
+            if (target is TrackingTarget trackingTarget)
+                return _visionSensor.TryGetAimPosition(trackingTarget, out position);
+
+            position = target != null ? target.Position : Vector3.zero;
+            return false;
+        }
 
         /// <summary>
         /// ‘ÎÛ‚Ì“G‚Ì—\‘ªˆÊ’u‚ğæ“¾

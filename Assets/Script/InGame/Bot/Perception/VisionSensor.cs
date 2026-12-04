@@ -7,6 +7,7 @@ namespace InGame.Bot.Perception
     public interface IReadOnlyVisionSensor
     {
         public IReadOnlyList<TrackingTarget> VisibleTargets { get; }
+        public bool TryGetAimPosition(TrackingTarget target, out Vector3 position);
     }
 
     /// <summary>
@@ -38,6 +39,25 @@ namespace InGame.Bot.Perception
 
         /// <summary> 見えている敵 </summary>
         public IReadOnlyList<TrackingTarget> VisibleTargets => _visibleTargets;
+
+        /// <summary>Returns the position of the highest-priority part currently visible.</summary>
+        public bool TryGetAimPosition(TrackingTarget target, out Vector3 position)
+        {
+            position = target != null ? target.Position : Vector3.zero;
+            if (target == null || !_visibleTargets.Contains(target))
+                return false;
+
+            foreach (var partData in _visionPartDatas)
+            {
+                if (IsShielding(target, partData.Height))
+                    continue;
+
+                position = target.Position + Vector3.up * partData.Height;
+                return true;
+            }
+
+            return false;
+        }
 
         /// <summary>
         /// 部位別視認データ

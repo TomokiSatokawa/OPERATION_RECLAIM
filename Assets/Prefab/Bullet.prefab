@@ -48,7 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Player.Rifle.BulletController
   _moveSpeed: 100
   _deleteDistance: 3
-  _damageAmount: 10
+  _damageAmount: 1
   _rayDistance: 5
   _rayMask:
     serializedVersion: 2
