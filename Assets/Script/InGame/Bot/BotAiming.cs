@@ -18,7 +18,7 @@ public class BotAiming : MonoBehaviour
 
         // Player aim drives RifleRotation from a vertical angle. Use the same
         // path so its authored pivot offsets and model axes stay intact.
-        float verticalAngle = Mathf.Atan2(direction.y, horizontalDistance) * Mathf.Rad2Deg;
+        float verticalAngle = -Mathf.Atan2(direction.y, horizontalDistance) * Mathf.Rad2Deg;
         _rifleRotation.SetAimAngle(verticalAngle);
     }
 }
