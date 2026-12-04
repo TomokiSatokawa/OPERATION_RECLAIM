@@ -23,6 +23,7 @@ namespace InGame.Bot
         [SerializeField] private AnimationPlayer _animationPlayer;
         [SerializeField] private BotRifleControl _rifleControl;
         [SerializeField] private PerceptionSystem _perceptionSystem;
+        [SerializeField] private Vector3 _offsetRotation;
         [SerializeField] private BotIcon _enemyIcon;
         [SerializeField] private float _walkSpeed = 2f;
         [SerializeField] private float _runSpeed = 4f;
@@ -122,6 +123,7 @@ namespace InGame.Bot
             }
 
             Quaternion targetRotation = Quaternion.LookRotation(direction);
+            targetRotation *= Quaternion.Euler(_offsetRotation);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _turnSpeed * Time.deltaTime * GameTimer.TimeScale);
 
             return Quaternion.Angle(transform.rotation, targetRotation) <= _facingAngleThreshold;

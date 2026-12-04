@@ -334,6 +334,7 @@ MonoBehaviour:
   _animationPlayer: {fileID: 6167305908382815879}
   _rifleControl: {fileID: 4406972102753648321}
   _perceptionSystem: {fileID: 3261130753893819686}
+  _offsetRotation: {x: 0, y: -45, z: 0}
   _enemyIcon: {fileID: 0}
   _walkSpeed: 2
   _runSpeed: 5
@@ -746,7 +747,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed831e59d4536a845b1bb649f9dbbb57, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotAiming
-  _riflePivot: {fileID: 6772218949379870327}
 --- !u!1 &3947987770052689859
 GameObject:
   m_ObjectHideFlags: 0

@@ -40,6 +40,12 @@ public class RifleShooter : MonoBehaviour
 
     public ShotResult TryShot()
     {
+        return TryShot(GetRayPosition());
+    }
+
+    /// <summary>Fire toward an explicit world-space target, used by bots.</summary>
+    public ShotResult TryShot(Vector3 targetPosition)
+    {
         if (Time.time < _nextShotTime) return ShotResult.Interval;
 
         var rifle = CurrentRifle;
@@ -48,7 +54,7 @@ public class RifleShooter : MonoBehaviour
 
         var shotPos = rifle.ShotPosition;
         var bullet = Instantiate(_bulletPrefab, shotPos.position, shotPos.rotation);
-        bullet.SetData(GetRayPosition(), _team, _poolManager);
+        bullet.SetData(targetPosition, _team, _poolManager, transform.root);
 
         rifle.RemoveBulletCount();
         _poseOverride.PlayOneShot(_shotAnimation);

@@ -20,6 +20,7 @@ namespace InGame.Player.Rifle
 
         private Vector3 _targetPosition;
         private TeamType _teamType;
+        private Transform _ownerRoot;
         private static Sound3DSetting _setting;
         private PoolManager _pool;
 
@@ -44,8 +45,17 @@ namespace InGame.Player.Rifle
             var direction = offset.normalized;
             var stepDistance = _moveSpeed * Time.fixedDeltaTime;
             // Sweep this tick's travel before moving; otherwise a fast projectile can cross a close target between checks.
-            if (Physics.Raycast(transform.position, direction, out var hit, Mathf.Max(stepDistance, _rayDistance), _rayMask))
+            var hits = Physics.RaycastAll(transform.position, direction, Mathf.Max(stepDistance, _rayDistance), _rayMask);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var hit in hits)
             {
+                if (hit.transform.root == _ownerRoot)
+                    continue;
+
+                if (hit.transform.root.TryGetComponent(out IDamageable damageable)
+                    && damageable.Team == _teamType)
+                    continue;
+
                 HandleHit(hit);
                 return;
             }
@@ -81,11 +91,12 @@ namespace InGame.Player.Rifle
             Destroy(hole, 3f);
         }
 
-        public void SetData(Vector3 target, TeamType team, PoolManager pool)
+        public void SetData(Vector3 target, TeamType team, PoolManager pool, Transform ownerRoot)
         {
             _targetPosition = target;
             _teamType = team;
             _pool = pool;
+            _ownerRoot = ownerRoot;
         }
     }
 }

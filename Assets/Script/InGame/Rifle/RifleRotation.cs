@@ -32,5 +32,11 @@ namespace InGame.Player.Rifle
         {
             _cameraValue = Mathf.InverseLerp(min, max, value);
         }
+
+        /// <summary>Set the same vertical aim input used by the player camera.</summary>
+        public void SetAimAngle(float angle)
+        {
+            SetCameraValue(_rotationRange.Min, _rotationRange.Max, angle);
+        }
     }
 }

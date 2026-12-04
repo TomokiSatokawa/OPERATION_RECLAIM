@@ -17,8 +17,8 @@ public class BotRifleControl : MonoBehaviour
 
     public bool ShotUpdate(Vector3 aim)
     {
-        var result = _shooter.TryShot();
-        _aiming.UpdateTarget(aim);
+        _aiming.UpdateTarget(aim, CurrentRifle.ShotPosition.position);
+        var result = _shooter.TryShot(aim);
         return result is ShotResult.Fired or ShotResult.Interval;
     }
 
