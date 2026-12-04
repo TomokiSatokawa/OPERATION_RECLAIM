@@ -66,6 +66,10 @@ public class RifleShooter : MonoBehaviour
 
     public void Reload()
     {
+        //Å‘å‘•’e”‚¾‚Á‚½‚çƒŠƒ[ƒh‚µ‚È‚¢
+        if (CurrentRifle.RemainingBulletCount.CurrentValue == CurrentRifle.MaxBulletCount)
+            return;
+
         CurrentRifle.Reload();
         _poseOverride.PlayOneShot(_reloadAnimation);
     }
