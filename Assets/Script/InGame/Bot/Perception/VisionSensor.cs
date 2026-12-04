@@ -47,7 +47,7 @@ namespace InGame.Bot.Perception
         {
             public string PartName;
             public float Height;
-            public float Visibility;
+            [Min(0)] public int Visibility;
         }
 
         /// <summary>

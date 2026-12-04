@@ -658,14 +658,14 @@ MonoBehaviour:
     _headHeight: 1
     _visionPartDatas:
     - PartName: "\u982D"
-      Height: 1
-      Visibility: 0.5
+      Height: 1.5
+      Visibility: 1
     - PartName: "\u80F4\u4F53"
-      Height: 0
-      Visibility: 0.1
+      Height: 1.1
+      Visibility: 1
     - PartName: "\u8DB3"
-      Height: -1
-      Visibility: 0.5
+      Height: 0.1
+      Visibility: 1
   _targetTracker:
     _deleteDistance: 2
     _settings:
