@@ -7,6 +7,7 @@ using UnityEngine;
 public class BotRifleControl : MonoBehaviour
 {
     [SerializeField] private RifleShooter _shooter;
+    [SerializeField] private BotAiming _aiming;
 
     public readonly FlagRegistry IsShot = new();
     public RifleData CurrentRifle => _shooter.CurrentRifle;
@@ -14,9 +15,10 @@ public class BotRifleControl : MonoBehaviour
     private void Start() => _shooter.OnShot += HandleShot;
     private void OnDestroy() => _shooter.OnShot -= HandleShot;
 
-    public bool ShotUpdate()
+    public bool ShotUpdate(Vector3 aim)
     {
         var result = _shooter.TryShot();
+        _aiming.UpdateTarget(aim);
         return result is ShotResult.Fired or ShotResult.Interval;
     }
 

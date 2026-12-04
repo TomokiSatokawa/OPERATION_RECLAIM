@@ -10621,7 +10621,6 @@ GameObject:
   - component: {fileID: 1636034709}
   - component: {fileID: 1636034711}
   - component: {fileID: 1636034712}
-  - component: {fileID: 1636034713}
   - component: {fileID: 1636034714}
   - component: {fileID: 1636034715}
   - component: {fileID: 1636034717}
@@ -10632,6 +10631,7 @@ GameObject:
   - component: {fileID: 1636034722}
   - component: {fileID: 1636034723}
   - component: {fileID: 1636034724}
+  - component: {fileID: 1636034725}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -10780,23 +10780,6 @@ MonoBehaviour:
   _fieldOfViewSpeed: 200
   _defaultFieldOfView: 60
   _runFieldOfView: 70
---- !u!114 &1636034713
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1636034707}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d01d25c6b433674886db870ffdfb69f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RifleController
-  _shooter: {fileID: 1636034724}
-  _shotSe:
-    _definition: {fileID: 11400000, guid: 121d87b9277ee1547861505a2d9f0664, type: 2}
-    _guid: c39d2ef51c7d48b586388727a92afeb8
-  _radius: 25
 --- !u!114 &1636034714
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10872,7 +10855,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Player.Rifle.RecoilCameraControl
   _controller: {fileID: 1636034712}
-  _rifleController: {fileID: 1636034713}
+  _rifleController: {fileID: 1636034725}
   _rifleEquipper: {fileID: 1636034714}
   _pattern: {fileID: 11400000, guid: 3766c5b8198ffc748b3f843f67f2cc91, type: 2}
   _recoilDurationOffset: 0.01
@@ -11045,6 +11028,23 @@ MonoBehaviour:
       type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
       data:
         _type: 7
+--- !u!114 &1636034725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636034707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e64b6b967a98374e9eae7dfdd245074, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerRifleController
+  _shooter: {fileID: 1636034724}
+  _shotSe:
+    _definition: {fileID: 11400000, guid: 121d87b9277ee1547861505a2d9f0664, type: 2}
+    _guid: c39d2ef51c7d48b586388727a92afeb8
+  _radius: 50
 --- !u!114 &1653045988 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6196786328192379183, guid: 792854589715e854eb177f0df0281107, type: 3}

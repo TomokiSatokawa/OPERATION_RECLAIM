@@ -3,6 +3,7 @@ using InGame.Bot.Perception;
 using InGame.Enemy;
 using InGame.Player.Motion;
 using InGame.Player.Rifle;
+using Unity.Burst.Intrinsics;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -128,7 +129,13 @@ namespace InGame.Bot
 
         public bool Shot()
         {
-            return _rifleControl.ShotUpdate();
+            var aim = this.transform.forward * 10f;
+            return _rifleControl.ShotUpdate(aim);
+        }
+
+        public bool Shot(Vector3 aim)
+        {
+            return _rifleControl.ShotUpdate(aim);
         }
 
         public void Reload()

@@ -522,6 +522,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Enemy.EnemyRifleControl
   _shooter: {fileID: 5584719829867223167}
+  _aiming: {fileID: 8717367401959166081}
 --- !u!114 &4728804458562394141
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1206,6 +1207,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3748611929120069865}
   - component: {fileID: 3416645848903667243}
+  - component: {fileID: 8717367401959166081}
   m_Layer: 7
   m_Name: RiflePivot
   m_TagString: Untagged
@@ -1248,6 +1250,19 @@ MonoBehaviour:
     _min: -100.2
     _max: 69.46
   _camera: {fileID: 0}
+--- !u!114 &8717367401959166081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6958498134233133005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed831e59d4536a845b1bb649f9dbbb57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BotAiming
+  _riflePivot: {fileID: 3748611929120069865}
 --- !u!1001 &3816501714811644872
 PrefabInstance:
   m_ObjectHideFlags: 0

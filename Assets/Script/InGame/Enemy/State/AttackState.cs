@@ -87,7 +87,7 @@ namespace InGame.Enemy.StateMachine
 
                 if (isFacing && CanShoot(bot))
                 {
-                    bot.Shot();
+                    bot.Shot(_trackingData.Position);
                 }
 
                 return;

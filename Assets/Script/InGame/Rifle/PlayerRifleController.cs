@@ -6,7 +6,7 @@ using PlayerInput;
 using R3;
 using UnityEngine;
 
-public class RifleController : MonoBehaviour
+public class PlayerRifleController : MonoBehaviour
 {
     [SerializeField] private RifleShooter _shooter;
     [SerializeField] private DynamicEnumValue _shotSe;

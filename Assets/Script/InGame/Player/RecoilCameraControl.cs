@@ -10,7 +10,7 @@ namespace InGame.Player.Rifle
     public class RecoilCameraControl : MonoBehaviour
     {
         [SerializeField] private CameraController _controller;
-        [SerializeField] private RifleController _rifleController;
+        [SerializeField] private PlayerRifleController _rifleController;
         [SerializeField] private RifleEquipper _rifleEquipper;
         [SerializeField] private RecoilPattern _pattern;
         [SerializeField] private float _recoilDurationOffset;
