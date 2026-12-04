@@ -413,7 +413,6 @@ MonoBehaviour:
   - rid: 7286859728833216866
   - rid: 7286860041992536470
   - rid: 1176120168806350961
-  _player: {fileID: 0}
   _controller: {fileID: 6196786328192379183}
   _animation: {fileID: 6167305908382815879}
   _rifleControl: {fileID: 4406972102753648321}
@@ -534,6 +533,8 @@ MonoBehaviour:
     rid: 1176120168806350998
   _shotAnimation:
     rid: 1176120168806350999
+  _poolManager: {fileID: 0}
+  _shotEffect: {fileID: 1522855569694993676, guid: dc19f49ac525250419b374cd2d331f1d, type: 3}
   _rayMask:
     serializedVersion: 2
     m_Bits: 8183

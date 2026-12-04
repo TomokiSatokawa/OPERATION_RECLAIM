@@ -1,9 +1,9 @@
-using Common.Motion;
+using System;
 using Common;
+using Common.Motion;
+using CoreKit.ObjectPool;
 using InGame.Player.Rifle;
 using UnityEngine;
-using System;
-using CoreKit.ObjectPool;
 
 public enum ShotResult { Fired, Interval, NoAmmo, Reloading }
 
@@ -17,6 +17,7 @@ public class RifleShooter : MonoBehaviour
     [SerializeReference] private EnumGroupBase _reloadAnimation;
     [SerializeReference] private EnumGroupBase _shotAnimation;
     [SerializeField] private PoolManager _poolManager;
+    [SerializeField] private PoolObject _shotEffect;
     [SerializeField] private LayerMask _rayMask;
     [SerializeField] private float _rayDistance;
     [SerializeField] private float _bulletDistance;
@@ -33,7 +34,7 @@ public class RifleShooter : MonoBehaviour
 
     private void Start()
     {
-        if(_poolManager == null)
+        if (_poolManager == null)
             _poolManager = FindAnyObjectByType<PoolManager>();
     }
 
@@ -54,6 +55,10 @@ public class RifleShooter : MonoBehaviour
 
         var interval = _intervalOverride > 0f ? _intervalOverride : rifle.ShotInterval;
         _nextShotTime = Time.time + interval;
+
+        var effect = _poolManager.Get(_shotEffect);
+        effect.transform.position = shotPos.position;
+        effect.transform.parent = shotPos;
 
         OnShot?.Invoke();
         return ShotResult.Fired;
