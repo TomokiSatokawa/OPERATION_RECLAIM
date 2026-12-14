@@ -29,10 +29,10 @@ namespace InGame.Bot.Perception
     /// </summary>
     public class TrackingTarget : ITrackingData
     {
-        public HealthControl Target;
+        public CharacterContext Target;
         public TrackingConfidence Confidence => TrackingConfidence.High;
         public Vector3 Position => Target.transform.position;
-        public bool IsDestroyed => Target.IsDie;
+        public bool IsDestroyed => Target.HealthControl.IsDie;
     }
 
     /// <summary>

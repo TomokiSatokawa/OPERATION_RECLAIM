@@ -15,8 +15,8 @@ namespace InGame.Stage.SurveillanceCamera
         [SerializeField] private TeamType _myTeam;
         [SerializeField] private float _noticeRadius;
 
-        private HashSet<Transform> _previousInside = new HashSet<Transform>();
-        private HashSet<Transform> _currentInside = new HashSet<Transform>();
+        private HashSet<CharacterContext> _previousInside = new HashSet<CharacterContext>();
+        private HashSet<CharacterContext> _currentInside = new HashSet<CharacterContext>();
 
         public int HP => 1;
 
@@ -33,7 +33,7 @@ namespace InGame.Stage.SurveillanceCamera
 
             foreach (var target in TeamUnitDatabase.GetUnit(_targetTeam))
             {
-                if (!_spotlightDetector.IsInSpotlight(target))
+                if (!_spotlightDetector.IsInSpotlight(target.transform.position))
                 {
                     continue;
                 }
@@ -43,7 +43,7 @@ namespace InGame.Stage.SurveillanceCamera
                 // 前フレームは範囲外 → 今回範囲内 = Enter
                 if (!_previousInside.Contains(target))
                 {
-                    SoundSensor.AddSoundData(target.position, _noticeRadius, _targetTeam);
+                    SoundSensor.AddSoundData(target.transform.position, _noticeRadius, _targetTeam);
                 }
             }
 

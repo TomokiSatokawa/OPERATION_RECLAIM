@@ -22,19 +22,16 @@ namespace InGame.Bot.Perception
         public bool HasSoundData => _soundSensor.SoundDataCount > 0;
         public IReadOnlyVisionSensor VisionSensor => _visionSensor;
         //TODO:IReadOnly‚ðŽg—p‚·‚é
-        public IReadOnlyDictionary<ITrackingData,TargetTracker> TargetTracker => _targetTrackerDictionary;
+        public IReadOnlyDictionary<ITrackingData, TargetTracker> TargetTracker => _targetTrackerDictionary;
 
         private readonly Dictionary<ITrackingData, TargetTracker> _targetTrackerDictionary = new();
-        private readonly Dictionary<Transform, TrackingTarget> _trackingDictionary = new();
+        private readonly Dictionary<CharacterContext, TrackingTarget> _trackingDictionary = new();
 
         private void Start()
         {
             foreach (var target in TeamUnitDatabase.GetUnit(_perceptionBaseData.TargetTeam))
             {
-                if (!target.root.TryGetComponent(out HealthControl healthControl))
-                    return;
-
-                _trackingDictionary.Add(target, new() { Target = healthControl });
+                _trackingDictionary.Add(target, new() { Target = target });
             }
 
             _visionSensor.Initialize(_perceptionBaseData, _trackingDictionary.Values);
@@ -190,7 +187,7 @@ namespace InGame.Bot.Perception
             if (target == null)
                 return false;
 
-            if(target is TrackingPosition pos)
+            if (target is TrackingPosition pos)
             {
                 position = pos.TargetPosition;
                 return true;

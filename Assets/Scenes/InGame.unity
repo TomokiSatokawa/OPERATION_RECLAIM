@@ -10704,6 +10704,7 @@ GameObject:
   - component: {fileID: 1636034723}
   - component: {fileID: 1636034724}
   - component: {fileID: 1636034725}
+  - component: {fileID: 1636034726}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -10898,6 +10899,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.TeamUnitRegistry
   _team: 1
+  _characterContext: {fileID: 1636034726}
 --- !u!114 &1636034718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10998,16 +11000,6 @@ MonoBehaviour:
     _detectionDuration: 0
     _detectionRecoveryRate: 0.0001
     _headHeight: 0
-    _visionPartDatas:
-    - PartName: "\u982D"
-      Height: 1
-      Visibility: 0
-    - PartName: "\u80F4\u4F53"
-      Height: 0
-      Visibility: 0
-    - PartName: "\u8DB3"
-      Height: -1
-      Visibility: 0
   _targetTracker:
     _deleteDistance: 2
     _settings:
@@ -11117,6 +11109,29 @@ MonoBehaviour:
     _definition: {fileID: 11400000, guid: 121d87b9277ee1547861505a2d9f0664, type: 2}
     _guid: c39d2ef51c7d48b586388727a92afeb8
   _radius: 50
+--- !u!114 &1636034726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636034707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 326136fd656d6e844a9f7a264484eb17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.CharacterContext
+  _visionPartDatas:
+  - PartName: "\u982D"
+    Height: {fileID: 65029562}
+    Visibility: 3
+  - PartName: "\u80F4\u4F53"
+    Height: {fileID: 339719961}
+    Visibility: 5
+  - PartName: "\u8DB3\u5143"
+    Height: {fileID: 1947261007}
+    Visibility: 1
+  _healthControl: {fileID: 1636034715}
 --- !u!114 &1653045988 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6196786328192379183, guid: 792854589715e854eb177f0df0281107, type: 3}

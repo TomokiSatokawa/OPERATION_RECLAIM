@@ -200,6 +200,7 @@ GameObject:
   - component: {fileID: 3261130753893819686}
   - component: {fileID: 1560749861909997656}
   - component: {fileID: 2406673262871730546}
+  - component: {fileID: 261520171152820462}
   m_Layer: 3
   m_Name: Ally
   m_TagString: Untagged
@@ -302,6 +303,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.TeamUnitRegistry
   _team: 1
+  _characterContext: {fileID: 261520171152820462}
 --- !u!114 &1693836187169945268
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -471,14 +473,14 @@ MonoBehaviour:
     _headHeight: 1
     _visionPartDatas:
     - PartName: "\u982D"
-      Height: 1
-      Visibility: 0.5
+      Height: {fileID: 0}
+      Visibility: 0
     - PartName: "\u80F4\u4F53"
-      Height: 0
-      Visibility: 0.1
+      Height: {fileID: 0}
+      Visibility: 0
     - PartName: "\u8DB3"
-      Height: -1
-      Visibility: 0.5
+      Height: {fileID: 0}
+      Visibility: 0
   _targetTracker:
     _deleteDistance: 0
     _settings:
@@ -554,6 +556,29 @@ MonoBehaviour:
       type: {class: PlayerRifleMotion, ns: Common, asm: Assembly-CSharp}
       data:
         _type: 7
+--- !u!114 &261520171152820462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1189892605092398508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 326136fd656d6e844a9f7a264484eb17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.CharacterContext
+  _visionPartDatas:
+  - PartName: "\u982D"
+    Height: {fileID: 8772890526032711722}
+    Visibility: 3
+  - PartName: "\u80F4\u4F53"
+    Height: {fileID: 6584958725275782416}
+    Visibility: 5
+  - PartName: "\u8DB3\u5143"
+    Height: {fileID: 7734165700240388901}
+    Visibility: 1
+  _healthControl: {fileID: 3395344069983108857}
 --- !u!1 &1307997118855072311
 GameObject:
   m_ObjectHideFlags: 0

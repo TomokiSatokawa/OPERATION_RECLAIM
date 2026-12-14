@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using InGame.Common;
 
 namespace InGame.Bot.Perception
 {
@@ -25,7 +26,6 @@ namespace InGame.Bot.Perception
         [SerializeField,Min(0.0001f)] private float _detectionRecoveryRate = 0.5f;
         [Header("部位")]
         [SerializeField] private float _headHeight;
-        [SerializeField] private VisionPartData[] _visionPartDatas;
 
         private PerceptionBaseData _baseData;
         private IEnumerable<TrackingTarget> _targetUnit;
@@ -47,27 +47,16 @@ namespace InGame.Bot.Perception
             if (target == null || !_visibleTargets.Contains(target))
                 return false;
 
-            foreach (var partData in _visionPartDatas)
+            foreach (var partData in target.Target.VisionPartDatas)
             {
-                if (IsShielding(target, partData.Height))
+                if (IsShielding(partData.Height.transform.position))
                     continue;
 
-                position = target.Position + Vector3.up * partData.Height;
+                position = partData.Height.transform.position;
                 return true;
             }
 
             return false;
-        }
-
-        /// <summary>
-        /// 部位別視認データ
-        /// </summary>
-        [Serializable]
-        public class VisionPartData
-        {
-            public string PartName;
-            public float Height;
-            [Min(0)] public int Visibility;
         }
 
         /// <summary>
@@ -93,16 +82,6 @@ namespace InGame.Bot.Perception
         {
             _baseData = baseData;
             _targetUnit = targetUnit;
-
-            if (_visionPartDatas == null || _visionPartDatas.Length == 0)
-            {
-                Debug.LogError("[VisionSensor] 部位データが未設定です");
-                _visionPartDatas = Array.Empty<VisionPartData>();
-                return;
-            }
-
-            //視認度の高い部位から判定する
-            Array.Sort(_visionPartDatas, (a, b) => b.Visibility.CompareTo(a.Visibility));
         }
 
         public void Tick(float deltaTime)
@@ -275,13 +254,13 @@ namespace InGame.Bot.Perception
             if (!IsInFieldOfView(target))
                 return 0f;
 
-            foreach (var partData in _visionPartDatas)
+            foreach (var partData in target.Target.VisionPartDatas)
             {
-                bool isShielded = IsShielding(target, partData.Height);
+                bool isShielded = IsShielding(partData.Height.transform.position);
 
                 _partGizmoDatas.Add(new PartGizmoData
                 {
-                    EndPoint = target.Position + Vector3.up * partData.Height,
+                    EndPoint = partData.Height.transform.position,
                     State = isShielded ? PartState.Shielded : PartState.Detecting,
                 });
 
@@ -315,10 +294,9 @@ namespace InGame.Bot.Perception
         /// <summary>
         /// Botの目から対象の部位までの間に遮蔽物があるか
         /// </summary>
-        private bool IsShielding(TrackingTarget target, float targetPartHeight)
+        private bool IsShielding(Vector3 targetPosition)
         {
             Vector3 origin = _baseData.BotTransform.position + Vector3.up * _headHeight;
-            Vector3 targetPosition = target.Position + Vector3.up * targetPartHeight;
 
             Vector3 direction = targetPosition - origin;
             float distance = direction.magnitude;

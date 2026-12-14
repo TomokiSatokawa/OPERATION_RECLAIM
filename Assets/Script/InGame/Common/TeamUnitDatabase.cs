@@ -5,7 +5,7 @@ namespace InGame.Common
 {
     public static class TeamUnitDatabase
     {
-        private static Dictionary<TeamType, List<Transform>> _teamUnit = new();
+        private static Dictionary<TeamType, List<CharacterContext>> _teamUnit = new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Initialize()
@@ -13,9 +13,9 @@ namespace InGame.Common
             _teamUnit.Clear();
         }
 
-        public static void JoinUnit(TeamType team, Transform target)
+        public static void JoinUnit(TeamType team, CharacterContext target)
         {
-            if (!_teamUnit.TryGetValue(team, out List<Transform> list) || list == null)
+            if (!_teamUnit.TryGetValue(team, out List<CharacterContext> list) || list == null)
             {
                 _teamUnit[team] = new();
             }
@@ -26,7 +26,7 @@ namespace InGame.Common
             _teamUnit[team].Add(target);
         }
 
-        public static void ExitUnit(TeamType team, Transform target)
+        public static void ExitUnit(TeamType team, CharacterContext target)
         {
             if (!_teamUnit.TryGetValue(team, out var list) || list == null || list.Count == 0)
                 return;
@@ -37,7 +37,7 @@ namespace InGame.Common
             _teamUnit[team].Remove(target);
         }
 
-        public static IReadOnlyList<Transform> GetUnit(TeamType team)
+        public static IReadOnlyList<CharacterContext> GetUnit(TeamType team)
         {
             if (!_teamUnit.TryGetValue(team, out var list) || list == null)
             {
