@@ -30,6 +30,19 @@ namespace InGame.Enemy.StateMachine
 
         protected override void OnUpdate(StateContext context)
         {
+            var perception = context.BotController.Perception;
+            if (perception.IsVisible)
+            {
+                RequestChangeState = nameof(AttackState);
+                return;
+            }
+
+            if (perception.HasSoundData)
+            {
+                RequestChangeState = nameof(ChaseState);
+                return;
+            }
+
             if (_currentIndex == -1)
                 return;
 
@@ -38,14 +51,6 @@ namespace InGame.Enemy.StateMachine
                 _currentIndex = (_currentIndex + 1) % _waypointGroup.Points.Count;
             }
             MoveToCurrentPoint(context);
-
-            //éãîFÇµÇΩÇÁí«ê’
-            if (context.BotController.Perception.IsVisible)
-                RequestChangeState = nameof(ChaseState);
-
-            //âπÇï∑Ç¢ÇΩÇÁí«ê’
-            if (context.BotController.Perception.HasSoundData)
-                RequestChangeState = nameof(ChaseState);
         }
 
 

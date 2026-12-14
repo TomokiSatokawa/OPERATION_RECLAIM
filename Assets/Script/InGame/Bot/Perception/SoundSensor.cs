@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using InGame.UI;
 using UnityEngine;
 
 namespace InGame.Bot.Perception
@@ -99,6 +100,7 @@ namespace InGame.Bot.Perception
                 if (sourceId == 0)
                 {
                     sensor._soundDatas.Add(soundData);
+                    DirectionIndicator.OnShow?.Invoke(soundData.Position);
                     continue;
                 }
 

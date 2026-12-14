@@ -494,21 +494,19 @@ MonoBehaviour:
       type: {class: PatrolState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:
         _stopDistance: 3
-        _waitSecond: 1
+        _waitSecond: 0
         _waypointGroup: {fileID: 0}
     - rid: 7286859592749285770
       type: {class: ChaseState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:
         _stopDistance: 1
-        _waitSecond: 1
-        _attackRange: 8
+        _waitSecond: 0
         _lostDuration: 0
     - rid: 7286859611784085616
       type: {class: AttackState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:
         _stopDistance: 3
-        _waitSecond: 1
-        _exitRangeMargin: 10
+        _waitSecond: 0
         _lostDuration: 0.5
         _aimRandomizer: {fileID: 0}
 --- !u!114 &497003003458170673

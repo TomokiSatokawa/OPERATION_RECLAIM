@@ -18,6 +18,7 @@ namespace InGame.Bot
     {
         /// <summary>走行時にAnimationPlayerへ渡す入力のY値(歩きは最大1)。</summary>
         private const float RunInputY = 2f;
+        private const float NavMeshSampleDistance = 2f;
 
         [SerializeField] private NavMeshAgent _agent;
         [SerializeField] private AnimationPlayer _animationPlayer;
@@ -53,13 +54,13 @@ namespace InGame.Bot
 
         private void Update()
         {
+            UpdateMoveFacing();
             if (_hasMoveTarget && HasArrived)
             {
                 EndMove();
             }
 
             UpdateMoveSpeed();
-            UpdateMoveFacing();
             _animationPlayer.SetLocomotionPlaybackSpeed(_agent.velocity.magnitude, _walkSpeed, _runSpeed);
             _animationPlayer.Tick(GetMoveDirection());
         }
@@ -89,6 +90,12 @@ namespace InGame.Bot
             _lookTarget = lookTarget;
             _hasMoveTarget = true;
             return true;
+        }
+
+        public bool ApproachTarget(Vector3 position, Transform lookTarget = null)
+        {
+            return NavMesh.SamplePosition(position, out var hit, NavMeshSampleDistance, NavMesh.AllAreas)
+                && SetMoveTarget(hit.position, true, lookTarget);
         }
 
         public void SetStopDistance(float distance)

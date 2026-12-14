@@ -497,14 +497,11 @@ MonoBehaviour:
       type: {class: ChaseState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:
         _stopDistance: 3
-        _attackRange: 8
     - rid: 7286859407848636503
       type: {class: AttackState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:
         _stopDistance: 3
         _lostDuration: 0.5
-        _attackRange: 8
-        _exitRangeMargin: 2
 --- !u!114 &497003003458170673
 MonoBehaviour:
   m_ObjectHideFlags: 0

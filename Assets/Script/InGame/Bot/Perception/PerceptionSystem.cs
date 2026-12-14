@@ -111,20 +111,7 @@ namespace InGame.Bot.Perception
             //Ž‹”F‚µ‚Ä‚¢‚é‚à‚Ì‚©‚ç’T‚·
             if (IsVisible)
             {
-                float nearestSqr = float.MaxValue;
-                ITrackingData nearestTransfrom = null;
-
-                //ˆê”Ô‹ß‚¢“G‚ð’T‚·
-                foreach (var target in _visionSensor.VisibleTargets)
-                {
-                    var sqr = (_perceptionBaseData.BotTransform.position - target.Position).sqrMagnitude;
-                    if (sqr < nearestSqr)
-                    {
-                        nearestTransfrom = target;
-                        nearestSqr = sqr;
-                    }
-                }
-                return nearestTransfrom;
+                return GetNearestVisibleTarget();
             }
             //—\‘ª‚©‚ç’T‚·
             else if (HasTracking())
@@ -158,6 +145,25 @@ namespace InGame.Bot.Perception
 
             //“Gî•ñ‚È‚µ
             return null;
+        }
+
+        public TrackingTarget GetNearestVisibleTarget()
+        {
+            TrackingTarget nearest = null;
+            float nearestSqr = float.MaxValue;
+            foreach (var target in _visionSensor.VisibleTargets)
+            {
+                if (target.IsDestroyed)
+                    continue;
+
+                float sqr = (_perceptionBaseData.BotTransform.position - target.Position).sqrMagnitude;
+                if (sqr < nearestSqr)
+                {
+                    nearest = target;
+                    nearestSqr = sqr;
+                }
+            }
+            return nearest;
         }
 
         /// <summary>
