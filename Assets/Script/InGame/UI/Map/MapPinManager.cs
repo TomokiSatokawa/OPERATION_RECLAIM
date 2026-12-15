@@ -26,6 +26,25 @@ namespace InGame.UI.Map
             }
         }
 
+        private void OnDestroy()
+        {
+            MapPinRegistry.OnCreate -= CreatePin;
+            MapPinRegistry.OnDelete -= DeletePin;
+
+            foreach (var poolObject in _poolDic.Values)
+            {
+                if (poolObject == null)
+                    continue;
+
+                if (_poolManager != null)
+                    _poolManager.Release(poolObject);
+                else
+                    poolObject.Release();
+            }
+
+            _poolDic.Clear();
+        }
+
         private void CreatePin(MapPinBase data)
         {
             var poolObject = _poolManager.Get(_pinPrefab);

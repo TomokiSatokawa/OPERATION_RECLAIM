@@ -401,6 +401,7 @@ GameObject:
   - component: {fileID: 6168932859389573492}
   - component: {fileID: 5584719829867223167}
   - component: {fileID: 5152441766605853890}
+  - component: {fileID: 5200000000000000001}
   m_Layer: 7
   m_Name: Enemy
   m_TagString: Untagged
@@ -535,6 +536,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63f9dd08d10d48847bf0ebc71e422213, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.HealthControl
+  _characterContext: {fileID: 5152441766605853890}
   _maxHp: 1
   _animationPlayer: {fileID: 8241775061212167194}
   _teamType: 2
@@ -684,7 +686,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb0f6274fd233e04aafa0c9788b0acbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RifleShooter
-  _team: 2
+  _context: {fileID: 5152441766605853890}
   _mainCamera: {fileID: 6328415949865296972}
   _bulletPrefab: {fileID: 8503042438991784427, guid: da2b0ba34038fcf45983d669fec9cfd2, type: 3}
   _rifleEquipper: {fileID: 7613165216516648273}
@@ -701,6 +703,7 @@ MonoBehaviour:
   _rayDistance: 50
   _bulletDistance: 10
   _intervalOverride: 0
+  _soundHearRadius: 50
   references:
     version: 2
     RefIds:
@@ -724,6 +727,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 326136fd656d6e844a9f7a264484eb17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.CharacterContext
+  _name: Enemy1
+  _teamType: 2
   _visionPartDatas:
   - PartName: "\u982D"
     Height: {fileID: 7282562063367151264}
@@ -735,6 +740,19 @@ MonoBehaviour:
     Height: {fileID: 1472221518587639289}
     Visibility: 1
   _healthControl: {fileID: 4728804458562394141}
+--- !u!114 &5200000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2931331300796294044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a70e91f6bc724851a11318ab7c420001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Enemy.EnemyOutline
+  _heardOutlineDuration: 3
 --- !u!1 &3589381990387585810
 GameObject:
   m_ObjectHideFlags: 0

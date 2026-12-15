@@ -1,12 +1,14 @@
 using System;
 using Common;
 using Common.Motion;
+using InGame.UI;
 using UnityEngine;
 
 namespace InGame.Common
 {
     public class HealthControl : MonoBehaviour, IDamageable
     {
+        [SerializeField] private CharacterContext _characterContext;
         [SerializeField] private int _maxHp;
         [SerializeField] private AnimationPlayer _animationPlayer;
         [SerializeField] private TeamType _teamType;
@@ -20,15 +22,18 @@ namespace InGame.Common
         private void Start()
         {
             _hp = _maxHp;
+            if(_characterContext == null)
+                _characterContext = GetComponent<CharacterContext>();
         }
 
-        public void Damage(int damageAmount)
+        public void Damage(CharacterContext context, int damageAmount)
         {
             _hp -= damageAmount;
 
             if(_hp <= 0)
             {
                 Die();
+                LogMessage.KillMessage(_characterContext, context);
             } 
         }
 
@@ -44,6 +49,6 @@ namespace InGame.Common
     {
         public int HP { get; }
         public TeamType Team { get; }
-        public void Damage(int damageAmount);
+        public void Damage(CharacterContext context, int damageAmount);
     }
 }

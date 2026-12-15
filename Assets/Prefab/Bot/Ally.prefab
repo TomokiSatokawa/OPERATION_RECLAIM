@@ -286,6 +286,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63f9dd08d10d48847bf0ebc71e422213, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.HealthControl
+  _characterContext: {fileID: 261520171152820462}
   _maxHp: 1
   _animationPlayer: {fileID: 6167305908382815879}
   _teamType: 1
@@ -342,7 +343,7 @@ MonoBehaviour:
   _runSpeed: 5
   _runDistance: 8
   _runBlend:
-    Duration: 0.5
+    Duration: 0.3
     Curve:
       serializedVersion: 2
       m_Curve:
@@ -469,11 +470,11 @@ MonoBehaviour:
     _obstacleLayer:
       serializedVersion: 2
       m_Bits: 1792
-    _detectionDuration: 0.3
+    _detectionDuration: 0.5
     _detectionRecoveryRate: 0.5
     _headHeight: 1
   _targetTracker:
-    _deleteDistance: 0
+    _deleteDistance: 2
     _settings:
       _maxPredictTime: 5
       _velocitySmoothing: 10
@@ -484,8 +485,8 @@ MonoBehaviour:
       _simulationStep: 0.1
       _navMeshSampleDistance: 3
   _soundSensor:
-    _validDuration: 0
-    _cancelDistance: 0
+    _validDuration: 5
+    _cancelDistance: 1
 --- !u!114 &1560749861909997656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -519,7 +520,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb0f6274fd233e04aafa0c9788b0acbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RifleShooter
-  _team: 1
+  _context: {fileID: 261520171152820462}
   _mainCamera: {fileID: 2743518810354485803}
   _bulletPrefab: {fileID: 8503042438991784427, guid: da2b0ba34038fcf45983d669fec9cfd2, type: 3}
   _rifleEquipper: {fileID: 8614882810002359024}
@@ -536,6 +537,7 @@ MonoBehaviour:
   _rayDistance: 50
   _bulletDistance: 10
   _intervalOverride: 0
+  _soundHearRadius: 50
   references:
     version: 2
     RefIds:
@@ -559,6 +561,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 326136fd656d6e844a9f7a264484eb17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.CharacterContext
+  _name: Ally
+  _teamType: 1
   _visionPartDatas:
   - PartName: "\u982D"
     Height: {fileID: 8772890526032711722}

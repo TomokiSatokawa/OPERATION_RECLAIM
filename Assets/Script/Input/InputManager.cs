@@ -34,6 +34,13 @@ namespace PlayerInput
 
         private void Awake()
         {
+            Move = Vector2.zero;
+            Look = Vector2.zero;
+            Dash = 0f;
+            _attack.Value = false;
+            _interact.Value = false;
+            _command.Value = false;
+
             _camera = _cinemachineAxis;
             _gameInput = new();
 

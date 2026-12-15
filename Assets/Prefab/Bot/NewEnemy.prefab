@@ -397,6 +397,7 @@ GameObject:
   - component: {fileID: 7459990018888276483}
   - component: {fileID: 4543430948571054765}
   - component: {fileID: 7072203687365422057}
+  - component: {fileID: 5200000000000000001}
   m_Layer: 7
   m_Name: NewEnemy
   m_TagString: Untagged
@@ -2006,3 +2007,16 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5465940246521907071, guid: 825eb6f7fb0c71145981dd4894977a7e, type: 3}
   m_PrefabInstance: {fileID: 3816501714811644872}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5200000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2931331300796294044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a70e91f6bc724851a11318ab7c420001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Enemy.EnemyOutline
+  _heardOutlineDuration: 3

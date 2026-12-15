@@ -1,4 +1,5 @@
 using CoreKit;
+using CoreKit.ObjectPool;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,12 @@ namespace InGame.UI.Map
         private Camera _mapCamera;
         private MapPinBase _target;
         private RectTransform _mapRect;
+        private PoolObject _poolObject;
+
+        private void Awake()
+        {
+            _poolObject = GetComponent<PoolObject>();
+        }
 
         public void Initialize(Camera mapCamera, MapPinBase tracking, RectTransform mapRect,PinData pinData)
         {
@@ -27,6 +34,18 @@ namespace InGame.UI.Map
 
         private void FixedUpdate()
         {
+            if (_mapCamera == null || _mapRect == null || _rect == null || _target == null)
+            {
+                ReturnToPool();
+                return;
+            }
+
+            if (_target is TransformMapPin transformPin && transformPin.Target == null)
+            {
+                ReturnToPool();
+                return;
+            }
+
             Vector3 viewport = _mapCamera.WorldToViewportPoint(_target.GetPosition());
 
             var size = _mapRect.rect.size;
@@ -34,6 +53,14 @@ namespace InGame.UI.Map
             pos = ClampToCircle(pos, Vector2.zero, _range);
 
             _rect.anchoredPosition = pos;
+        }
+
+        private void ReturnToPool()
+        {
+            if (_poolObject != null)
+                _poolObject.Release();
+            else
+                gameObject.SetActive(false);
         }
 
         private Vector2 ClampToCircle(Vector2 position, Vector2 center, float radius)

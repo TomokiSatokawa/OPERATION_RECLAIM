@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using InGame.UI;
 using UnityEngine;
+using InGame.Common;
+using InGame.Enemy;
 
 namespace InGame.Bot.Perception
 {
@@ -21,6 +23,13 @@ namespace InGame.Bot.Perception
         private bool _isInitialized;
 
         public static event Action<SoundData> OnAddSound;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _sensors.Clear();
+            OnAddSound = null;
+        }
         public int SoundDataCount => _soundDatas.Count;
 
         public void Initialize(PerceptionBaseData baseData)
@@ -100,6 +109,32 @@ namespace InGame.Bot.Perception
                 //•·‚±‚¦‚È‚¢”ÍˆÍ
                 if ((botPosition - position).sqrMagnitude > radiusSqr)
                     continue;
+                if (team == TeamType.Enemy && sensor._baseData.TargetTeam == TeamType.Enemy)
+                {
+                    CharacterContext heardEnemy = null;
+                    float nearestSqr = float.MaxValue;
+
+                    foreach (var enemy in TeamUnitDatabase.GetUnit(TeamType.Enemy))
+                    {
+                        if (enemy == null)
+                            continue;
+
+                        if (sourceId != 0 && enemy.transform.GetInstanceID() == sourceId)
+                        {
+                            heardEnemy = enemy;
+                            break;
+                        }
+
+                        float distanceSqr = (enemy.transform.position - position).sqrMagnitude;
+                        if (distanceSqr < nearestSqr)
+                        {
+                            nearestSqr = distanceSqr;
+                            heardEnemy = enemy;
+                        }
+                    }
+
+                    heardEnemy?.GetComponent<EnemyOutline>()?.ShowWhenHeard();
+                }
 
                 if (sourceId == 0)
                 {

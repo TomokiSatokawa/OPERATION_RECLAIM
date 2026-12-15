@@ -46,6 +46,10 @@ namespace InGame.Bot.Perception
             }
         }
 
+        private void OnDestroy()
+        {
+            _soundSensor?.Dispose();
+        }
         private void Update()
         {
             _visionSensor.Tick(Time.deltaTime * GameTimer.TimeScale);
@@ -173,6 +177,11 @@ namespace InGame.Bot.Perception
         {
             return _visionSensor.VisibleTargets.Contains(target);
         }
+        public bool TryGetNearestSoundPosition(out Vector3 position)
+        {
+            return _soundSensor.TryGetNearestPosition(out position);
+        }
+
         /// <summary>Returns the position of the part currently visible to the VisionSensor.</summary>
         public bool TryGetVisibleAimPosition(ITrackingData target, out Vector3 position)
         {

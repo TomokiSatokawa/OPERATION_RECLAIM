@@ -19,6 +19,7 @@ namespace InGame
 
         private void Start()
         {
+            GameTimer.TimeScale = 1f;
             MousePointerControl.Locked();
         }
 

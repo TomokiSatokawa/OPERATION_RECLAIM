@@ -15,9 +15,13 @@ namespace InGame.Common
     /// </summary>
     public class CharacterContext : MonoBehaviour
     {
+        [SerializeField] private string _name = "Bot";
+        [SerializeField] private TeamType _teamType;
         [SerializeField] private VisionPartData[] _visionPartDatas;
         [SerializeField] private HealthControl _healthControl;
 
+        public string Name => _name;
+        public TeamType TeamType => _teamType;
         public ReadOnlyArray<VisionPartData> VisionPartDatas => _visionPartDatas;
         public HealthControl HealthControl => _healthControl;
 

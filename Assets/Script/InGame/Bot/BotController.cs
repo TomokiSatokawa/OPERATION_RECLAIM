@@ -41,6 +41,8 @@ namespace InGame.Bot
         private float _runRateTo;
         private float _runBlendTime;
         private Transform _lookTarget;
+        private bool _hasFacingTarget;
+        private Vector3 _facingTargetPosition;
 
         public RifleData RifleData => _rifleControl.CurrentRifle;
         public bool HasArrived => !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance;
@@ -136,6 +138,18 @@ namespace InGame.Bot
             return Quaternion.Angle(transform.rotation, targetRotation) <= _facingAngleThreshold;
         }
 
+        public void SetFacingTarget(Vector3 targetPosition)
+        {
+            _facingTargetPosition = targetPosition;
+            _hasFacingTarget = true;
+        }
+
+        public void ClearFacingTarget()
+        {
+            _hasFacingTarget = false;
+            _agent.updateRotation = !_hasMoveTarget || _lookTarget == null;
+        }
+
         public bool Shot()
         {
             var aim = this.transform.forward * 10f;
@@ -214,6 +228,13 @@ namespace InGame.Bot
         /// </summary>
         private void UpdateMoveFacing()
         {
+            if (_hasFacingTarget)
+            {
+                _agent.updateRotation = false;
+                FaceTarget(_facingTargetPosition);
+                return;
+            }
+
             if (!_hasMoveTarget)
             {
                 return;

@@ -19,7 +19,7 @@ namespace InGame.Player.Rifle
         [SerializeField] private float _bulletWhizSoundDistance;
 
         private Vector3 _targetPosition;
-        private TeamType _teamType;
+        private CharacterContext _context;
         private Transform _ownerRoot;
         private static Sound3DSetting _setting;
         private PoolManager _pool;
@@ -53,7 +53,7 @@ namespace InGame.Player.Rifle
                     continue;
 
                 if (hit.transform.root.TryGetComponent(out IDamageable damageable)
-                    && damageable.Team == _teamType)
+                    && damageable.Team == _context.TeamType)
                     continue;
 
                 HandleHit(hit);
@@ -70,9 +70,9 @@ namespace InGame.Player.Rifle
         {
             if (hit.transform.root.TryGetComponent(out IDamageable damageable))
             {
-                if (damageable.Team == _teamType)
+                if (damageable.Team == _context.TeamType)
                     return;
-                damageable.Damage(_damageAmount);
+                damageable.Damage(_context, _damageAmount);
             }
 
             Sound3DPlayer.Play3D(SEType.BulletWhiz, transform.position, _setting);
@@ -91,10 +91,10 @@ namespace InGame.Player.Rifle
             Destroy(hole, 3f);
         }
 
-        public void SetData(Vector3 target, TeamType team, PoolManager pool, Transform ownerRoot)
+        public void SetData(Vector3 target, CharacterContext context, PoolManager pool, Transform ownerRoot)
         {
             _targetPosition = target;
-            _teamType = team;
+            _context = context;
             _pool = pool;
             _ownerRoot = ownerRoot;
         }

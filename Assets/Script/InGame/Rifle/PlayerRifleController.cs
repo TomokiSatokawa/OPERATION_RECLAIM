@@ -10,7 +10,6 @@ public class PlayerRifleController : MonoBehaviour
 {
     [SerializeField] private RifleShooter _shooter;
     [SerializeField] private DynamicEnumValue _shotSe;
-    [SerializeField] private float _radius = 50f;
 
     // 既存の購読先を壊さないよう、Shooterのイベントへ中継
     public event Action OnShot
@@ -49,6 +48,5 @@ public class PlayerRifleController : MonoBehaviour
     private void HandleShot()
     {
         SoundManager.SE.PlayOneShot(_shotSe);
-        SoundSensor.AddSoundData(transform.position, _radius, TeamType.Player);
     }
 }

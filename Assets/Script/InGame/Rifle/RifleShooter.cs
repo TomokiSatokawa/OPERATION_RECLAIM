@@ -2,6 +2,8 @@ using System;
 using Common;
 using Common.Motion;
 using CoreKit.ObjectPool;
+using InGame.Bot.Perception;
+using InGame.Common;
 using InGame.Player.Rifle;
 using UnityEngine;
 
@@ -9,7 +11,7 @@ public enum ShotResult { Fired, Interval, NoAmmo, Reloading }
 
 public class RifleShooter : MonoBehaviour
 {
-    [SerializeField] private TeamType _team;
+    [SerializeField] private CharacterContext _context;
     [SerializeField] private Transform _mainCamera;
     [SerializeField] private BulletController _bulletPrefab;
     [SerializeField] private RifleEquipper _rifleEquipper;
@@ -23,6 +25,8 @@ public class RifleShooter : MonoBehaviour
     [SerializeField] private float _bulletDistance;
     [SerializeField, Tooltip("0ˆÈ‰º‚È‚çRifleData‚ÌShotInterval")]
     private float _intervalOverride;
+
+    [SerializeField] private float _soundHearRadius = 50f;
 
     public event Action OnShot;
     public RifleData CurrentRifle => _rifleEquipper.CurrentRifle;
@@ -54,7 +58,7 @@ public class RifleShooter : MonoBehaviour
 
         var shotPos = rifle.ShotPosition;
         var bullet = Instantiate(_bulletPrefab, shotPos.position, shotPos.rotation);
-        bullet.SetData(targetPosition, _team, _poolManager, transform.root);
+        bullet.SetData(targetPosition, _context, _poolManager, transform.root);
 
         rifle.RemoveBulletCount();
         _poseOverride.PlayOneShot(_shotAnimation);
@@ -65,6 +69,7 @@ public class RifleShooter : MonoBehaviour
         var effect = _poolManager.Get(_shotEffect);
         effect.transform.position = shotPos.position;
         effect.transform.parent = shotPos;
+        SoundSensor.AddSoundData(transform.position, _soundHearRadius, _context.TeamType);
 
         OnShot?.Invoke();
         return ShotResult.Fired;

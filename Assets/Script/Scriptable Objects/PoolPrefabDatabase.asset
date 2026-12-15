@@ -25,3 +25,5 @@ MonoBehaviour:
     _count: 3
   - _prefab: {fileID: 7006003995410548523, guid: 5944ab4ff3457aa4c94cbc5260002275, type: 3}
     _count: 0
+  - _prefab: {fileID: 6696443393255557781, guid: a0a2bf26a24896540b5435338ed2c904, type: 3}
+    _count: 0

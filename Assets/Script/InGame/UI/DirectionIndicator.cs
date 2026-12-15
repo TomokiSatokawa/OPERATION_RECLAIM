@@ -7,9 +7,8 @@ using UnityEngine;
 namespace InGame.UI
 {
     /// <summary>
-    /// ƒ^[ƒQƒbƒg‚Ì•ûŒü‚ğAƒJƒƒ‰‚ÌŒü‚«‚ğŠî€‚É‚µ‚½‰æ–Ê’†S‚Ì‰~üã‚ÉUI‚Å¦‚·B
-    /// ƒ^[ƒQƒbƒg‚²‚Æ‚ÉƒCƒ“ƒWƒP[ƒ^[‚ğ1‚Â•\¦‚µAˆê’èŠÔŒã‚ÉÁ‚·B
-    /// •\¦’†‚Ìƒ^[ƒQƒbƒg‚ªÄ“xShow‚³‚ê‚½ê‡‚ÍA•\¦ŠÔ‚ğ‰„’·‚·‚é‚¾‚¯‚É‚·‚é
+    /// ã‚«ãƒ¡ãƒ©ã®å‘ãã‚’åŸºæº–ã«ã€éŸ³æºã®æ–¹å‘ã‚’ç”»é¢ç«¯ã®å††å‘¨ä¸Šã«è¡¨ç¤ºã—ã¾ã™ã€‚
+    /// éŸ³æºã”ã¨ã«ã‚¤ãƒ³ã‚¸ã‚±ãƒ¼ã‚¿ãƒ¼ã‚’1ã¤è¡¨ç¤ºã—ã€ä¸€å®šæ™‚é–“å¾Œã«æ¶ˆã—ã¾ã™ã€‚
     /// </summary>
     public class DirectionIndicator : MonoBehaviour
     {
@@ -19,6 +18,10 @@ namespace InGame.UI
         [SerializeField] private PoolObject _indicatorPrefab;
         [SerializeField] private PoolManager _manager;
         [SerializeField] private Camera _camera;
+        [SerializeField] private CanvasGroup _soundViewCanvasGroup;
+        [SerializeField, Min(0f)] private float _fadeDuration = 0.35f;
+        private float _fadeStartTime;
+        private float _soundViewEndTime;
         [SerializeField, Min(0f)] private float _radius = 200f;
         [SerializeField, Min(0f)] private float _displayDuration = 2f;
 
@@ -36,7 +39,7 @@ namespace InGame.UI
             _isValid = _parent != null && _indicatorPrefab != null && _manager != null && _camera != null;
             if (!_isValid)
             {
-                Debug.LogError($"[DirectionIndicator] QÆ‚ª–¢İ’è‚Å‚· parent={_parent}, indicatorPrefab={_indicatorPrefab}, manager={_manager}, camera={_camera}");
+                Debug.LogError($"[DirectionIndicator] å¿…è¦ãªå‚ç…§ãŒè¨­å®šã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚ parent={_parent}, indicatorPrefab={_indicatorPrefab}, manager={_manager}, camera={_camera}");
             }
 
             OnShow += Show;
@@ -44,22 +47,32 @@ namespace InGame.UI
 
         private void LateUpdate()
         {
+            if (_soundViewCanvasGroup != null)
+            {
+                float fadeIn = _fadeDuration > 0f
+                    ? (Time.time - _fadeStartTime) / _fadeDuration
+                    : 1f;
+                float fadeOut = _fadeDuration > 0f
+                    ? (_soundViewEndTime - Time.time) / _fadeDuration
+                    : 1f;
+                _soundViewCanvasGroup.alpha = Mathf.Clamp01(Mathf.Min(fadeIn, fadeOut));
+            }
             foreach (var pair in _activeIndicators)
             {
                 var indicator = pair.Value;
 
-                // ƒ^[ƒQƒbƒg‚ª”jŠü‚³‚ê‚½A‚Ü‚½‚Í•\¦ŠÔ‚ğ‰ß‚¬‚½
+                // éŸ³æºãŒç ´æ£„ã•ã‚ŒãŸã‹ã€è¡¨ç¤ºæ™‚é–“ãŒçµ‚äº†ã—ãŸå ´åˆã¯éè¡¨ç¤ºã«ã—ã¾ã™ã€‚
                 if (pair.Key == null || Time.time >= indicator.EndTime)
                 {
                     _expiredTargets.Add(pair.Key);
                     continue;
                 }
 
-                // ƒJƒƒ‰‚ª‰ñ‚Á‚Ä‚à•ûŒü‚ª‡‚¤‚æ‚¤‚É–ˆƒtƒŒ[ƒ€XV‚·‚é
+                // ã‚«ãƒ¡ãƒ©ã®å‘ããŒå¤‰ã‚ã£ã¦ã‚‚æ–¹å‘ãŒåˆã†ã‚ˆã†ã€æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ä½ç½®ã‚’æ›´æ–°ã—ã¾ã™ã€‚
                 UpdateTransform(indicator);
             }
 
-            // Dictionary‚Í—ñ‹“’†‚É•ÏX‚Å‚«‚È‚¢‚Ì‚ÅAƒ‹[ƒv‚ÌŒã‚Åíœ‚·‚é
+            // Dictionaryã®åˆ—æŒ™ä¸­ã¯å¤‰æ›´ã§ããªã„ãŸã‚ã€ãƒ«ãƒ¼ãƒ—å¾Œã«å‰Šé™¤ã—ã¾ã™ã€‚
             foreach (var target in _expiredTargets)
             {
                 _activeIndicators[target].PoolObject.Release();
@@ -75,7 +88,7 @@ namespace InGame.UI
         }
 
         /// <summary>
-        /// w’è‚µ‚½ƒ^[ƒQƒbƒg‚Ì•ûŒü‚ÉUI‚ğŒü‚¯‚ÄAˆê’èŠÔ•\¦‚·‚é
+        /// æŒ‡å®šã—ãŸéŸ³æºã®æ–¹å‘ã«ã‚¤ãƒ³ã‚¸ã‚±ãƒ¼ã‚¿ãƒ¼ã‚’è¡¨ç¤ºã—ã¾ã™ã€‚
         /// </summary>
         public void Show(Transform target)
         {
@@ -84,16 +97,18 @@ namespace InGame.UI
                 return;
             }
 
-            float endTime = Time.time + _displayDuration;
-
-            // •\¦’†‚Ìƒ^[ƒQƒbƒg‚Í•\¦ŠÔ‚ğXV‚·‚é‚¾‚¯
-            if (_activeIndicators.TryGetValue(target, out var existing))
+            if (_activeIndicators.ContainsKey(target))
             {
-                existing.EndTime = endTime;
-                _activeIndicators[target] = existing;
                 return;
             }
 
+            float endTime = Time.time + _displayDuration;
+            _fadeStartTime = Time.time;
+            _soundViewEndTime = endTime;
+            if (_soundViewCanvasGroup != null)
+            {
+                _soundViewCanvasGroup.alpha = _fadeDuration > 0f ? 0f : 1f;
+            }
             var poolObject = _manager.Get(_indicatorPrefab);
             poolObject.transform.SetParent(_parent, false);
 
@@ -110,7 +125,7 @@ namespace InGame.UI
         }
 
         /// <summary>
-        /// •\¦’†‚ÌƒCƒ“ƒWƒP[ƒ^[‚ğ‚·‚×‚ÄÁ‚·
+        /// è¡¨ç¤ºä¸­ã®ã‚¤ãƒ³ã‚¸ã‚±ãƒ¼ã‚¿ãƒ¼ã‚’ã™ã¹ã¦æ¶ˆã—ã¾ã™ã€‚
         /// </summary>
         public void Hide()
         {
@@ -126,13 +141,13 @@ namespace InGame.UI
         {
             var cameraTransform = _camera.transform;
 
-            // …•½–Ê‚É“Š‰e‚µ‚ÄAƒJƒƒ‰‚Ì³–Ê‚Æƒ^[ƒQƒbƒg•ûŒü‚Ì‚È‚·Šp‚ğ‹‚ß‚é(‰E‰ñ‚è‚ª³)
+            // æ°´å¹³é¢ã«æŠ•å½±ã—ã€ã‚«ãƒ¡ãƒ©æ­£é¢ã¨éŸ³æºæ–¹å‘ã®è§’åº¦ã‚’æ±‚ã‚ã¾ã™ï¼ˆå³å›ã‚ŠãŒæ­£ï¼‰ã€‚
             var forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);
             var toTarget = Vector3.ProjectOnPlane(indicator.Target.position - cameraTransform.position, Vector3.up);
             var angle = Vector3.SignedAngle(forward, toTarget, Vector3.up);
             var radian = angle * Mathf.Deg2Rad;
 
-            // ³–Ê=‰æ–Êã•ûŒüA‰E=‰æ–Ê‰E•ûŒü
+            // æ­£é¢ã¯ç”»é¢ä¸Šæ–¹å‘ã€å³å´ã¯ç”»é¢å³æ–¹å‘ã«å¯¾å¿œã—ã¾ã™ã€‚
             indicator.Rect.anchoredPosition = new Vector2(Mathf.Sin(radian), Mathf.Cos(radian)) * _radius;
             indicator.Rect.localRotation = Quaternion.Euler(0f, 0f, -angle);
         }

@@ -123,6 +123,24 @@ MonoBehaviour:
       surfaceData: 2
     screenSpaceSettings:
       normalBlend: 0
+--- !u!114 &-1146779606501985029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15d329a56afa06f47ade55d8d38a3e04, type: 3}
+  m_Name: EnemyOutlineFeature
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Enemy.EnemyOutlineFeature
+  m_Active: 1
+  _outlineMaterial: {fileID: 2100000, guid: 7d35d95b7f3389541aaee245f5819125, type: 2}
+  _layerMask:
+    serializedVersion: 2
+    m_Bits: 128
+  _renderPassEvent: 300
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -153,7 +171,8 @@ MonoBehaviour:
   - {fileID: -3359868508406403661}
   - {fileID: -5535770834927675898}
   - {fileID: -3429146161562093097}
-  m_RendererFeatureMap: ad6b866f10d7b46c29a57cd2e3a322d8b32d6a9864595fd106162b62c1fd2cb3d7793205bc3969d0
+  - {fileID: -1146779606501985029}
+  m_RendererFeatureMap: ad6b866f10d7b46c29a57cd2e3a322d8b32d6a9864595fd106162b62c1fd2cb3d7793205bc3969d0fb74c91606d215f0
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}

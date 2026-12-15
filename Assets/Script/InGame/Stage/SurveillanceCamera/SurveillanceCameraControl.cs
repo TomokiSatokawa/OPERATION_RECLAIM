@@ -22,7 +22,7 @@ namespace InGame.Stage.SurveillanceCamera
 
         public TeamType Team => _myTeam;
 
-        public void Damage(int damageAmount)
+        public void Damage(CharacterContext context, int damageAmount)
         {
             Destroy(this.gameObject);
         }
