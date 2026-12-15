@@ -87,6 +87,10 @@ namespace InGame.Bot.Perception
 
             foreach (var sensor in _sensors)
             {
+                //ñ≥å¯
+                if (sensor._baseData.CharacterContext.HealthControl.IsDie)
+                    continue;
+
                 Vector3 botPosition = sensor._baseData.BotTransform.position;
 
                 //ëŒè€É`Å[ÉÄÇ≈ÇÕÇ»Ç¢
