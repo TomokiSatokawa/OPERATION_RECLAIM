@@ -139,7 +139,7 @@ namespace InGame.Bot.Perception
                 if (sourceId == 0)
                 {
                     sensor._soundDatas.Add(soundData);
-                    DirectionIndicator.OnShow?.Invoke(sensor._baseData.BotTransform);
+                    DirectionIndicator.ShowDirection(sensor._baseData.BotTransform, sensor._baseData.TargetTeam);
                     continue;
                 }
 

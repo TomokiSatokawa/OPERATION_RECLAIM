@@ -22,7 +22,9 @@ namespace InGame.Bot.Perception
         {
             if (visibility > 0f)
             {
-                Progress += visibility * deltaTime / detectionDuration;
+                Progress = detectionDuration <= 0f
+                    ? 1f
+                    : Progress + deltaTime / detectionDuration;
             }
             else
             {

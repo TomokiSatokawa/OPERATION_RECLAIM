@@ -4409,6 +4409,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2092101771}
   - {fileID: 2042481088}
   - {fileID: 1061945967}
   - {fileID: 112078575}
@@ -4417,7 +4418,6 @@ RectTransform:
   - {fileID: 1756730629}
   - {fileID: 995120237}
   - {fileID: 862093044}
-  - {fileID: 2092101771}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4791,6 +4791,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f295e17824dbdd7418a0b6212dbd0295, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.DirectionIndicator
+  _targeTeam: 1
   _parent: {fileID: 862093044}
   _indicatorPrefab: {fileID: 7006003995410548523, guid: 5944ab4ff3457aa4c94cbc5260002275, type: 3}
   _manager: {fileID: 1520556322}

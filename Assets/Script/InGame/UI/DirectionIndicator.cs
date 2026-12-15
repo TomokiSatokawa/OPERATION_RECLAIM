@@ -12,8 +12,9 @@ namespace InGame.UI
     /// </summary>
     public class DirectionIndicator : MonoBehaviour
     {
-        public static Action<Transform> OnShow;
+        private static DirectionIndicator _instance;
 
+        [SerializeField] private TeamType _targeTeam;
         [SerializeField] private RectTransform _parent;
         [SerializeField] private PoolObject _indicatorPrefab;
         [SerializeField] private PoolManager _manager;
@@ -42,7 +43,7 @@ namespace InGame.UI
                 Debug.LogError($"[DirectionIndicator] 必要な参照が設定されていません。 parent={_parent}, indicatorPrefab={_indicatorPrefab}, manager={_manager}, camera={_camera}");
             }
 
-            OnShow += Show;
+            _instance = this;
         }
 
         private void LateUpdate()
@@ -82,9 +83,12 @@ namespace InGame.UI
             _expiredTargets.Clear();
         }
 
-        private void OnDestroy()
+        public static void ShowDirection(Transform target,TeamType team)
         {
-            OnShow -= Show;
+            if (team != _instance._targeTeam)
+                return;
+
+            _instance.Show(target);
         }
 
         /// <summary>
