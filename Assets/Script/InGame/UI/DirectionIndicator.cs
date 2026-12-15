@@ -1,25 +1,30 @@
 //AI
 using System;
 using System.Collections.Generic;
+using CoreKit.ObjectPool;
 using UnityEngine;
 
 namespace InGame.UI
 {
     /// <summary>
-    /// ワールド座標の方向を、カメラの向きを基準にした画面中心の円周上にUIで示す。
-    /// Showごとにインジケーターを1つ表示し、一定時間後に消す
+    /// ターゲットの方向を、カメラの向きを基準にした画面中心の円周上にUIで示す。
+    /// ターゲットごとにインジケーターを1つ表示し、一定時間後に消す。
+    /// 表示中のターゲットが再度Showされた場合は、表示時間を延長するだけにする
     /// </summary>
     public class DirectionIndicator : MonoBehaviour
     {
-        public static Action<Vector3> OnShow;
+        public static Action<Transform> OnShow;
 
-        [SerializeField] private RectTransform _indicatorPrefab;
+        [SerializeField] private RectTransform _parent;
+        [SerializeField] private PoolObject _indicatorPrefab;
+        [SerializeField] private PoolManager _manager;
         [SerializeField] private Camera _camera;
         [SerializeField, Min(0f)] private float _radius = 200f;
         [SerializeField, Min(0f)] private float _displayDuration = 2f;
 
-        private readonly List<ActiveIndicator> _activeIndicators = new();
-        private readonly Stack<RectTransform> _pool = new();
+        private readonly Dictionary<Transform, ActiveIndicator> _activeIndicators = new();
+        private readonly List<Transform> _expiredTargets = new();
+        private bool _isValid;
 
         private void Awake()
         {
@@ -28,9 +33,10 @@ namespace InGame.UI
                 _camera = Camera.main;
             }
 
-            if (_indicatorPrefab == null || _camera == null)
+            _isValid = _parent != null && _indicatorPrefab != null && _manager != null && _camera != null;
+            if (!_isValid)
             {
-                Debug.LogError($"[DirectionIndicator] 参照が未設定です indicatorPrefab={_indicatorPrefab}, camera={_camera}");
+                Debug.LogError($"[DirectionIndicator] 参照が未設定です parent={_parent}, indicatorPrefab={_indicatorPrefab}, manager={_manager}, camera={_camera}");
             }
 
             OnShow += Show;
@@ -38,21 +44,29 @@ namespace InGame.UI
 
         private void LateUpdate()
         {
-            // 後ろから回すので、ループ中にRemoveAtしてもindexがずれない
-            for (int i = _activeIndicators.Count - 1; i >= 0; i--)
+            foreach (var pair in _activeIndicators)
             {
-                var indicator = _activeIndicators[i];
+                var indicator = pair.Value;
 
-                if (Time.time >= indicator.EndTime)
+                // ターゲットが破棄された、または表示時間を過ぎた
+                if (pair.Key == null || Time.time >= indicator.EndTime)
                 {
-                    Release(indicator.Rect);
-                    _activeIndicators.RemoveAt(i);
+                    _expiredTargets.Add(pair.Key);
                     continue;
                 }
 
                 // カメラが回っても方向が合うように毎フレーム更新する
                 UpdateTransform(indicator);
             }
+
+            // Dictionaryは列挙中に変更できないので、ループの後で削除する
+            foreach (var target in _expiredTargets)
+            {
+                _activeIndicators[target].PoolObject.Release();
+                _activeIndicators.Remove(target);
+            }
+
+            _expiredTargets.Clear();
         }
 
         private void OnDestroy()
@@ -61,23 +75,37 @@ namespace InGame.UI
         }
 
         /// <summary>
-        /// 指定したワールド座標の方向にUIを向けて、一定時間表示する
+        /// 指定したターゲットの方向にUIを向けて、一定時間表示する
         /// </summary>
-        public void Show(Vector3 targetPosition)
+        public void Show(Transform target)
         {
-            if (_indicatorPrefab == null || _camera == null)
+            if (!_isValid || target == null)
             {
                 return;
             }
 
+            float endTime = Time.time + _displayDuration;
+
+            // 表示中のターゲットは表示時間を更新するだけ
+            if (_activeIndicators.TryGetValue(target, out var existing))
+            {
+                existing.EndTime = endTime;
+                _activeIndicators[target] = existing;
+                return;
+            }
+
+            var poolObject = _manager.Get(_indicatorPrefab);
+            poolObject.transform.SetParent(_parent, false);
+
             var indicator = new ActiveIndicator
             {
-                Rect = Rent(),
-                Position = targetPosition,
-                EndTime = Time.time + _displayDuration,
+                PoolObject = poolObject,
+                Rect = (RectTransform)poolObject.transform,
+                Target = target,
+                EndTime = endTime,
             };
 
-            _activeIndicators.Add(indicator);
+            _activeIndicators.Add(target, indicator);
             UpdateTransform(indicator);
         }
 
@@ -86,25 +114,12 @@ namespace InGame.UI
         /// </summary>
         public void Hide()
         {
-            foreach (var indicator in _activeIndicators)
+            foreach (var indicator in _activeIndicators.Values)
             {
-                Release(indicator.Rect);
+                indicator.PoolObject.Release();
             }
 
             _activeIndicators.Clear();
-        }
-
-        private RectTransform Rent()
-        {
-            var rect = _pool.Count > 0 ? _pool.Pop() : Instantiate(_indicatorPrefab, transform);
-            rect.gameObject.SetActive(true);
-            return rect;
-        }
-
-        private void Release(RectTransform rect)
-        {
-            rect.gameObject.SetActive(false);
-            _pool.Push(rect);
         }
 
         private void UpdateTransform(ActiveIndicator indicator)
@@ -113,7 +128,7 @@ namespace InGame.UI
 
             // 水平面に投影して、カメラの正面とターゲット方向のなす角を求める(右回りが正)
             var forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);
-            var toTarget = Vector3.ProjectOnPlane(indicator.Position - cameraTransform.position, Vector3.up);
+            var toTarget = Vector3.ProjectOnPlane(indicator.Target.position - cameraTransform.position, Vector3.up);
             var angle = Vector3.SignedAngle(forward, toTarget, Vector3.up);
             var radian = angle * Mathf.Deg2Rad;
 
@@ -124,8 +139,9 @@ namespace InGame.UI
 
         private struct ActiveIndicator
         {
+            public PoolObject PoolObject;
             public RectTransform Rect;
-            public Vector3 Position;
+            public Transform Target;
             public float EndTime;
         }
     }

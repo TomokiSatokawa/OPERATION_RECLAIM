@@ -647,6 +647,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Bot.Perception.PerceptionSystem
   _perceptionBaseData:
     _targetTeam: 1
+    _characterContext: {fileID: 5152441766605853890}
     _botTransform: {fileID: 6328415949865296972}
   _visionSensor:
     _visionDistance: 50
@@ -657,16 +658,6 @@ MonoBehaviour:
     _detectionDuration: 0.5
     _detectionRecoveryRate: 0.5
     _headHeight: 1
-    _visionPartDatas:
-    - PartName: "\u982D"
-      Height: {fileID: 0}
-      Visibility: 1
-    - PartName: "\u80F4\u4F53"
-      Height: {fileID: 0}
-      Visibility: 1
-    - PartName: "\u8DB3"
-      Height: {fileID: 0}
-      Visibility: 1
   _targetTracker:
     _deleteDistance: 2
     _settings:

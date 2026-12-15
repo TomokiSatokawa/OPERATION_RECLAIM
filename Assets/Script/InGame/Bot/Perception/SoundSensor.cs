@@ -100,7 +100,7 @@ namespace InGame.Bot.Perception
                 if (sourceId == 0)
                 {
                     sensor._soundDatas.Add(soundData);
-                    DirectionIndicator.OnShow?.Invoke(soundData.Position);
+                    DirectionIndicator.OnShow?.Invoke(sensor._baseData.BotTransform);
                     continue;
                 }
 
@@ -131,15 +131,6 @@ namespace InGame.Bot.Perception
             }
 
             return nearestSqr != float.MaxValue;
-        }
-
-        public struct SoundData
-        {
-            public Vector3 Position;
-            public float Time;
-            public float Radius;
-            public TeamType Team;
-            public int SourceId;
         }
     }
 }

@@ -55,7 +55,7 @@ namespace InGame.UI.Map
                 WorldToMapPosition(mapCamera, mapRect, edge));
         }
 
-        private void OnAddSound(SoundSensor.SoundData sound)
+        private void OnAddSound(SoundData sound)
         {
             if (sound.Team != _targetTeam)
                 return;
@@ -66,7 +66,7 @@ namespace InGame.UI.Map
                 DisplaySound(sound, mapTarget);
         }
 
-        private void DisplaySound(SoundSensor.SoundData sound, MapTarget mapTarget)
+        private void DisplaySound(SoundData sound, MapTarget mapTarget)
         {
             PoolObject indicator = null;
             if (sound.SourceId != 0
