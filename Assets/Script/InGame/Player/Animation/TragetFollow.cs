@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace InGame.Player.Motion
 {
-
     public class TragetFollow : MonoBehaviour
     {
         [SerializeField] private Transform _target;

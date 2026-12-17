@@ -42,7 +42,7 @@ namespace InGame.Player.Rifle
         {
             if (_reloading.Value)
             {
-                ReloadTimer -= Time.deltaTime;
+                ReloadTimer -= GameTimer.DeltaTime;
 
                 if (ReloadTimer <= 0f)
                 {

@@ -418,6 +418,7 @@ MonoBehaviour:
   - rid: 7286859728833216866
   - rid: 7286860041992536470
   - rid: 1176120168806350961
+  - rid: 7286859728833216867
   _controller: {fileID: 6196786328192379183}
   _animation: {fileID: 6167305908382815879}
   _rifleControl: {fileID: 4406972102753648321}
@@ -448,6 +449,12 @@ MonoBehaviour:
         _stopDistance: 3
         _waitSecond: 0
         _followDistance: 2
+    - rid: 7286859728833216867
+      type: {class: AllyRetreatState, ns: , asm: Assembly-CSharp}
+      data:
+        _stopDistance: 1
+        _waitSecond: 0
+        _retreatDistance: 6
 --- !u!114 &3261130753893819686
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -43,7 +43,7 @@ namespace InGame.Bot.Perception
         private Vector3 _capturedPosition;
         private readonly List<Vector3> _trajectory = new List<Vector3>();
 
-        private float _lostTime;
+        private float _lostElapsed;
 
         public TrackingTarget Target => _target;
 
@@ -91,9 +91,14 @@ namespace InGame.Bot.Perception
             if (!_isVisible && _wasVisible)
             {
                 Capture(_lastSeenPosition);
+                _lostElapsed = 0f;
                 _hasPreviousPosition = false;
                 _smoothedVelocity = Vector3.zero;
                 _smoothedYawRate = 0f;
+            }
+            else if (!_isVisible)
+            {
+                _lostElapsed += deltaTime;
             }
 
             _wasVisible = _isVisible;
@@ -115,9 +120,7 @@ namespace InGame.Bot.Perception
                 return Vector3.zero;
             }
 
-            float elapsed = Time.time - _lostTime;
-
-            float clamped = Mathf.Clamp(elapsed, 0f, _settings.MaxPredictTime);
+            float clamped = Mathf.Clamp(_lostElapsed, 0f, _settings.MaxPredictTime);
             float index = clamped / _settings.SimulationStep;
             int lower = Mathf.Min(Mathf.FloorToInt(index), _trajectory.Count - 1);
             int upper = Mathf.Min(lower + 1, _trajectory.Count - 1);
@@ -135,10 +138,8 @@ namespace InGame.Bot.Perception
 
         public bool IsRangePredictionTime()
         {
-            float elapsed = Time.time - _lostTime;
-
             //予測時間オーバー
-            if (elapsed > _settings.MaxPredictTime)
+            if (_lostElapsed > _settings.MaxPredictTime)
                 return false;
 
             return true;
@@ -225,7 +226,7 @@ namespace InGame.Bot.Perception
                 _trajectory.Add(position);
             }
 
-            _lostTime = Time.time;
+            _lostElapsed = 0f;
         }
 
         private void UpdateYawRate(Vector3 previousVelocity, float deltaTime)

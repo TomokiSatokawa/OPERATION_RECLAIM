@@ -107,6 +107,14 @@ namespace InGame.UI.SquadCommand
             ChangeState(typeof(AllySoundState));
         }
 
+        public void OnRetreatCommand()
+        {
+            if (!TrySelectCommand())
+                return;
+
+            OnSelectPosition(typeof(AllyRetreatState),Vector3.zero);
+        }
+
         private void OnSelectPosition(Type type, Vector3 pos)
         {
             var trackingData = MapPinRegistry.RegisterPin(_pinData, pos);

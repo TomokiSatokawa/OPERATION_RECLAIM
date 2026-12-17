@@ -109,8 +109,8 @@ namespace InGame.Player.Rifle
 
         private void UpdateSprayState()
         {
-            _timeSinceShot += Time.deltaTime;
-            _timeSinceYawSwitch += Time.deltaTime;
+            _timeSinceShot += GameTimer.DeltaTime;
+            _timeSinceYawSwitch += GameTimer.DeltaTime;
 
             // 次の弾が来なければスプレー終了。パターンだけリセットし、カメラは戻さない
             if (_isSpraying && _timeSinceShot > _resetTime)
@@ -139,7 +139,7 @@ namespace InGame.Player.Rifle
             }
 
             // 未反映の量を短い補間で少しずつカメラへ反映する。マウス操作は上書きしない
-            Vector2 step = Vector2.SmoothDamp(Vector2.zero, pending, ref velocity, smoothTime);
+            Vector2 step = Vector2.SmoothDamp(Vector2.zero, pending, ref velocity, smoothTime, Mathf.Infinity, GameTimer.DeltaTime);
             pending -= step;
 
             if (pending.sqrMagnitude < 0.0001f)

@@ -33,6 +33,8 @@ namespace InGame.Bot
         [SerializeField] private float _turnSpeed = 360f;
         [SerializeField] private float _facingAngleThreshold = 2f;
 
+        private float _baseAgentAcceleration;
+        private float _baseAgentAngularSpeed;
         private bool _hasMoveTarget;
         private bool _allowRun;
         private bool _isRunning;
@@ -54,6 +56,18 @@ namespace InGame.Bot
             _agent = GetComponent<NavMeshAgent>();
         }
 
+        private void Awake()
+        {
+            if (_agent == null)
+                _agent = GetComponent<NavMeshAgent>();
+
+            if (_agent != null)
+            {
+                _baseAgentAcceleration = _agent.acceleration;
+                _baseAgentAngularSpeed = _agent.angularSpeed;
+            }
+        }
+
         private void Update()
         {
             UpdateMoveFacing();
@@ -63,7 +77,10 @@ namespace InGame.Bot
             }
 
             UpdateMoveSpeed();
-            _animationPlayer.SetLocomotionPlaybackSpeed(_agent.velocity.magnitude, _walkSpeed, _runSpeed);
+            float gameSpeed = GameTimer.TimeScale > Mathf.Epsilon
+                ? _agent.velocity.magnitude / GameTimer.TimeScale
+                : 0f;
+            _animationPlayer.SetLocomotionPlaybackSpeed(gameSpeed, _walkSpeed, _runSpeed);
             _animationPlayer.Tick(GetMoveDirection());
         }
 
@@ -133,7 +150,7 @@ namespace InGame.Bot
 
             Quaternion targetRotation = Quaternion.LookRotation(direction);
             targetRotation *= Quaternion.Euler(_offsetRotation);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _turnSpeed * Time.deltaTime * GameTimer.TimeScale);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _turnSpeed * GameTimer.DeltaTime);
 
             return Quaternion.Angle(transform.rotation, targetRotation) <= _facingAngleThreshold;
         }
@@ -184,7 +201,10 @@ namespace InGame.Bot
             }
 
             UpdateRunRate();
-            _agent.speed = Mathf.Lerp(_walkSpeed, _runSpeed, _runRate) * GameTimer.TimeScale;
+            float timeScale = Mathf.Max(0f, GameTimer.TimeScale);
+            _agent.speed = Mathf.Lerp(_walkSpeed, _runSpeed, _runRate) * timeScale;
+            _agent.acceleration = _baseAgentAcceleration * timeScale * timeScale;
+            _agent.angularSpeed = _baseAgentAngularSpeed * timeScale;
         }
 
         /// <summary>
@@ -215,7 +235,7 @@ namespace InGame.Bot
                 return;
             }
 
-            _runBlendTime = Mathf.Min(_runBlendTime + Time.deltaTime * GameTimer.TimeScale, _runBlend.Duration);
+            _runBlendTime = Mathf.Min(_runBlendTime + GameTimer.DeltaTime, _runBlend.Duration);
             float t = _runBlendTime / _runBlend.Duration;
             float progress = _runBlend.Curve != null ? _runBlend.Curve.Evaluate(t) : t;
 
@@ -269,14 +289,18 @@ namespace InGame.Bot
         {
             Vector3 localVelocity = transform.InverseTransformDirection(_agent.velocity);
             Vector2 localMove = new Vector2(localVelocity.x, localVelocity.z);
-            float speed = localMove.magnitude;
+            float actualSpeed = localMove.magnitude;
 
-            if (speed < Mathf.Epsilon)
+            if (actualSpeed < Mathf.Epsilon)
             {
                 return Vector2.zero;
             }
 
-            return localMove / speed * GetInputLength(speed);
+            float speed = GameTimer.TimeScale > Mathf.Epsilon
+                ? actualSpeed / GameTimer.TimeScale
+                : 0f;
+
+            return localMove / actualSpeed * GetInputLength(speed);
         }
 
         /// <summary>
@@ -306,7 +330,9 @@ namespace InGame.Bot
         /// </summary>
         public override MovementState GetState()
         {
-            float speed = _agent.velocity.magnitude;
+            float speed = GameTimer.TimeScale > Mathf.Epsilon
+                ? _agent.velocity.magnitude / GameTimer.TimeScale
+                : 0f;
 
             if (speed < Mathf.Epsilon)
             {

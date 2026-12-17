@@ -62,6 +62,7 @@ namespace Common.Motion
             _container.Initialize();
 
             _graph = PlayableGraph.Create($"PlayerAnimation {transform.root.gameObject.name}");
+            _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
 
             //レイヤーミキサー
             _layerMixer = AnimationLayerMixerPlayable.Create(_graph, Enum.GetNames(typeof(AnimationLayer)).Length);
@@ -125,6 +126,12 @@ namespace Common.Motion
             _stanceBlend = new(_baseBlend, 2);
 
             _graph.Play();
+        }
+
+        private void LateUpdate()
+        {
+            if (_graph.IsValid())
+                _graph.Evaluate(GameTimer.DeltaTime);
         }
 
         private void OnDestroy()
@@ -312,7 +319,7 @@ namespace Common.Motion
 
                 _layerMixer.SetInputWeight((int)AnimationLayer.TopLayer, progress);
 
-                elapsedTime += Time.deltaTime;
+                elapsedTime += GameTimer.DeltaTime;
                 await UniTask.Yield(destroyCancellationToken);
             }
 
@@ -372,7 +379,7 @@ namespace Common.Motion
                     }
 
                     await UniTask.Yield(cancellationToken: token);
-                    elapsedTime += Time.deltaTime;
+                    elapsedTime += GameTimer.DeltaTime;
                     playbackState.Time = elapsedTime;
                 }
             }
@@ -434,7 +441,7 @@ namespace Common.Motion
 
             if (!Mathf.Approximately(_blendStart, _blendTarget))
             {
-                _blendTime += Time.deltaTime;
+                _blendTime += GameTimer.DeltaTime;
 
                 var t = Mathf.Clamp01(_blendTime / _blendData.Duration);
                 t = _blendData.Curve.Evaluate(t);

@@ -64,11 +64,14 @@ namespace InGame.Bot.Perception
                 SoundData data = _soundDatas[i];
 
                 // タイムアウト
-                if (Time.time > data.Time + _validDuration)
+                data.ElapsedTime += deltaTime;
+                if (data.ElapsedTime > _validDuration)
                 {
                     _soundDatas.RemoveAt(i);
                     continue;
                 }
+
+                _soundDatas[i] = data;
 
                 // 近づいた
                 if ((data.Position - botPosition).sqrMagnitude < cancelSqr)
@@ -87,6 +90,7 @@ namespace InGame.Bot.Perception
             {
                 Position = position,
                 Time = Time.time,
+                ElapsedTime = 0f,
                 Radius = radius,
                 Team = team,
                 SourceId = sourceId,

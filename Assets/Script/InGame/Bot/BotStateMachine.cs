@@ -2,6 +2,7 @@ using System;
 using Common.Motion;
 using InGame.Common;
 using InGame.Enemy;
+using InGame.Enemy.StateMachine;
 using UnityEngine;
 
 namespace InGame.Bot.StateMachine
@@ -14,11 +15,33 @@ namespace InGame.Bot.StateMachine
         [SerializeField] private BotRifleControl _rifleControl;
         [SerializeField] private HealthControl _healthControl;
         [SerializeField] private BotIcon _icon;
+        [SerializeField, Min(0f)] private float _minimumStartDistance = 5f;
 
         private StateMachineBase<BotStateBase, StateContext> _stateMachine;
 
+        public bool HasRandomizedStartPosition { get; private set; }
+
+        public WaypointGroup PatrolGroup
+        {
+            get
+            {
+                if (_enemyState == null)
+                    return null;
+
+                foreach (var state in _enemyState)
+                {
+                    var patrolState = state as PatrolState;
+                    if (patrolState != null)
+                        return patrolState.WaypointGroup;
+                }
+
+                return null;
+            }
+        }
+
         private void Start()
         {
+            RandomizeStartPosition();
             var context = new StateContext()
             {
                 TargetTeam = TeamType.Player,
@@ -31,6 +54,18 @@ namespace InGame.Bot.StateMachine
 
             _stateMachine = new(_enemyState, context);
             _healthControl.OnDie += () => _stateMachine.StopState();
+        }
+
+        private void RandomizeStartPosition()
+        {
+            var patrolGroup = PatrolGroup;
+            if (patrolGroup == null)
+                return;
+
+            HasRandomizedStartPosition = BotStartPositionRandomizer.TryRandomize(
+                transform,
+                patrolGroup,
+                _minimumStartDistance);
         }
 
         private void Update()

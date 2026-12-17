@@ -19,14 +19,15 @@ namespace InGame.Bot.StateMachine
         public override void Enter(StateContext context)
         {
             RequestChangeState = null;
-            _waitTime = _waitSecond + Time.time;
+            _waitTime = _waitSecond;
             context.BotController.SetStopDistance(_stopDistance);
             OnEnter(context);
         }
 
         public override void Update(StateContext context)
         {
-            if (Time.time < _waitTime) return;
+            _waitTime = Mathf.Max(0f, _waitTime - GameTimer.DeltaTime);
+            if (_waitTime > 0f) return;
 
             OnUpdate(context);
         }

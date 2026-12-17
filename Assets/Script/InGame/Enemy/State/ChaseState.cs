@@ -35,7 +35,7 @@ namespace InGame.Enemy.StateMachine
                 return;
             }
 
-            _lostTimer -= Time.deltaTime * GameTimer.TimeScale;
+            _lostTimer -= GameTimer.DeltaTime;
             if (_lostTimer <= 0f)
                 RequestChangeState = nameof(PatrolState);
         }

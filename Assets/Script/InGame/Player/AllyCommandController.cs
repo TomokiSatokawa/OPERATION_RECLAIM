@@ -80,6 +80,8 @@ namespace InGame.Player
             {
                 case AllyCommandType.Movement:
                     return typeof(AllyMovementState);
+                case AllyCommandType.Retreat:
+                    return typeof(AllyRetreatState);
                 case AllyCommandType.Idle:
                     return typeof(AllyIdleState);
                    

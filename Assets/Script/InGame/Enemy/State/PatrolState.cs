@@ -9,6 +9,8 @@ namespace InGame.Enemy.StateMachine
         [SerializeField] private WaypointGroup _waypointGroup;
         private int _currentIndex = -1;
 
+        public WaypointGroup WaypointGroup => _waypointGroup;
+
         protected override void OnEnter(StateContext context)
         {
             if (_waypointGroup == null)

@@ -14,7 +14,7 @@ namespace InGame.Enemy
         private Renderer[] _renderers;
         private MaterialPropertyBlock _propertyBlock;
         private Material[] _materials;
-        private float _enabledUntil;
+        private float _remainingDuration;
 
         private void Awake()
         {
@@ -25,16 +25,17 @@ namespace InGame.Enemy
 
         private void Update()
         {
-            if (_enabledUntil > 0f && Time.time >= _enabledUntil)
+            if (_remainingDuration > 0f)
             {
-                _enabledUntil = 0f;
-                SetEnabled(false);
+                _remainingDuration = Mathf.Max(0f, _remainingDuration - GameTimer.DeltaTime);
+                if (_remainingDuration <= 0f)
+                    SetEnabled(false);
             }
         }
 
         public void ShowWhenHeard()
         {
-            _enabledUntil = Time.time + _heardOutlineDuration;
+            _remainingDuration = _heardOutlineDuration;
             SetEnabled(true);
         }
 

@@ -43,7 +43,7 @@ namespace InGame.Enemy.StateMachine
                 if (_lostTimer == 0f)
                     bot.StopMove();
 
-                _lostTimer += Time.deltaTime * GameTimer.TimeScale;
+                _lostTimer += GameTimer.DeltaTime;
                 if (_lostTimer >= _lostDuration)
                     RequestChangeState = nameof(ChaseState);
                 return;

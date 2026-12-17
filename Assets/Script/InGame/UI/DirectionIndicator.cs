@@ -21,8 +21,8 @@ namespace InGame.UI
         [SerializeField] private Camera _camera;
         [SerializeField] private CanvasGroup _soundViewCanvasGroup;
         [SerializeField, Min(0f)] private float _fadeDuration = 0.35f;
-        private float _fadeStartTime;
-        private float _soundViewEndTime;
+        private float _fadeElapsed;
+        private float _soundViewRemaining;
         [SerializeField, Min(0f)] private float _radius = 200f;
         [SerializeField, Min(0f)] private float _displayDuration = 2f;
 
@@ -48,13 +48,17 @@ namespace InGame.UI
 
         private void LateUpdate()
         {
+            float deltaTime = GameTimer.DeltaTime;
+            _fadeElapsed += deltaTime;
+            _soundViewRemaining = Mathf.Max(0f, _soundViewRemaining - deltaTime);
+
             if (_soundViewCanvasGroup != null)
             {
                 float fadeIn = _fadeDuration > 0f
-                    ? (Time.time - _fadeStartTime) / _fadeDuration
+                    ? _fadeElapsed / _fadeDuration
                     : 1f;
                 float fadeOut = _fadeDuration > 0f
-                    ? (_soundViewEndTime - Time.time) / _fadeDuration
+                    ? _soundViewRemaining / _fadeDuration
                     : 1f;
                 _soundViewCanvasGroup.alpha = Mathf.Clamp01(Mathf.Min(fadeIn, fadeOut));
             }
@@ -63,7 +67,8 @@ namespace InGame.UI
                 var indicator = pair.Value;
 
                 // 音源が破棄されたか、表示時間が終了した場合は非表示にします。
-                if (pair.Key == null || Time.time >= indicator.EndTime)
+                indicator.RemainingDuration -= deltaTime;
+                if (pair.Key == null || indicator.RemainingDuration <= 0f)
                 {
                     _expiredTargets.Add(pair.Key);
                     continue;
@@ -106,9 +111,8 @@ namespace InGame.UI
                 return;
             }
 
-            float endTime = Time.time + _displayDuration;
-            _fadeStartTime = Time.time;
-            _soundViewEndTime = endTime;
+            _fadeElapsed = 0f;
+            _soundViewRemaining = _displayDuration;
             if (_soundViewCanvasGroup != null)
             {
                 _soundViewCanvasGroup.alpha = _fadeDuration > 0f ? 0f : 1f;
@@ -121,7 +125,7 @@ namespace InGame.UI
                 PoolObject = poolObject,
                 Rect = (RectTransform)poolObject.transform,
                 Target = target,
-                EndTime = endTime,
+                RemainingDuration = _displayDuration,
             };
 
             _activeIndicators.Add(target, indicator);
@@ -156,12 +160,12 @@ namespace InGame.UI
             indicator.Rect.localRotation = Quaternion.Euler(0f, 0f, -angle);
         }
 
-        private struct ActiveIndicator
+        private sealed class ActiveIndicator
         {
             public PoolObject PoolObject;
             public RectTransform Rect;
             public Transform Target;
-            public float EndTime;
+            public float RemainingDuration;
         }
     }
 }

@@ -13,6 +13,7 @@ namespace Common.Motion
         [SerializeField] private AnimationContainer _container; // AnimationPlayerと同じもの
         [SerializeField] private bool _freezeBase;   // false: Rigに追従して加算（推奨） / true: 開始時の姿勢に固定
 
+
         // 本物の骨格
         private Transform[] _bones;
         private Vector3[] _snapPos;
@@ -227,7 +228,7 @@ namespace Common.Motion
                 _bones[i].localRotation = Quaternion.Slerp(_bones[i].localRotation, rot, w);
             }
 
-            _elapsed += Time.deltaTime * _speed;
+            _elapsed += GameTimer.DeltaTime * _speed;
             _state.Time = _elapsed;
 
             if (_elapsed >= length)
@@ -236,6 +237,7 @@ namespace Common.Motion
                 _state = null;
                 if (_graph.IsValid()) _graph.Destroy();
             }
+
         }
     }
 }

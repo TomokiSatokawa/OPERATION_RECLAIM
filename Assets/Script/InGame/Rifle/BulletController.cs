@@ -43,7 +43,7 @@ namespace InGame.Player.Rifle
             }
 
             var direction = offset.normalized;
-            var stepDistance = _moveSpeed * Time.fixedDeltaTime;
+            var stepDistance = _moveSpeed * GameTimer.FixedDeltaTime;
             // Sweep this tick's travel before moving; otherwise a fast projectile can cross a close target between checks.
             var hits = Physics.RaycastAll(transform.position, direction, Mathf.Max(stepDistance, _rayDistance), _rayMask);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));

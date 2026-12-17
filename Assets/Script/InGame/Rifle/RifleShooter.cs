@@ -31,10 +31,12 @@ public class RifleShooter : MonoBehaviour
     public event Action OnShot;
     public RifleData CurrentRifle => _rifleEquipper.CurrentRifle;
 
-    private float _nextShotTime;
+    private float _shotCooldownRemaining;
 
     /// <summary>次の射撃を即座に可能にする(トリガーを引いた瞬間用)</summary>
-    public void ResetInterval() => _nextShotTime = 0f;
+    public void ResetInterval() => _shotCooldownRemaining = 0f;
+
+    private void Update() => _shotCooldownRemaining = Mathf.Max(0f, _shotCooldownRemaining - GameTimer.DeltaTime);
 
     private void Start()
     {
@@ -50,7 +52,7 @@ public class RifleShooter : MonoBehaviour
     /// <summary>Fire toward an explicit world-space target, used by bots.</summary>
     public ShotResult TryShot(Vector3 targetPosition)
     {
-        if (Time.time < _nextShotTime) return ShotResult.Interval;
+        if (_shotCooldownRemaining > 0f) return ShotResult.Interval;
 
         var rifle = CurrentRifle;
         if (rifle.RemainingBulletCount.CurrentValue <= 0) return ShotResult.NoAmmo;
@@ -64,7 +66,7 @@ public class RifleShooter : MonoBehaviour
         _poseOverride.PlayOneShot(_shotAnimation);
 
         var interval = _intervalOverride > 0f ? _intervalOverride : rifle.ShotInterval;
-        _nextShotTime = Time.time + interval;
+        _shotCooldownRemaining = interval;
 
         var effect = _poolManager.Get(_shotEffect);
         effect.transform.position = shotPos.position;
