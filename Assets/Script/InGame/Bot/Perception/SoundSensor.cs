@@ -74,7 +74,8 @@ namespace InGame.Bot.Perception
                 _soundDatas[i] = data;
 
                 // ‹ß‚Ã‚¢‚½
-                if ((data.Position - botPosition).sqrMagnitude < cancelSqr)
+                // Keep ongoing, moving sounds while the listener is close to the source.
+                if (data.SourceId == 0 && (data.Position - botPosition).sqrMagnitude < cancelSqr)
                 {
                     _soundDatas.RemoveAt(i);
                 }
@@ -143,15 +144,17 @@ namespace InGame.Bot.Perception
                 if (sourceId == 0)
                 {
                     sensor._soundDatas.Add(soundData);
-                    DirectionIndicator.ShowDirection(sensor._baseData.BotTransform, sensor._baseData.TargetTeam);
-                    continue;
+                }
+                else
+                {
+                    int existingIndex = sensor._soundDatas.FindIndex(data => data.SourceId == sourceId);
+                    if (existingIndex >= 0)
+                        sensor._soundDatas[existingIndex] = soundData;
+                    else
+                        sensor._soundDatas.Add(soundData);
                 }
 
-                int existingIndex = sensor._soundDatas.FindIndex(data => data.SourceId == sourceId);
-                if (existingIndex >= 0)
-                    sensor._soundDatas[existingIndex] = soundData;
-                else
-                    sensor._soundDatas.Add(soundData);
+                DirectionIndicator.ShowDirection(sensor._baseData.BotTransform, sensor._baseData.TargetTeam);
             }
 
             OnAddSound?.Invoke(soundData);

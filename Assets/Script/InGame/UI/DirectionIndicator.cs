@@ -90,7 +90,7 @@ namespace InGame.UI
 
         public static void ShowDirection(Transform target,TeamType team)
         {
-            if (team != _instance._targeTeam)
+            if (_instance == null || target == null || team != _instance._targeTeam)
                 return;
 
             _instance.Show(target);
@@ -106,18 +106,26 @@ namespace InGame.UI
                 return;
             }
 
-            if (_activeIndicators.ContainsKey(target))
-            {
-                return;
-            }
-
             _fadeElapsed = 0f;
             _soundViewRemaining = _displayDuration;
             if (_soundViewCanvasGroup != null)
             {
                 _soundViewCanvasGroup.alpha = _fadeDuration > 0f ? 0f : 1f;
             }
+
+            if (_activeIndicators.TryGetValue(target, out ActiveIndicator existingIndicator))
+            {
+                existingIndicator.RemainingDuration = _displayDuration;
+                return;
+            }
+
             var poolObject = _manager.Get(_indicatorPrefab);
+            if (poolObject == null)
+            {
+                Debug.LogError("[DirectionIndicator] インジケーターをプールから取得できませんでした。");
+                return;
+            }
+
             poolObject.transform.SetParent(_parent, false);
 
             var indicator = new ActiveIndicator
