@@ -3,6 +3,7 @@ using InGame.Player.Rifle;
 using R3;
 using UnityEngine;
 
+[DefaultExecutionOrder(-1000)]
 public class RifleEquipper : MonoBehaviour
 {
     [SerializeField] private RifleData _riflePrefab;

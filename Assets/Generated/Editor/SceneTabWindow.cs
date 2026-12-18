@@ -7,18 +7,25 @@ using UnityEngine.SceneManagement;
 /// <summary>Menu画面にシーンを移動するボタンを追加</summary>
 public static class SceneTabWindow
 {
-    [MenuItem("Scene/0 InGame", false, 100)]
+    [MenuItem("Scene/0 Title", false, 100)]
     public static void Scene00()
     {
         EditorSceneManager.SaveOpenScenes();
         OpenScene(0);
     }
 
-    [MenuItem("Scene/1 Result", false, 101)]
+    [MenuItem("Scene/1 InGame", false, 101)]
     public static void Scene01()
     {
         EditorSceneManager.SaveOpenScenes();
         OpenScene(1);
+    }
+
+    [MenuItem("Scene/2 Result", false, 102)]
+    public static void Scene02()
+    {
+        EditorSceneManager.SaveOpenScenes();
+        OpenScene(2);
     }
 
     private static void OpenScene(int sceneIndex)

@@ -130,6 +130,8 @@ namespace InGame.UI
 
             _activeIndicators.Add(target, indicator);
             UpdateTransform(indicator);
+
+            Debug.Log("Show");
         }
 
         /// <summary>

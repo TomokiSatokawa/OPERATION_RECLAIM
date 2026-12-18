@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using InGame.Player.Motion;
 using UnityEngine;
 using UnityEngine.Animations;
+using UnityEngine.Animations.Rigging;
 using UnityEngine.Playables;
 
 namespace Common.Motion
@@ -12,9 +13,11 @@ namespace Common.Motion
     /// PlayableGraphを使ってキャラクターのアニメーション再生を管理するクラス。
     /// 立ち/しゃがみの移動ブレンドと、上半身などのレイヤーに対する単発アニメーション再生を担当する。
     /// </summary>
+    [DefaultExecutionOrder(2000)]
     public class AnimationPlayer : MonoBehaviour
     {
         [SerializeField] private Animator _animator;
+        [SerializeField] private RigBuilder _rigBuilder;
         [SerializeField] private AnimationContainer _container;
         [SerializeField] private StateMotionData _stateMotionData;
         [SerializeField] private BlendData _baseBlend;
@@ -125,13 +128,22 @@ namespace Common.Motion
             //ブレンドミキサー(立ち/しゃがみ)
             _stanceBlend = new(_baseBlend, 2);
 
+            if (_rigBuilder == null)
+                _rigBuilder = GetComponent<RigBuilder>();
+
+            if (_rigBuilder != null && !_rigBuilder.Build(_graph))
+                Debug.LogError("[Animation] RigBuilder could not join the animation graph.");
+
             _graph.Play();
         }
 
         private void LateUpdate()
         {
             if (_graph.IsValid())
+            {
+                _rigBuilder?.SyncLayers();
                 _graph.Evaluate(GameTimer.DeltaTime);
+            }
         }
 
         private void OnDestroy()

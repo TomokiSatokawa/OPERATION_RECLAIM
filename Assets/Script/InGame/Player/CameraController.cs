@@ -10,7 +10,6 @@ namespace InGame.Player
     public class CameraController : MonoBehaviour
     {
         [SerializeField] private Transform _player;
-        [SerializeField] private float _rotationSpeed;
         [SerializeField] private PlayerMovement _playerMovement;
         [SerializeField] private CinemachineCamera _cinemachineCamera;
         [SerializeField] private CinemachineOrbitalFollow _camera;
@@ -34,6 +33,10 @@ namespace InGame.Player
             var range = _camera.VerticalAxis.Range;
             _rifleRotation.SetCameraValue(range.x, range.y, verticalValue);
 
+            _currentRotation += InputManager.ConsumeMouseLookDeltaX() * InputManager.LookSensitivity;
+            _currentRotation += InputManager.Look.x * Time.deltaTime;
+            _player.transform.rotation = Quaternion.Euler(0, _currentRotation, 0);
+
             _fieldOfViewValue.Tick(GameTimer.DeltaTime);
             _fieldOfViewValue.SetTarget(_playerMovement.IsRun ? _runFieldOfView : _defaultFieldOfView);
 
@@ -42,12 +45,6 @@ namespace InGame.Player
             _cinemachineCamera.Lens = lens;
 
             
-        }
-
-        private void FixedUpdate()
-        {
-            _currentRotation += InputManager.Look.x * _rotationSpeed;
-            _player.transform.rotation = Quaternion.Euler(0, _currentRotation, 0);
         }
 
         public void AddRotation(Vector3 amount)

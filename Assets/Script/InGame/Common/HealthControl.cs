@@ -10,6 +10,7 @@ namespace InGame.Common
     {
         [SerializeField] private CharacterContext _characterContext;
         [SerializeField] private int _maxHp;
+        [SerializeField] private bool _isKillCount;
         [SerializeField] private AnimationPlayer _animationPlayer;
         [SerializeField] private TeamType _teamType;
 
@@ -42,6 +43,8 @@ namespace InGame.Common
             _animationPlayer.PlayDie();
             OnDie?.Invoke();
             IsDie = true;
+            if (_isKillCount)
+                ScoreManager.Instance.AddKillCount();
         }
     }
 

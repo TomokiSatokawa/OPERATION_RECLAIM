@@ -11,6 +11,7 @@ namespace InGame
     public class GameManager : SingletonMonoBehaviour<GameManager>
     {
         [SerializeField] private FadeImageControl _fade;
+        [SerializeField] private ResultView _resultView;
         [SerializeField] private string _inGameSceneName;
         [SerializeField] private string _resultSceneName;
 
@@ -30,7 +31,7 @@ namespace InGame
 
         public async void GameClear()
         {
-            await FadeChange(_resultSceneName);
+            _resultView.ShowResult();
         }
 
         private async UniTask FadeChange(string sceneName)

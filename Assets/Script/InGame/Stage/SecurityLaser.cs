@@ -10,7 +10,7 @@ namespace InGame.Stage
     public class SecurityLaser : MonoBehaviour
     {
         [SerializeField] private CharacterContext _damageSource;
-        [SerializeField] private LineRenderer _laserRenderer;
+        [SerializeField] private LineRenderer[] _laserRenderer;
         [SerializeField] private float _maxDistance;
         [SerializeField] private LayerMask _targetLayerMask;
         [SerializeField] private bool _isLaserEnabled = true;
@@ -35,8 +35,8 @@ namespace InGame.Stage
             // エディタ上でしか更新されない LineRenderer の位置を、実行時にも _maxDistance に合わせる
             UpdateLaserVisual();
 
-            if (_laserRenderer != null)
-                _laserRenderer.enabled = _isLaserEnabled;
+            foreach (var laser in _laserRenderer) 
+                laser.enabled = _isLaserEnabled;
 
             if (_isLaserEnabled)
                 CreateNavigationBlocker();
@@ -44,8 +44,8 @@ namespace InGame.Stage
 
         private void OnDisable()
         {
-            if (_laserRenderer != null)
-                _laserRenderer.enabled = false;
+            foreach (var laser in _laserRenderer)
+                laser.enabled = false;
 
             RemoveNavigationBlocker();
         }
@@ -56,8 +56,8 @@ namespace InGame.Stage
             if (!isActiveAndEnabled)
                 return;
 
-            if (_laserRenderer != null)
-                _laserRenderer.enabled = isEnabled;
+            foreach (var laser in _laserRenderer)
+                laser.enabled = isEnabled;
 
             if (_hitPointLightStart != null)
                 _hitPointLightStart.gameObject.SetActive(isEnabled);
@@ -173,17 +173,20 @@ namespace InGame.Stage
             Vector3 start = transform.position;
             Vector3 end = start + transform.forward * _maxDistance;
 
-            // LineRenderer がローカル座標設定の場合はローカルに変換する
-            if (!_laserRenderer.useWorldSpace)
+            foreach (var laser in _laserRenderer)
             {
-                var rendererTransform = _laserRenderer.transform;
-                start = rendererTransform.InverseTransformPoint(start);
-                end = rendererTransform.InverseTransformPoint(end);
-            }
+                // LineRenderer がローカル座標設定の場合はローカルに変換する
+                if (!laser.useWorldSpace)
+                {
+                    var rendererTransform = laser.transform;
+                    start = rendererTransform.InverseTransformPoint(start);
+                    end = rendererTransform.InverseTransformPoint(end);
+                }
 
-            _laserRenderer.positionCount = 2;
-            _laserRenderer.SetPosition(0, start);
-            _laserRenderer.SetPosition(1, end);
+                laser.positionCount = 2;
+                laser.SetPosition(0, start);
+                laser.SetPosition(1, end);
+            }
         }
 
         [ContextMenu("SetHitPointLightPos")]

@@ -489,6 +489,7 @@ MonoBehaviour:
   _rifleControl: {fileID: 497003003458170673}
   _healthControl: {fileID: 4728804458562394141}
   _icon: {fileID: 6963164792868939583}
+  _minimumStartDistance: 5
   references:
     version: 2
     RefIds:
@@ -539,9 +540,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.HealthControl
   _characterContext: {fileID: 5152441766605853890}
   _maxHp: 1
+  _isKillCount: 0
   _animationPlayer: {fileID: 8241775061212167194}
   _teamType: 2
-  IsDie: 0
+  IsDie: 1
 --- !u!114 &4543430948571054765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -764,7 +766,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d647aebe47e0f404885618db4349586c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Bot.AimRandomizer
   _randomAmount: 0.75
   _useDistanceScale: 1

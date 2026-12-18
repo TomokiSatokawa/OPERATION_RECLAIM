@@ -9,6 +9,7 @@ using UnityEngine;
 
 public enum ShotResult { Fired, Interval, NoAmmo, Reloading }
 
+/// <summary>Spawns projectiles toward the shared camera aim target and manages firing.</summary>
 public class RifleShooter : MonoBehaviour
 {
     [SerializeField] private CharacterContext _context;
@@ -46,7 +47,7 @@ public class RifleShooter : MonoBehaviour
 
     public ShotResult TryShot()
     {
-        return TryShot(GetRayPosition());
+        return TryShot(GetAimPosition());
     }
 
     /// <summary>Fire toward an explicit world-space target, used by bots.</summary>
@@ -87,7 +88,8 @@ public class RifleShooter : MonoBehaviour
         _poseOverride.PlayOneShot(_reloadAnimation);
     }
 
-    private Vector3 GetRayPosition()
+    /// <summary>Returns the world target shared by muzzle alignment and projectile firing.</summary>
+    public Vector3 GetAimPosition()
     {
         var ray = new Ray(_mainCamera.position, _mainCamera.forward);
         Debug.DrawRay(ray.origin, ray.direction * _rayDistance);
