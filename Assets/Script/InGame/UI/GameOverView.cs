@@ -1,25 +1,23 @@
-using System.Security.Cryptography;
 using System.Threading;
 using CoreKit.UI;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
-using InGame.Player.Motion;
 using UnityEngine;
 
 namespace InGame.UI
 {
     /// <summary>
-    /// ƒvƒŒƒCƒ„[€–S‚ÌGameOver‰‰o‚ğÄ¶‚·‚éB
+    /// GameOverç™ºç”Ÿæ™‚ã«ç”»é¢æ¼”å‡ºã‚’å†ç”Ÿã™ã‚‹ãƒ“ãƒ¥ãƒ¼ã€‚
     /// </summary>
     public class GameOverView : MonoBehaviour
     {
-        [Header("QÆ")]
+        [Header("å‚ç…§")]
         [SerializeField] private PanelControl _panel;
         [SerializeField] private CanvasGroup _backgroundGroup;
         [SerializeField] private CanvasGroup _titleGroup;
         [SerializeField] private CanvasGroup _guideGroup;
 
-        [Header("‰‰oİ’è")]
+        [Header("æ¼”å‡ºè¨­å®š")]
         [SerializeField] private float _backgroundFadeDuration = 0.8f;
         [SerializeField] private float _titleStartScale = 2f;
         [SerializeField] private float _titleDuration = 0.5f;
@@ -28,36 +26,61 @@ namespace InGame.UI
         [SerializeField] private float _guideFadeDuration = 0.5f;
 
         private RectTransform _titleRect;
+        private GameManager _gameManager;
         private Sequence _sequence;
+        private bool _isInitialized;
 
         private void Awake()
         {
-            if (_backgroundGroup == null || _titleGroup == null || _guideGroup == null)
+            _isInitialized = ValidateReferences();
+            if (!_isInitialized)
+                return;
+
+            ResetState();
+        }
+
+        private void OnEnable()
+        {
+            if (!_isInitialized)
+                return;
+
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager == null)
             {
-                Debug.LogError("[GameOverView] CanvasGroup‚ªİ’è‚³‚ê‚Ä‚¢‚Ü‚¹‚ñ");
+                Debug.LogError("[GameOverView] GameManagerãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“");
                 return;
             }
 
-            _titleRect = (RectTransform)_titleGroup.transform;
-            ResetState();
+            _gameManager = gameManager;
+            _gameManager.OnGameOver += HandleGameOver;
         }
 
-        private void Start()
+        private void OnDisable()
         {
-            GameManager.Instance.OnGameOver += () => PlayAsync(destroyCancellationToken).Forget();
+            if (_gameManager != null)
+            {
+                _gameManager.OnGameOver -= HandleGameOver;
+                _gameManager = null;
+            }
+
+            _sequence?.Kill();
+            _sequence = null;
         }
 
         /// <summary>
-        /// GameOver‰‰o‚ğÄ¶‚µAŠ®—¹‚Ü‚Å‘Ò‹@‚·‚éB
+        /// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ¼”å‡ºã‚’å†ç”Ÿã™ã‚‹ã€‚
         /// </summary>
         public async UniTask PlayAsync(CancellationToken cancellationToken)
         {
-            _panel.OnActive();
+            if (!_isInitialized)
+                return;
+
             _sequence?.Kill();
             ResetState();
+            _panel.OnActive();
 
             _sequence = DOTween.Sequence()
-                .SetUpdate(true) // Time.timeScale = 0 ‚Å‚àÄ¶‚·‚é
+                .SetUpdate(true)
                 .SetLink(gameObject)
                 .Append(_backgroundGroup.DOFade(1f, _backgroundFadeDuration))
                 .Append(_titleGroup.DOFade(1f, _titleDuration))
@@ -68,12 +91,35 @@ namespace InGame.UI
             await _sequence.ToUniTask(TweenCancelBehaviour.Kill, cancellationToken);
         }
 
+        private bool ValidateReferences()
+        {
+            if (_panel == null || _backgroundGroup == null || _titleGroup == null || _guideGroup == null)
+            {
+                Debug.LogError("[GameOverView] å¿…è¦ãªUIå‚ç…§ãŒè¨­å®šã•ã‚Œã¦ã„ã¾ã›ã‚“");
+                return false;
+            }
+
+            _titleRect = _titleGroup.transform as RectTransform;
+            if (_titleRect == null)
+            {
+                Debug.LogError("[GameOverView] ã‚¿ã‚¤ãƒˆãƒ«ã®RectTransformãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“");
+                return false;
+            }
+
+            return true;
+        }
+
         private void ResetState()
         {
             _backgroundGroup.alpha = 0f;
             _titleGroup.alpha = 0f;
             _guideGroup.alpha = 0f;
             _titleRect.localScale = Vector3.one * _titleStartScale;
+        }
+
+        private void HandleGameOver()
+        {
+            PlayAsync(destroyCancellationToken).Forget();
         }
     }
 }
