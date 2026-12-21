@@ -1,7 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using Common.UI;
 using CoreKit.UI;
 using InGame.Ally;
+using InGame.Bot;
+using InGame.Bot.Perception;
+using InGame.Common;
 using InGame.Command;
 using InGame.Stage;
 using InGame.UI.Map;
@@ -26,6 +30,7 @@ namespace InGame.UI.SquadCommand
         [SerializeField] private PinData _pinData;
         [SerializeField] private Camera _mapCamera;
 
+        private AllyCommandData[] _commands;
         public event Action<int, CommandSession> OnSelectCommand;
 
         private Camera _uiCamera;
@@ -42,16 +47,18 @@ namespace InGame.UI.SquadCommand
 
         public void Initialize(AllyCommandData[] allyCommands)
         {
-            //RadialMenuのOptionを作成
-            var options = new RadialMenu.Option[allyCommands.Length];
+            _commands = allyCommands ?? Array.Empty<AllyCommandData>();
 
-            for (int i = 0; i < allyCommands.Length; i++)
+            //RadialMenuのOptionを作成
+            var options = new RadialMenu.Option[_commands.Length];
+
+            for (int i = 0; i < _commands.Length; i++)
             {
                 options[i] = new()
                 {
-                    Icon = allyCommands[i].Icon,
-                    Name = allyCommands[i].Name,
-                    Type = allyCommands[i].Type.ToString(),
+                    Icon = _commands[i].Icon,
+                    Name = _commands[i].Name,
+                    Type = _commands[i].Type.ToString(),
                 };
             }
 
@@ -105,15 +112,81 @@ namespace InGame.UI.SquadCommand
             if (index == -1 || !_hasSelectPoint)
                 return;
 
-            //TODO:Pool化する
-            var target = new GameObject();
-            target.transform.position = _selectWorldPosition;
-            var trackingData = MapPinRegistry.RegisterPin(_pinData, _selectWorldPosition);
+            PinData commandPinData = CreateCommandPinData(index);
+            MapPinBase trackingData = commandPinData != null
+                ? MapPinRegistry.RegisterPin(commandPinData, _selectWorldPosition)
+                : null;
             var command = new CommandSession(_selectWorldPosition);
 
-            command.OnFinish += () => MapPinRegistry.TryUnregisterPin(trackingData);
+            if (trackingData != null)
+                command.OnFinish += () => MapPinRegistry.TryUnregisterPin(trackingData);
 
             OnSelectCommand?.Invoke(index, command);
+        }
+
+        private PinData CreateCommandPinData(int commandIndex)
+        {
+            if (_pinData == null)
+            {
+                Debug.LogError("[CommandPointSelector] 指示ピンのPinDataが設定されていません。");
+                return null;
+            }
+
+            return new PinData
+            {
+                Image = _pinData.Image,
+                Color = _pinData.Color,
+                Size = _pinData.Size,
+                PinInfo = BuildCommandPinInfo(commandIndex)
+            };
+        }
+
+        private string BuildCommandPinInfo(int commandIndex)
+        {
+            if (_commands == null || commandIndex < 0 || commandIndex >= _commands.Length)
+                return string.Empty;
+
+            AllyCommandData command = _commands[commandIndex];
+            if (command == null || string.IsNullOrWhiteSpace(command.Name) || _allySelector == null)
+                return string.Empty;
+
+            var targetInfos = new List<string>();
+            var trackedEnemies = new HashSet<CharacterContext>();
+            IReadOnlyList<Transform> selectedAllies = _allySelector.GetCurrentSelectAlly();
+
+            foreach (Transform ally in selectedAllies)
+            {
+                if (ally == null)
+                    continue;
+
+                BotController botController = ally.GetComponent<BotController>();
+                PerceptionSystem perception = botController != null ? botController.Perception : null;
+                if (perception == null)
+                    continue;
+
+                foreach (var trackingEntry in perception.TargetTracker)
+                {
+                    if (trackingEntry.Key is not TrackingTarget trackingTarget
+                        || trackingEntry.Value == null
+                        || trackingTarget.IsDestroyed)
+                    {
+                        continue;
+                    }
+
+                    bool isVisible = perception.CheckTargetVisibility(trackingTarget);
+                    bool isTracked = trackingEntry.Value.HasPrediction() && trackingEntry.Value.IsRangePredictionTime();
+                    if (!isVisible && !isTracked)
+                        continue;
+
+                    CharacterContext enemy = trackingTarget.Target;
+                    if (enemy == null || enemy.TeamType != TeamType.Enemy || !trackedEnemies.Add(enemy))
+                        continue;
+
+                    targetInfos.Add($"{enemy.Name}-{command.Name}");
+                }
+            }
+
+            return string.Join("、", targetInfos);
         }
 
         private float GetDepth()

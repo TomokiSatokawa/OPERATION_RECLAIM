@@ -31,6 +31,12 @@ namespace InGame.UI.Map
 
             _hoverChecker.OnEnter += ShowInfo;
             _hoverChecker.OnExit += HideInfo;
+            HideInfo();
+        }
+
+        private void OnEnable()
+        {
+            HideInfo();
         }
 
         private void FixedUpdate()
