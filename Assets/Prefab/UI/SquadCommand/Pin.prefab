@@ -180,8 +180,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 7.3
-  m_fontSizeBase: 7.3
+  m_fontSize: 21
+  m_fontSizeBase: 21
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -300,6 +300,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.Map.MapPinTracker
   _rect: {fileID: 6625326426497901470}
   _image: {fileID: 4321556072651601012}
+  _hoverChecker: {fileID: 1344026879978730391}
   _infoText: {fileID: 1766948291341256426}
   _range: 1e+27
   _ignorePinDataSize: 0
