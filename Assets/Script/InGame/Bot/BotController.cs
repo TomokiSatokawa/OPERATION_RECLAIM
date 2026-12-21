@@ -35,6 +35,7 @@ namespace InGame.Bot
 
         private float _baseAgentAcceleration;
         private float _baseAgentAngularSpeed;
+        private float _lastTimeScale = 1f;
         private bool _hasMoveTarget;
         private bool _allowRun;
         private bool _isRunning;
@@ -202,9 +203,32 @@ namespace InGame.Bot
 
             UpdateRunRate();
             float timeScale = Mathf.Max(0f, GameTimer.TimeScale);
+            ApplyTimeScaleToVelocity(timeScale);
             _agent.speed = Mathf.Lerp(_walkSpeed, _runSpeed, _runRate) * timeScale;
             _agent.acceleration = _baseAgentAcceleration * timeScale * timeScale;
             _agent.angularSpeed = _baseAgentAngularSpeed * timeScale;
+        }
+
+        /// <summary>
+        /// ゲーム時間倍率が変化した際に、NavMeshAgentの現在速度にも倍率を適用する。
+        /// </summary>
+        private void ApplyTimeScaleToVelocity(float timeScale)
+        {
+            if (Mathf.Approximately(_lastTimeScale, timeScale))
+            {
+                return;
+            }
+
+            if (_lastTimeScale > Mathf.Epsilon)
+            {
+                _agent.velocity *= timeScale / _lastTimeScale;
+            }
+            else
+            {
+                _agent.velocity = Vector3.zero;
+            }
+
+            _lastTimeScale = timeScale;
         }
 
         /// <summary>
