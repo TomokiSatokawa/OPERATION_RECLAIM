@@ -25,17 +25,16 @@ namespace InGame.UI.Map
         private void Awake()
         {
             _poolObject = GetComponent<PoolObject>();
-
-            if (_hoverChecker == null || _infoText == null)
-                return;
-
-            _hoverChecker.OnEnter += ShowInfo;
-            _hoverChecker.OnExit += HideInfo;
-            HideInfo();
         }
 
         private void OnEnable()
         {
+            if (_hoverChecker != null)
+            {
+                _hoverChecker.OnEnter += ShowInfo;
+                _hoverChecker.OnExit += HideInfo;
+            }
+
             HideInfo();
         }
 
@@ -60,6 +59,15 @@ namespace InGame.UI.Map
             position = ClampToCircle(position, Vector2.zero, _range);
 
             _rect.anchoredPosition = position;
+        }
+
+        private void OnDisable()
+        {
+            if (_hoverChecker == null)
+                return;
+
+            _hoverChecker.OnEnter -= ShowInfo;
+            _hoverChecker.OnExit -= HideInfo;
         }
 
         public void Initialize(Camera mapCamera, MapPinBase tracking, RectTransform mapRect, PinData pinData)
