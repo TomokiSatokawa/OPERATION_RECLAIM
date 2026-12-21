@@ -29,6 +29,7 @@ namespace InGame.UI
         private GameManager _gameManager;
         private Sequence _sequence;
         private bool _isInitialized;
+        private bool _hasStarted;
 
         private void Awake()
         {
@@ -41,18 +42,18 @@ namespace InGame.UI
 
         private void OnEnable()
         {
-            if (!_isInitialized)
+            if (!_isInitialized || !_hasStarted)
                 return;
 
-            GameManager gameManager = GameManager.Instance;
-            if (gameManager == null)
-            {
-                Debug.LogError("[GameOverView] GameManagerが見つかりません");
-                return;
-            }
+            SubscribeToGameManager();
+        }
 
-            _gameManager = gameManager;
-            _gameManager.OnGameOver += HandleGameOver;
+        private void Start()
+        {
+            _hasStarted = true;
+
+            if (_isInitialized)
+                SubscribeToGameManager();
         }
 
         private void OnDisable()
@@ -115,6 +116,22 @@ namespace InGame.UI
             _titleGroup.alpha = 0f;
             _guideGroup.alpha = 0f;
             _titleRect.localScale = Vector3.one * _titleStartScale;
+        }
+
+        private void SubscribeToGameManager()
+        {
+            if (_gameManager != null)
+                return;
+
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager == null)
+            {
+                Debug.LogError("[GameOverView] GameManagerが見つかりません");
+                return;
+            }
+
+            _gameManager = gameManager;
+            _gameManager.OnGameOver += HandleGameOver;
         }
 
         private void HandleGameOver()
