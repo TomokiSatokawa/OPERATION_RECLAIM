@@ -14,6 +14,7 @@ namespace InGame
         [SerializeField] private ResultView _resultView;
         [SerializeField] private string _inGameSceneName;
         [SerializeField] private string _resultSceneName;
+        [SerializeField] private string _titleSceneName = "Title";
 
         public event Action OnGameOver; 
         private bool _isSceneChanging;
@@ -78,6 +79,11 @@ namespace InGame
         public async void ReTry()
         {
             await FadeChange(_inGameSceneName);
+        }
+
+        public async void ReturnToTitle()
+        {
+            await FadeChange(_titleSceneName);
         }
     }
 }
