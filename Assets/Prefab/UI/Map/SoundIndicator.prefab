@@ -115,3 +115,4 @@ MonoBehaviour:
   _rect: {fileID: 335701297166108400}
   _image: {fileID: 8717405635754763540}
   _range: 9999999
+  _ignorePinDataSize: 1

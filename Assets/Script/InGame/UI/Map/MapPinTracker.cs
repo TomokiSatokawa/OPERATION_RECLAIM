@@ -1,15 +1,22 @@
-using CoreKit;
 using CoreKit.ObjectPool;
+using CoreKit.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace InGame.UI.Map
 {
+    /// <summary>
+    /// Updates a map pin's position and display.
+    /// </summary>
     public class MapPinTracker : MonoBehaviour
     {
         [SerializeField] private RectTransform _rect;
         [SerializeField] private Image _image;
+        [SerializeField] private HoverChecker _hoverChecker;
+        [SerializeField] private TextMeshProUGUI _infoText;
         [SerializeField] private float _range;
+        [SerializeField] private bool _ignorePinDataSize;
         private Camera _mapCamera;
         private MapPinBase _target;
         private RectTransform _mapRect;
@@ -18,18 +25,12 @@ namespace InGame.UI.Map
         private void Awake()
         {
             _poolObject = GetComponent<PoolObject>();
-        }
 
-        public void Initialize(Camera mapCamera, MapPinBase tracking, RectTransform mapRect,PinData pinData)
-        {
-            _mapCamera = mapCamera;
-            _target = tracking;
-            _mapRect = mapRect;
-            _image.sprite = pinData.Image;
-            _image.color = pinData.Color;
+            if (_hoverChecker == null || _infoText == null)
+                return;
 
-            if (_rect == null)
-                _rect = this.transform as RectTransform;
+            _hoverChecker.OnEnter += ShowInfo;
+            _hoverChecker.OnExit += HideInfo;
         }
 
         private void FixedUpdate()
@@ -48,11 +49,29 @@ namespace InGame.UI.Map
 
             Vector3 viewport = _mapCamera.WorldToViewportPoint(_target.GetPosition());
 
-            var size = _mapRect.rect.size;
-            var pos = new Vector2((viewport.x - 0.5f) * size.x, (viewport.y - 0.5f) * size.y);
-            pos = ClampToCircle(pos, Vector2.zero, _range);
+            Vector2 size = _mapRect.rect.size;
+            Vector2 position = new Vector2((viewport.x - 0.5f) * size.x, (viewport.y - 0.5f) * size.y);
+            position = ClampToCircle(position, Vector2.zero, _range);
 
-            _rect.anchoredPosition = pos;
+            _rect.anchoredPosition = position;
+        }
+
+        public void Initialize(Camera mapCamera, MapPinBase tracking, RectTransform mapRect, PinData pinData)
+        {
+            _mapCamera = mapCamera;
+            _target = tracking;
+            _mapRect = mapRect;
+            _image.sprite = pinData.Image;
+            _image.color = pinData.Color;
+
+            if (!_ignorePinDataSize)
+                _image.rectTransform.sizeDelta = Vector2.one * pinData.Size;
+
+            if (_rect == null)
+                _rect = transform as RectTransform;
+
+            if (_infoText != null)
+                _infoText.text = pinData.PinInfo;
         }
 
         private void ReturnToPool()
@@ -71,6 +90,18 @@ namespace InGame.UI.Map
                 return position;
 
             return center + direction.normalized * radius;
+        }
+
+        private void ShowInfo()
+        {
+            if (_infoText != null)
+                _infoText.gameObject.SetActive(true);
+        }
+
+        private void HideInfo()
+        {
+            if (_infoText != null)
+                _infoText.gameObject.SetActive(false);
         }
     }
 }

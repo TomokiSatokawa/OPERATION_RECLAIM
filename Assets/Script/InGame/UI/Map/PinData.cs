@@ -5,4 +5,7 @@ public class PinData
 {
     public Sprite Image;
     public Color Color;
+    public float Size = 10f;
+
+    [HideInInspector] public string PinInfo = "";
 }
