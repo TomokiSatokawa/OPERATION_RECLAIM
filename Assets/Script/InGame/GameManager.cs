@@ -14,6 +14,7 @@ namespace InGame
         [SerializeField] private ResultView _resultView;
         [SerializeField] private string _inGameSceneName;
         [SerializeField] private string _resultSceneName;
+        [SerializeField] private string _titleSceneName = "Title";
 
         public event Action OnGameOver; 
         private bool _isSceneChanging;
@@ -31,6 +32,17 @@ namespace InGame
 
         public async void GameClear()
         {
+            PlayerManager playerManager = PlayerManager.Instance;
+            if (playerManager == null)
+            {
+                Debug.LogError("[GameManager] リザルト表示時にPlayerManagerが見つかりません。");
+            }
+            else
+            {
+                playerManager.SetPlayerStatus(PlayerManager.PlayerStatus.UIOperation);
+            }
+
+            MousePointerControl.Free();
             _resultView.ShowResult();
         }
 
@@ -67,6 +79,11 @@ namespace InGame
         public async void ReTry()
         {
             await FadeChange(_inGameSceneName);
+        }
+
+        public async void ReturnToTitle()
+        {
+            await FadeChange(_titleSceneName);
         }
     }
 }
