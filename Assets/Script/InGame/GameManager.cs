@@ -31,6 +31,17 @@ namespace InGame
 
         public async void GameClear()
         {
+            PlayerManager playerManager = PlayerManager.Instance;
+            if (playerManager == null)
+            {
+                Debug.LogError("[GameManager] リザルト表示時にPlayerManagerが見つかりません。");
+            }
+            else
+            {
+                playerManager.SetPlayerStatus(PlayerManager.PlayerStatus.UIOperation);
+            }
+
+            MousePointerControl.Free();
             _resultView.ShowResult();
         }
 
