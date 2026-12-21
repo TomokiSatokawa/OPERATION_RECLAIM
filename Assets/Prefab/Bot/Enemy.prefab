@@ -44,7 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d42e5f3c729e5e4982a70d54b962ad8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Player.Motion.TragetFollow
-  _target: {fileID: 0}
 --- !u!1 &1399751450048039346
 GameObject:
   m_ObjectHideFlags: 0
@@ -509,7 +508,7 @@ MonoBehaviour:
       type: {class: AttackState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:
         _stopDistance: 3
-        _waitSecond: 0
+        _waitSecond: 0.5
         _lostDuration: 0.5
         _aimRandomizer: {fileID: 5200000000000000002}
 --- !u!114 &497003003458170673
@@ -540,10 +539,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.HealthControl
   _characterContext: {fileID: 5152441766605853890}
   _maxHp: 1
-  _isKillCount: 0
+  _isKillCount: 1
   _animationPlayer: {fileID: 8241775061212167194}
   _teamType: 2
-  IsDie: 1
 --- !u!114 &4543430948571054765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -975,7 +973,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d42e5f3c729e5e4982a70d54b962ad8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Player.Motion.TragetFollow
-  _target: {fileID: 0}
 --- !u!1 &4574187600674639405
 GameObject:
   m_ObjectHideFlags: 0
@@ -1116,7 +1113,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d42e5f3c729e5e4982a70d54b962ad8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Player.Motion.TragetFollow
-  _target: {fileID: 0}
 --- !u!1 &5497008813099022583
 GameObject:
   m_ObjectHideFlags: 0
@@ -1261,6 +1257,7 @@ GameObject:
   - component: {fileID: 3748611929120069865}
   - component: {fileID: 3416645848903667243}
   - component: {fileID: 8717367401959166081}
+  - component: {fileID: 2252591377618757681}
   m_Layer: 7
   m_Name: RiflePivot
   m_TagString: Untagged
@@ -1302,7 +1299,13 @@ MonoBehaviour:
   _rotationRange:
     _min: -100.2
     _max: 69.46
+  _rifleEquipper: {fileID: 0}
+  _shooter: {fileID: 0}
   _camera: {fileID: 0}
+  _muzzleTrackingEnabled: 1
+  _minimumTrackingDistance: 1.5
+  _trackingBlendDistance: 0.75
+  _maximumTrackingAngle: 180
 --- !u!114 &8717367401959166081
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1315,6 +1318,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed831e59d4536a845b1bb649f9dbbb57, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotAiming
+--- !u!114 &2252591377618757681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6958498134233133005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48948dfe9d76b07488dacd46a7955fa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.RigTransform
 --- !u!1001 &3816501714811644872
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1954,6 +1969,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Common.Motion.AnimationPlayer
   _animator: {fileID: 3168905060015904053}
+  _rigBuilder: {fileID: 0}
   _container: {fileID: 11400000, guid: 923ce58ec712fb84d99be080a3507a5d, type: 2}
   _stateMotionData: {fileID: 11400000, guid: 338ebd2ae961ad04ebbbe3f1642148f3, type: 2}
   _baseBlend:

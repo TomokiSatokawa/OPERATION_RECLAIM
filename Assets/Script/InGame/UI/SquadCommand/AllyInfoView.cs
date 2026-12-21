@@ -1,7 +1,9 @@
 using System;
 using CoreKit.UI;
 using CoreKit.UI.Selector;
+using InGame.Common;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -24,9 +26,9 @@ namespace InGame.UI.SquadCommand
             _hoverChecker.OnEnter += OnHover;
         }
 
-        public void Initialize()
+        public void Initialize(CharacterContext character)
         {
-            
+            _name.text = character.Name;
         }
 
        public  void OnSelect()

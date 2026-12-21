@@ -62,6 +62,9 @@ namespace InGame.Bot.Perception
 
         public void Track(Vector3 position, float deltaTime)
         {
+            if (_target == null || _target.IsDestroyed)
+                return;
+
             _lastSeenPosition = position;
             _trajectory.Clear();
 
@@ -87,6 +90,18 @@ namespace InGame.Bot.Perception
 
         public void Tick(float deltaTime)
         {
+            if (_target == null || _target.IsDestroyed)
+            {
+                _trajectory.Clear();
+                _hasPreviousPosition = false;
+                _isVisible = false;
+                _wasVisible = false;
+                _smoothedVelocity = Vector3.zero;
+                _smoothedYawRate = 0f;
+                _lostElapsed = 0f;
+                return;
+            }
+
             //見失った瞬間1f
             if (!_isVisible && _wasVisible)
             {
@@ -114,6 +129,9 @@ namespace InGame.Bot.Perception
 
         public Vector3 GetPositionAtTime()
         {
+            if (_target == null || _target.IsDestroyed)
+                return Vector3.zero;
+
             if (_trajectory.Count == 0)
             {
                 Debug.LogError("[TargetTracker] 予測軌道がないのに予想位置を取得しようとしました");
@@ -129,25 +147,17 @@ namespace InGame.Bot.Perception
 
         public bool HasPrediction()
         {
-            //予測軌道なし
-            if (_trajectory.Count == 0)
-                return false;
-
-            return true;
+            return _target != null && !_target.IsDestroyed && _trajectory.Count > 0;
         }
 
         public bool IsRangePredictionTime()
         {
-            //予測時間オーバー
-            if (_lostElapsed > _settings.MaxPredictTime)
-                return false;
-
-            return true;
+            return _target != null
+                && !_target.IsDestroyed
+                && _lostElapsed <= _settings.MaxPredictTime;
         }
 
-        /// <summary>
-        /// 軌道を削除する
-        /// </summary>
+        /// <summary>Clears the current predicted trajectory.</summary>
         public void DeleteTrajectory()
         {
             Debug.Log("軌道削除");
@@ -157,7 +167,7 @@ namespace InGame.Bot.Perception
         /// <summary>計算した軌道をGizmosで描画する(OnDrawGizmos系から呼ぶ)</summary>
         public void DrawGizmos()
         {
-            if (_trajectory.Count == 0)
+            if (!HasPrediction())
             {
                 return;
             }

@@ -5,6 +5,7 @@ using UnityEngine;
 public class AllyFollowState : BotStateBase
 {
     [SerializeField] private float _followDistance;
+    [SerializeField] private Transform _player;
 
     public override bool CanTransition(StateContext context)
     {
@@ -25,9 +26,9 @@ public class AllyFollowState : BotStateBase
     {
         Debug.Log("Follow");
         //追従開始距離なったらプレイヤーに向かう
-        if ((context.Bot.position - context.Player.position).sqrMagnitude >= _followDistance * _followDistance)
+        if ((context.Bot.position - _player.position).sqrMagnitude >= _followDistance * _followDistance)
         {
-            context.BotController.SetMoveTarget(context.Player.position,true);
+            context.BotController.SetMoveTarget(_player.position,true);
         }
     }
 }

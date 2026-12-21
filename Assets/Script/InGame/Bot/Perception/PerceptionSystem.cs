@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace InGame.Bot.Perception
 {
+    /// <summary>
+    /// Maintains character perception, target predictions, and target selection.
+    /// </summary>
     public class PerceptionSystem : MonoBehaviour
     {
         [Header("äÓëbèÓïÒ")]
@@ -18,7 +21,7 @@ namespace InGame.Bot.Perception
 
         //äOïîAPI
         /// <summary> ìGÇíºéãÇµÇƒÇ¢ÇÈÇ© </summary>
-        public bool IsVisible => _visionSensor.VisibleTargets.Count > 0;
+        public bool IsVisible => _visionSensor.VisibleTargets.Any(target => target != null && !target.IsDestroyed);
         public bool HasSoundData => _soundSensor.SoundDataCount > 0;
         public IReadOnlyVisionSensor VisionSensor => _visionSensor;
         //TODO:IReadOnlyÇégópÇ∑ÇÈ
@@ -26,11 +29,15 @@ namespace InGame.Bot.Perception
 
         private readonly Dictionary<ITrackingData, TargetTracker> _targetTrackerDictionary = new();
         private readonly Dictionary<CharacterContext, TrackingTarget> _trackingDictionary = new();
+        private readonly List<CharacterContext> _destroyedTargets = new();
 
         private void Start()
         {
             foreach (var target in TeamUnitDatabase.GetUnit(_perceptionBaseData.TargetTeam))
             {
+                if (target == null || target.HealthControl == null || target.HealthControl.IsDie)
+                    continue;
+
                 _trackingDictionary.Add(target, new() { Target = target });
             }
 
@@ -52,12 +59,14 @@ namespace InGame.Bot.Perception
         }
         private void Update()
         {
+            RemoveDestroyedTargets();
+
             _visionSensor.Tick(GameTimer.DeltaTime);
             _soundSensor.Tick(GameTimer.DeltaTime);
 
             foreach (var target in _visionSensor.VisibleTargets)
             {
-                if (target == null)
+                if (target == null || target.IsDestroyed)
                 {
                     continue;
                 }
@@ -92,6 +101,28 @@ namespace InGame.Bot.Perception
         }
 
         //äOïîAPI
+
+        private void RemoveDestroyedTargets()
+        {
+            _destroyedTargets.Clear();
+
+            foreach (var entry in _trackingDictionary)
+            {
+                if (entry.Value == null || entry.Value.IsDestroyed)
+                    _destroyedTargets.Add(entry.Key);
+            }
+
+            foreach (var target in _destroyedTargets)
+            {
+                if (_trackingDictionary.TryGetValue(target, out var trackingTarget) && trackingTarget != null)
+                    _targetTrackerDictionary.Remove(trackingTarget);
+
+                if (target != null)
+                    SoundSensor.ForgetSource(target.transform.GetInstanceID());
+
+                _trackingDictionary.Remove(target);
+            }
+        }
 
         /// <summary>
         /// óLå¯Ç»ó\ë™ÇÕÇ†ÇÈÇ©
@@ -157,7 +188,7 @@ namespace InGame.Bot.Perception
             float nearestSqr = float.MaxValue;
             foreach (var target in _visionSensor.VisibleTargets)
             {
-                if (target.IsDestroyed)
+                if (target == null || target.IsDestroyed)
                     continue;
 
                 float sqr = (_perceptionBaseData.BotTransform.position - target.Position).sqrMagnitude;
@@ -175,7 +206,9 @@ namespace InGame.Bot.Perception
         /// </summary>
         public bool CheckTargetVisibility(ITrackingData target)
         {
-            return _visionSensor.VisibleTargets.Contains(target);
+            return target != null
+                && !target.IsDestroyed
+                && _visionSensor.VisibleTargets.Contains(target);
         }
         public bool TryGetNearestSoundPosition(out Vector3 position)
         {
@@ -199,7 +232,7 @@ namespace InGame.Bot.Perception
         {
             position = Vector3.zero;
 
-            if (target == null)
+            if (target == null || target.IsDestroyed)
                 return false;
 
             if (target is TrackingPosition pos)

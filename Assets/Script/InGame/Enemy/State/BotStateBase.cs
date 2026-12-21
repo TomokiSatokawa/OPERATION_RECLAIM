@@ -49,7 +49,6 @@ namespace InGame.Bot.StateMachine
     public struct StateContext
     {
         public TeamType TargetTeam;
-        public Transform Player;
         public Transform Bot;
         public AnimationPlayer AnimationPlayer;
         public BotRifleControl RifleControl;

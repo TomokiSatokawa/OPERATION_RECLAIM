@@ -33,11 +33,28 @@ namespace InGame.UI.Map
         private void OnEnable()
         {
             SoundSensor.OnAddSound += OnAddSound;
+            SoundSensor.OnRemoveSource += RemoveSourceIndicator;
         }
 
         private void OnDisable()
         {
             SoundSensor.OnAddSound -= OnAddSound;
+            SoundSensor.OnRemoveSource -= RemoveSourceIndicator;
+        }
+
+        private void RemoveSourceIndicator(int sourceId)
+        {
+            if (!_soundIndicators.TryGetValue(sourceId, out var indicator))
+                return;
+
+            _soundIndicators.Remove(sourceId);
+            if (indicator == null || !indicator.IsActive)
+                return;
+
+            if (_poolManager != null)
+                _poolManager.Release(indicator);
+            else
+                indicator.Release();
         }
 
         private static Vector2 WorldToMapPosition(Camera mapCamera, RectTransform mapRect, Vector3 worldPosition)

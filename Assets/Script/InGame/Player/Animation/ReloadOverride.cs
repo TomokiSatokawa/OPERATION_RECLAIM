@@ -6,7 +6,7 @@ using InGame.Player.Motion;
 
 namespace Common.Motion
 {
-    [DefaultExecutionOrder(1000)] // 他のLateUpdate（反動など）より後
+    [DefaultExecutionOrder(3000)] // AnimationPlayer (2000) のベース姿勢評価後に上書きする
     public class PoseOverridePlayer : MonoBehaviour
     {
         [SerializeField] private Animator _animator;            // Rigが乗っているAnimator

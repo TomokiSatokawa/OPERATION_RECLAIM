@@ -32,7 +32,7 @@ namespace InGame.Bot.Perception
         public CharacterContext Target;
         public TrackingConfidence Confidence => TrackingConfidence.High;
         public Vector3 Position => Target.transform.position;
-        public bool IsDestroyed => Target.HealthControl.IsDie;
+        public bool IsDestroyed => Target == null || Target.HealthControl == null || Target.HealthControl.IsDie;
     }
 
     /// <summary>

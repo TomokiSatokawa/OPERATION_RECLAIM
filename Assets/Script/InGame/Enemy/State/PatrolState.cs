@@ -3,10 +3,14 @@ using UnityEngine;
 
 namespace InGame.Enemy.StateMachine
 {
+    /// <summary>
+    /// Manages an enemy patrol target and its direction along a waypoint group.
+    /// </summary>
     [System.Serializable]
     public class PatrolState : BotStateBase
     {
         [SerializeField] private WaypointGroup _waypointGroup;
+        [SerializeField] private bool _isReverseDirection;
         private int _currentIndex = -1;
 
         public WaypointGroup WaypointGroup => _waypointGroup;
@@ -50,7 +54,10 @@ namespace InGame.Enemy.StateMachine
 
             if (context.BotController.HasArrived)
             {
-                _currentIndex = (_currentIndex + 1) % _waypointGroup.Points.Count;
+                int pointCount = _waypointGroup.Points.Count;
+                _currentIndex = _isReverseDirection
+                    ? (_currentIndex - 1 + pointCount) % pointCount
+                    : (_currentIndex + 1) % pointCount;
             }
             MoveToCurrentPoint(context);
         }
@@ -89,7 +96,9 @@ namespace InGame.Enemy.StateMachine
 
             for (int i = 0; i < count; i++)
             {
-                int next = (i + 1) % count;
+                int next = _isReverseDirection
+                    ? (i - 1 + count) % count
+                    : (i + 1) % count;
                 Vector3 from = points[i].position;
                 Vector3 segment = points[next].position - from;
 

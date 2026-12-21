@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace InGame.Common
 {
+    /// <summary>
+    /// キャラクターのHPと実行中の死亡状態を管理します。
+    /// </summary>
     public class HealthControl : MonoBehaviour, IDamageable
     {
         [SerializeField] private CharacterContext _characterContext;
@@ -14,11 +17,13 @@ namespace InGame.Common
         [SerializeField] private AnimationPlayer _animationPlayer;
         [SerializeField] private TeamType _teamType;
 
-        public TeamType Team => _teamType;
-        public event Action OnDie;
-        public bool IsDie = false;
         private int _hp;
+
+        public TeamType Team => _teamType;
         public int HP => _hp;
+        public bool IsDie { get; private set; }
+
+        public event Action OnDie;
 
         private void Start()
         {
@@ -29,20 +34,26 @@ namespace InGame.Common
 
         public void Damage(CharacterContext context, int damageAmount)
         {
+            if (IsDie)
+                return;
+
             _hp -= damageAmount;
 
-            if(_hp <= 0)
+            if (_hp <= 0)
             {
                 Die();
                 LogMessage.KillMessage(_characterContext, context);
-            } 
+            }
         }
 
         private void Die()
         {
+            if (IsDie)
+                return;
+
+            IsDie = true;
             _animationPlayer.PlayDie();
             OnDie?.Invoke();
-            IsDie = true;
             if (_isKillCount)
                 ScoreManager.Instance.AddKillCount();
         }

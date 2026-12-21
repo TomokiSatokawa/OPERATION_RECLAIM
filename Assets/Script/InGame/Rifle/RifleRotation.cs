@@ -25,6 +25,8 @@ namespace InGame.Player.Rifle
         [SerializeField] private bool _muzzleTrackingEnabled = true;
         [SerializeField, Min(0f), Tooltip("銃のピボットから照準点までがこの距離(m)以下なら、銃口の照準補正を停止します。")]
         private float _minimumTrackingDistance = 1.5f;
+        [SerializeField, Min(0.01f), Tooltip("補正停止距離から、銃口の照準補正を完全に有効にするまでの距離(m)です。")]
+        private float _trackingBlendDistance = 0.75f;
         [SerializeField, Range(0f, 180f), Tooltip("通常の構えからこの角度(度)を超える補正が必要なら、照準補正を停止します。")]
         private float _maximumTrackingAngle = 180f;
 
@@ -74,7 +76,7 @@ namespace InGame.Player.Rifle
             Transform muzzle = _rifleEquipper.CurrentRifle.ShotPosition;
             _riflePivot.rotation = MuzzleAimRotation.Calculate(
                 _riflePivot.position, _riflePivot.rotation, muzzle.position, muzzle.up, target,
-                _minimumTrackingDistance, _maximumTrackingAngle);
+                _minimumTrackingDistance, _maximumTrackingAngle, _trackingBlendDistance);
         }
     }
 }

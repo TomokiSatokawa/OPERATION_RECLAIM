@@ -23,13 +23,36 @@ namespace InGame.Bot.Perception
         private bool _isInitialized;
 
         public static event Action<SoundData> OnAddSound;
+        public static event Action<int> OnRemoveSource;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             _sensors.Clear();
             OnAddSound = null;
+            OnRemoveSource = null;
         }
+
+        /// <summary>
+        /// Removes retained sound positions for a unit after it dies.
+        /// </summary>
+        public static void ForgetSource(int sourceId)
+        {
+            if (sourceId == 0)
+                return;
+
+            foreach (var sensor in _sensors)
+            {
+                for (int i = sensor._soundDatas.Count - 1; i >= 0; i--)
+                {
+                    if (sensor._soundDatas[i].SourceId == sourceId)
+                        sensor._soundDatas.RemoveAt(i);
+                }
+            }
+
+            OnRemoveSource?.Invoke(sourceId);
+        }
+
         public int SoundDataCount => _soundDatas.Count;
 
         public void Initialize(PerceptionBaseData baseData)

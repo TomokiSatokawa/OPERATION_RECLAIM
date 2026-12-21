@@ -62,7 +62,7 @@ namespace InGame.Player
             // so both feet do not create markers at two different points.
             Sound3DPlayer.Play3D(_groundSound, footPosition, _setting);
             TargetPerceptionManager.HearNoise(_ownerTransform, ownerPosition);
-            SoundSensor.AddSoundData(ownerPosition, soundSetting.HearingRange, _myTeam, _ownerTransform.GetInstanceID());
+            SoundSensor.AddSoundData(ownerPosition, soundSetting.HearingRange, _myTeam, _ownerTransform.root.GetInstanceID());
         }
     }
 }

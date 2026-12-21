@@ -72,7 +72,7 @@ public class RifleShooter : MonoBehaviour
         var effect = _poolManager.Get(_shotEffect);
         effect.transform.position = shotPos.position;
         effect.transform.parent = shotPos;
-        SoundSensor.AddSoundData(transform.position, _soundHearRadius, _context.TeamType);
+        SoundSensor.AddSoundData(transform.position, _soundHearRadius, _context.TeamType, _context.transform.GetInstanceID());
 
         OnShot?.Invoke();
         return ShotResult.Fired;

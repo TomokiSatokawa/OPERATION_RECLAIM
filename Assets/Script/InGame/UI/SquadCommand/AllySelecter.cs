@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using CoreKit.UI;
 using CoreKit.UI.Selector;
+using InGame.Common;
 using InGame.UI.SquadCommand;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class AllySelector : ScrollViewBase
 {
     [SerializeField] private AllyInfoView _prefab;
-    [SerializeField] private Transform[] _allyls;
+    [SerializeField] private CharacterContext[] _allyls;
 
     private AllyInfoView[] _allyInfoViews;
     private MultiSelectionController<AllyInfoView> _selectionController;
@@ -21,7 +23,7 @@ public class AllySelector : ScrollViewBase
         foreach (var ally in _allyls)
         {
             var view = InstantiateContent(_prefab);
-            view.Initialize();
+            view.Initialize(ally);
             viewList.Add(view);
         }
 
@@ -35,7 +37,7 @@ public class AllySelector : ScrollViewBase
         foreach (var index in _selectionController.GetSelectIndex())
         {
             var ally = _allyls[index];
-            selectAlly.Add(ally);
+            selectAlly.Add(ally.transform);
         }
 
         return selectAlly;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CoreKit.ObjectPool;
 using InGame.Bot.Perception;
 using InGame.Common;
 using UnityEngine;
@@ -11,6 +12,8 @@ namespace InGame.Stage.SurveillanceCamera
     public class SurveillanceCameraControl : MonoBehaviour,IDamageable
     {
         [SerializeField] private SpotlightDetector _spotlightDetector;
+        [SerializeField] private PoolManager _poolManager;
+        [SerializeField] private PoolObject _breakEffect;
         [SerializeField] private TeamType _targetTeam;
         [SerializeField] private TeamType _myTeam;
         [SerializeField] private float _noticeRadius;
@@ -24,6 +27,8 @@ namespace InGame.Stage.SurveillanceCamera
 
         public void Damage(CharacterContext context, int damageAmount)
         {
+            var effect = _poolManager.Get(_breakEffect);
+            effect.transform.position = this.transform.position;
             Destroy(this.gameObject);
         }
 

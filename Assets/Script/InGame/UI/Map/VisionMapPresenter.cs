@@ -37,34 +37,40 @@ namespace InGame.UI.Map
 
         private void Update()
         {
-            //視認中のターゲットをすべて取得し、未知のターゲットは管理対象に加える
             _visibleTargetSet.Clear();
             foreach (var target in _perceptionSystem.VisionSensor.VisibleTargets)
             {
+                if (target == null || target.IsDestroyed)
+                    continue;
+
                 _visibleTargetSet.Add(target);
                 if (!_localStates.ContainsKey(target))
                     _localStates[target] = VisionState.None;
             }
 
-            //列挙中に_localStatesを書き換えないようコピーして回す
             _targetBuffer.Clear();
             _targetBuffer.AddRange(_localStates.Keys);
 
             foreach (var target in _targetBuffer)
             {
-                var nextState = VisionState.None;
+                if (target == null || target.IsDestroyed
+                    || !_perceptionSystem.TargetTracker.TryGetValue(target, out var tracker))
+                {
+                    if (target != null && _localStates[target] != VisionState.None)
+                        ReportState(target, _perceptionSystem, VisionState.None);
 
-                //視認
+                    _localStates.Remove(target);
+                    continue;
+                }
+
+                var nextState = VisionState.None;
                 if (_visibleTargetSet.Contains(target))
                     nextState = VisionState.Visible;
-
-                //予測
-                else if (_perceptionSystem.TargetTracker[target].HasPrediction()
-                    && _perceptionSystem.TargetTracker[target].IsRangePredictionTime())
+                else if (tracker.HasPrediction() && tracker.IsRangePredictionTime())
                     nextState = VisionState.Tracking;
 
-                //自分の中で変化があった時だけ共有へ反映
-                if (_localStates[target] == nextState) continue;
+                if (_localStates[target] == nextState)
+                    continue;
 
                 _localStates[target] = nextState;
                 ReportState(target, _perceptionSystem, nextState);
@@ -103,7 +109,7 @@ namespace InGame.UI.Map
             else
                 reporterStates[reporter] = state;
 
-            RefreshSharedPin(target, reporter);
+            RefreshSharedPin(target);
         }
 
         private static void RemoveReporter(PerceptionSystem reporter)
@@ -117,30 +123,45 @@ namespace InGame.UI.Map
 
             foreach (var target in _changedTargetBuffer)
             {
-                RefreshSharedPin(target, reporter);
+                RefreshSharedPin(target);
             }
         }
 
-        private static void RefreshSharedPin(TrackingTarget target, PerceptionSystem reporter)
+        private static void RefreshSharedPin(TrackingTarget target)
         {
-            //一番優先度の高い状態を採用
             var nextState = VisionState.None;
+            PerceptionSystem stateReporter = null;
             if (_reportsByTarget.TryGetValue(target, out var reporterStates))
             {
-                foreach (var state in reporterStates.Values)
+                foreach (var entry in reporterStates)
                 {
-                    if (state > nextState) nextState = state;
+                    if (entry.Value > nextState)
+                    {
+                        nextState = entry.Value;
+                        stateReporter = entry.Key;
+                    }
                 }
             }
 
-            //前回の共有状態と同じなら何もしない
-            var previousState = _sharedStates.TryGetValue(target, out var stored) ? stored.Item2 : VisionState.None;
-            if (previousState == nextState) return;
+            var previousState = _sharedStates.TryGetValue(target, out var stored)
+                ? stored.Item2
+                : VisionState.None;
+            bool hasRegisteredPin = _registeredPins.ContainsKey(target);
 
-            _sharedStates[target] = (reporter, nextState);
+            if (nextState == VisionState.None)
+            {
+                _sharedStates.Remove(target);
+                _reportsByTarget.Remove(target);
+            }
+            else
+            {
+                _sharedStates[target] = (stateReporter, nextState);
+            }
 
-            //古いPinを外す
-            if (_registeredPins.TryGetValue(target, out var oldPin))
+            if (previousState == nextState && !(nextState == VisionState.None && hasRegisteredPin))
+                return;
+
+            if (hasRegisteredPin && _registeredPins.TryGetValue(target, out var oldPin))
             {
                 MapPinRegistry.TryUnregisterPin(oldPin);
                 _registeredPins.Remove(target);
@@ -175,19 +196,28 @@ namespace InGame.UI.Map
 
         private static Vector3 GetPosition(TrackingTarget target)
         {
-            var shard = _sharedStates[target];
-
-            if (shard.Item2 == VisionState.Tracking)
+            if (target == null || target.IsDestroyed
+                || !_sharedStates.TryGetValue(target, out var sharedState))
             {
-                var targetTracker = shard.Item1.TargetTracker[target];
-                if (!targetTracker.HasPrediction())
+                return Vector3.zero;
+            }
+
+            if (sharedState.Item2 == VisionState.Tracking)
+            {
+                PerceptionSystem reporter = sharedState.Item1;
+                if (reporter == null
+                    || !reporter.TargetTracker.TryGetValue(target, out var targetTracker)
+                    || !targetTracker.HasPrediction())
                 {
                     return Vector3.zero;
                 }
+
                 return targetTracker.GetPositionAtTime();
             }
-            else
-                return target.Position;
+
+            return sharedState.Item2 == VisionState.Visible
+                ? target.Position
+                : Vector3.zero;
         }
 
         public enum VisionState
