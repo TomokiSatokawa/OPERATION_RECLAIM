@@ -484,6 +484,7 @@ MonoBehaviour:
   - rid: 7286859592749285770
   - rid: 7286859611784085616
   _controller: {fileID: 9109211526205245146}
+  _characterContext: {fileID: 5152441766605853890}
   _animation: {fileID: 8241775061212167194}
   _rifleControl: {fileID: 497003003458170673}
   _healthControl: {fileID: 4728804458562394141}
@@ -498,6 +499,7 @@ MonoBehaviour:
         _stopDistance: 3
         _waitSecond: 0
         _waypointGroup: {fileID: 0}
+        _isReverseDirection: 0
     - rid: 7286859592749285770
       type: {class: ChaseState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:

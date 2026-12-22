@@ -1,8 +1,6 @@
-//ˆê•”AI
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem.Utilities;
-using Unity.XR.Oculus.Input;
 
 #if UNITY_EDITOR
 using UnityEditor;

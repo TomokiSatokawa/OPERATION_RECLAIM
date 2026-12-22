@@ -1,7 +1,9 @@
 using System;
 using CoreKit.UI;
 using CoreKit.UI.Selector;
+using InGame.Bot.StateMachine;
 using InGame.Common;
+using R3;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -16,6 +18,7 @@ namespace InGame.UI.SquadCommand
         [SerializeField] private Button _button;
         [SerializeField] private Image _icon;
         [SerializeField] private TextMeshProUGUI _name;
+        [SerializeField] private TextMeshProUGUI _command;
         [SerializeField] private Image _outline;
 
         public event Action<AllyInfoView> OnClick;
@@ -26,9 +29,12 @@ namespace InGame.UI.SquadCommand
             _hoverChecker.OnEnter += OnHover;
         }
 
-        public void Initialize(CharacterContext character)
+        public void Initialize(BotStateMachine character)
         {
-            _name.text = character.Name;
+            _name.text = character.CharacterContext.Name;
+
+            character.CurrentCommand.Subscribe(UpdateCommand).RegisterTo(destroyCancellationToken);
+            UpdateCommand(null);
         }
 
        public  void OnSelect()
@@ -39,6 +45,17 @@ namespace InGame.UI.SquadCommand
         public void OnDeselect()
         {
             _outline.gameObject.SetActive(false);
+        }
+
+        private void UpdateCommand(CommandSession session)
+        {
+            if(session == null)
+            {
+                _command.text = "";
+                return;
+            }
+
+            _command.text = session.Name;
         }
 
         private void OnHover()

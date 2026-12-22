@@ -3,6 +3,7 @@ using Common.Motion;
 using InGame.Common;
 using InGame.Enemy;
 using InGame.Enemy.StateMachine;
+using R3;
 using UnityEngine;
 
 namespace InGame.Bot.StateMachine
@@ -11,6 +12,7 @@ namespace InGame.Bot.StateMachine
     {
         [SerializeReference, SubclassSelector] private BotStateBase[] _enemyState;
         [SerializeField] private BotController _controller;
+        [SerializeField] private CharacterContext _characterContext;
         [SerializeField] private AnimationPlayer _animation;
         [SerializeField] private BotRifleControl _rifleControl;
         [SerializeField] private HealthControl _healthControl;
@@ -18,7 +20,10 @@ namespace InGame.Bot.StateMachine
         [SerializeField, Min(0f)] private float _minimumStartDistance = 5f;
 
         private StateMachineBase<BotStateBase, StateContext> _stateMachine;
+        private ReactiveProperty<CommandSession> _currentCommand = new();
 
+        public CharacterContext CharacterContext => _characterContext;
+        public ReadOnlyReactiveProperty<CommandSession> CurrentCommand => _currentCommand;
         public bool HasRandomizedStartPosition { get; private set; }
 
         public WaypointGroup PatrolGroup
@@ -80,6 +85,8 @@ namespace InGame.Bot.StateMachine
 
         public void RequestChangeState(Type type, CommandSession command)
         {
+            _currentCommand.Value = command;
+            command.OnFinish += () => _currentCommand.Value = null;
             _stateMachine.RequestChangeState(type, command);
         }
 
@@ -92,6 +99,7 @@ namespace InGame.Bot.StateMachine
         private void SetComponent()
         {
             _controller = GetComponent<BotController>();
+            _characterContext = GetComponent<CharacterContext>();
             _animation = GetComponentInChildren<AnimationPlayer>();
             _rifleControl = GetComponent<BotRifleControl>();
             _healthControl = GetComponent<HealthControl>();

@@ -56,7 +56,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0, b: 0, a: 1}
@@ -86,7 +86,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3287ce625fcba494f8ead6beae9d9c05, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: CoreKit.UI::CoreKit.UI.HoverChecker
 --- !u!1 &3726042736926324121
 GameObject:
@@ -122,8 +122,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 14.2}
-  m_SizeDelta: {x: 62.33, y: 13.7}
+  m_AnchoredPosition: {x: 0, y: 36}
+  m_SizeDelta: {x: 162.01, y: 33.2005}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6115575868316652262
 CanvasRenderer:
@@ -143,7 +143,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -274,7 +274,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d180dae133ccff94c8751fa2127a2bc6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: CoreKit::CoreKit.ObjectPool.PoolObject
   _onActivate:
     m_PersistentCalls:
@@ -296,7 +296,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 184f4975b869135409c103b75f5e999a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.Map.MapPinTracker
   _rect: {fileID: 6625326426497901470}
   _image: {fileID: 4321556072651601012}

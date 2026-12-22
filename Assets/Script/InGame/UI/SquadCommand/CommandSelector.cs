@@ -70,7 +70,7 @@ namespace InGame.UI.SquadCommand
             if (!TrySelectCommand())
                 return;
 
-            OnSelectPosition(typeof(AllyFollowState), Vector3.zero, _followCommandName);
+            OnSelectPosition(typeof(AllyFollowState), Vector3.one * float.MaxValue, _followCommandName);
         }
 
         public void SoundCommand()
@@ -86,7 +86,7 @@ namespace InGame.UI.SquadCommand
             if (!TrySelectCommand())
                 return;
 
-            OnSelectPosition(typeof(AllyRetreatState), Vector3.zero, _retreatCommandName);
+            OnSelectPosition(typeof(AllyRetreatState), Vector3.one * float.MaxValue, _retreatCommandName);
         }
 
         private bool TryGetSelectPosition(out Vector3 pos)
@@ -124,7 +124,7 @@ namespace InGame.UI.SquadCommand
             MapPinBase trackingData = commandPinData != null
                 ? MapPinRegistry.RegisterPin(commandPinData, pos)
                 : null;
-            var commandSession = new CommandSession(pos);
+            var commandSession = new CommandSession(pos, commandName);
 
             if (trackingData != null)
                 commandSession.OnFinish += () => MapPinRegistry.TryUnregisterPin(trackingData);
@@ -182,49 +182,13 @@ namespace InGame.UI.SquadCommand
 
             foreach(var ally in _allySelector.GetCurrentSelectAlly())
             {
-                result += ally.gameObject.name;
+                result += ally.gameObject.name + ",";
             }
+
+         result = result.Remove(result.Length -1 );
 
             result += "-" + commandName;
             return result;
-
-            //var targetInfos = new List<string>();
-            //var trackedEnemies = new HashSet<CharacterContext>();
-            //IReadOnlyList<Transform> selectedAllies = _allySelector.GetCurrentSelectAlly();
-
-            //foreach (Transform ally in selectedAllies)
-            //{
-            //    if (ally == null)
-            //        continue;
-
-            //    BotController botController = ally.GetComponent<BotController>();
-            //    PerceptionSystem perception = botController != null ? botController.Perception : null;
-            //    if (perception == null)
-            //        continue;
-
-            //    foreach (var trackingEntry in perception.TargetTracker)
-            //    {
-            //        if (trackingEntry.Key is not TrackingTarget trackingTarget
-            //            || trackingEntry.Value == null
-            //            || trackingTarget.IsDestroyed)
-            //        {
-            //            continue;
-            //        }
-
-            //        bool isVisible = perception.CheckTargetVisibility(trackingTarget);
-            //        bool isTracked = trackingEntry.Value.HasPrediction() && trackingEntry.Value.IsRangePredictionTime();
-            //        if (!isVisible && !isTracked)
-            //            continue;
-
-            //        CharacterContext enemy = trackingTarget.Target;
-            //        if (enemy == null || enemy.TeamType != TeamType.Enemy || !trackedEnemies.Add(enemy))
-            //            continue;
-
-            //        targetInfos.Add($"{enemy.Name}-{commandName}");
-            //    }
-            //}
-
-            //return string.Join("ÅA", targetInfos);
         }
 
         private enum SelectState

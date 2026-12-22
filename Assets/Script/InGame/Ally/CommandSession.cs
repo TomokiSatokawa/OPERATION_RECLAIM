@@ -9,13 +9,15 @@ public class CommandSession : IDisposable
     public event Action OnComplete;
     public event Action OnCancel;
     public event Action OnFinish;
+    public readonly string Name;
     public Vector3 TargetPosition { get; private set; }
 
     private bool _isDisposed;
 
-    public CommandSession(Vector3 position)
+    public CommandSession(Vector3 position, string name)
     {
         TargetPosition = position;
+        Name = name;
     }
 
     public void AddAlly(Transform ally)

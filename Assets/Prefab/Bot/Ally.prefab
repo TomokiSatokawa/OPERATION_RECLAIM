@@ -419,6 +419,7 @@ MonoBehaviour:
   - rid: 1176120168806350961
   - rid: 7286859728833216867
   _controller: {fileID: 6196786328192379183}
+  _characterContext: {fileID: 261520171152820462}
   _animation: {fileID: 6167305908382815879}
   _rifleControl: {fileID: 4406972102753648321}
   _healthControl: {fileID: 3395344069983108857}
@@ -514,10 +515,12 @@ MonoBehaviour:
     Image: {fileID: 21300000, guid: a8ef61beec87b724aab63ef760f10204, type: 3}
     Color: {r: 1, g: 1, b: 1, a: 1}
     Size: 20
+    PinInfo: 
   _highPin:
     Image: {fileID: 21300000, guid: 4f5fa6df28b4ff9439ae183ccd5c7d87, type: 3}
     Color: {r: 1, g: 1, b: 1, a: 1}
     Size: 20
+    PinInfo: 
 --- !u!114 &2406673262871730546
 MonoBehaviour:
   m_ObjectHideFlags: 0

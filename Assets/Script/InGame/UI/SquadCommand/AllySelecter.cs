@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CoreKit.UI;
 using CoreKit.UI.Selector;
+using InGame.Bot.StateMachine;
 using InGame.Common;
 using InGame.UI.SquadCommand;
 using Unity.VisualScripting;
@@ -9,7 +10,7 @@ using UnityEngine;
 public class AllySelector : ScrollViewBase
 {
     [SerializeField] private AllyInfoView _prefab;
-    [SerializeField] private CharacterContext[] _allyls;
+    [SerializeField] private BotStateMachine[] _allyls;
 
     private AllyInfoView[] _allyInfoViews;
     private MultiSelectionController<AllyInfoView> _selectionController;

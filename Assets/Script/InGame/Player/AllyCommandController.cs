@@ -13,11 +13,9 @@ namespace InGame.Player
     /// </summary>
     public class AllyCommandController : MonoBehaviour
     {
-        [SerializeField] private AllyCommandData[] _commands;
         [SerializeField] private BotStateMachine[] _state;
 
         [SerializeField] private PanelControl _commandSelectPanel;
-        [SerializeField] private CommandPointSelector _commandPointSelector;
         [SerializeField] private CommandSelector _commandSelector;
         [SerializeField] private AllySelector _allySelector;
 
@@ -34,9 +32,6 @@ namespace InGame.Player
                 _stateMap[state.transform] = state;
             }
 
-            _commandPointSelector.Initialize(_commands);
-            _commandPointSelector.OnSelectCommand += OnSelectCommand;
-
             _commandSelector.OnSelect += OnSelectCommand;
         }
 
@@ -45,14 +40,6 @@ namespace InGame.Player
             if (InputService.Player.Interact.Down)
             {
                 ToggleCommandPanel();
-            }
-        }
-
-        private void OnDestroy()
-        {
-            if (_commandPointSelector != null)
-            {
-                _commandPointSelector.OnSelectCommand -= OnSelectCommand;
             }
         }
 
@@ -72,35 +59,6 @@ namespace InGame.Player
                 _commandSelectPanel.OnActive();
                 GameTimer.TimeScale = 0.2f;
             }
-        }
-
-        private Type GetCommandType(int index)
-        {
-            switch ((AllyCommandType)index)
-            {
-                case AllyCommandType.Movement:
-                    return typeof(AllyMovementState);
-                case AllyCommandType.Retreat:
-                    return typeof(AllyRetreatState);
-                case AllyCommandType.Idle:
-                    return typeof(AllyIdleState);
-                   
-
-                default:
-                    return null;
-            }
-        }
-
-        private void OnSelectCommand(int index, CommandSession command)
-        {
-            var commandType = GetCommandType(index);
-            if (commandType == null)
-            {
-                Debug.LogError($"[AllyCommandController] 未対応のコマンドです。index: {index}");
-                return;
-            }
-
-            OnSelectCommand(commandType,command);
         }
 
         private void OnSelectCommand(Type commandType, CommandSession command)
