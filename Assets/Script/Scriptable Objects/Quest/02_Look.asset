@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: 視点を動かす
   _mainText: マウスを動かして、視点を左右・上下に動かしましょう。
   _position: {x: 0, y: 0, z: 0}
-  _completeEvent: 0
+  _completeEvent: 2

@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: 命令を選ぶ
   _mainText: 移動や追従など、味方に実行させたい命令をクリックして選びましょう。
   _position: {x: 26.2, y: 0.02246666, z: 35.07}
-  _completeEvent: 0
+  _completeEvent: 10

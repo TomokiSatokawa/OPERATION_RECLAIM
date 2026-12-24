@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: ダッシュする
   _mainText: Wキーで前進しながらShiftキーを押してダッシュしましょう。
   _position: {x: 0, y: 0, z: 0}
-  _completeEvent: 0
+  _completeEvent: 3

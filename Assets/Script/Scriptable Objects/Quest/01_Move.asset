@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: 移動する
   _mainText: W・A・S・Dキーで前後左右に移動し、Pinの位置まで進みましょう。
   _position: {x: 0, y: 0, z: 0}
-  _completeEvent: 0
+  _completeEvent: 1

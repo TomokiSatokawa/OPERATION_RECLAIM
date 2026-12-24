@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: セキュリティースイッチを切る
   _mainText: スイッチに近づいてEキーを押し続け、レーザーが消えるまで待ちましょう。
   _position: {x: -35.131683, y: 2.9304106, z: 13.782427}
-  _completeEvent: 0
+  _completeEvent: 12

@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: インタラクトする
   _mainText: 対象に近づき、Eキーを押し続けて調べたり操作したりしましょう。
   _position: {x: 0, y: 0, z: 0}
-  _completeEvent: 0
+  _completeEvent: 7

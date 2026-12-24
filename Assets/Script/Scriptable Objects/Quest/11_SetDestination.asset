@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: 移動先を指定する
   _mainText: 移動命令を選んだ後、マップ上の行き先をクリックしてPinを置きましょう。
   _position: {x: 0, y: 0, z: 0}
-  _completeEvent: 0
+  _completeEvent: 11

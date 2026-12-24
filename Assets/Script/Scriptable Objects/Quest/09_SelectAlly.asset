@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: 指示する味方を選ぶ
   _mainText: 指揮ウィンドウの味方一覧から、指示を出す味方をクリックして選びましょう。
   _position: {x: 21.89, y: 0.02246666, z: 32.83}
-  _completeEvent: 0
+  _completeEvent: 9

@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: 指揮ウィンドウを開く
   _mainText: 味方の近くでEキーを押して指揮ウィンドウを開きましょう。
   _position: {x: 30.51, y: 0.02246666, z: 34.24}
-  _completeEvent: 0
+  _completeEvent: 8

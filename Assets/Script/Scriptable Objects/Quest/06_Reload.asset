@@ -15,4 +15,4 @@ MonoBehaviour:
   _title: リロードする
   _mainText: Rキーを押して弾をリロードしましょう。
   _position: {x: 0, y: 0, z: 0}
-  _completeEvent: 0
+  _completeEvent: 6
