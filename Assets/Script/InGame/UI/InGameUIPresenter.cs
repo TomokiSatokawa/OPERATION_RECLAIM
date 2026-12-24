@@ -8,6 +8,9 @@ using UnityEngine;
 namespace InGame.UI
 {
 
+    /// <summary>
+    /// InGameの各UIをデータ変更に合わせて更新するクラス
+    /// </summary>
     public class InGameUIPresenter : MonoBehaviour
     {
         [SerializeField] private RifleEquipper _rifleEquipper;
@@ -22,6 +25,19 @@ namespace InGame.UI
         private void Awake()
         {
             _rifleEquipper.RifleSubject.Subscribe(UpdateRifle).RegisterTo(destroyCancellationToken);
+
+            if (_questManager == null)
+            {
+                Debug.LogError("[Quest] QuestManagerが設定されていません。", this);
+                return;
+            }
+
+            if (_questUI == null)
+            {
+                Debug.LogError("[Quest] Quest UIが設定されていません。", this);
+                return;
+            }
+
             _questManager.OnNextQuest.Subscribe(_questUI.SetQuest).RegisterTo(destroyCancellationToken);
         }
 
