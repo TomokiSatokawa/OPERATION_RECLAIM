@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
-  m_Name: 05_TurnOffSecuritySwitch
+  m_Name: 11_SetDestination
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
-  _title: セキュリティースイッチを切る
-  _mainText: スイッチに近づいてEキーで操作してください。レーザーが消えるまで待つと完了です。
-  _position: {x: -35.131683, y: 2.9304106, z: 13.782427}
+  _title: 移動先を指定する
+  _mainText: 移動命令を選んだ後、マップ上の行き先をクリックしてPinを置きましょう。
+  _position: {x: 0, y: 0, z: 0}
   _completeEvent: 0

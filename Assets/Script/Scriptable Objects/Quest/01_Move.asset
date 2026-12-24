@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
-  m_Name: 06_ReachGoal
+  m_Name: 01_Move
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
-  _title: ゴールへ向かう
-  _mainText: レーザーが解除されたら出口まで進みましょう。出口の前でEキーを押すと脱出できます。
-  _position: {x: -33.41, y: 5.66, z: -43.9391}
+  _title: 移動する
+  _mainText: W・A・S・Dキーで前後左右に移動し、Pinの位置まで進みましょう。
+  _position: {x: 0, y: 0, z: 0}
   _completeEvent: 0
