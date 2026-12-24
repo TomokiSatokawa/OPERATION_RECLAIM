@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Common.Motion;
 using InGame.Common;
 using InGame.Enemy;
@@ -8,6 +9,9 @@ using UnityEngine;
 
 namespace InGame.Bot.StateMachine
 {
+    /// <summary>
+    /// Initializes a bot's state machine and exposes its assigned patrol group.
+    /// </summary>
     public class BotStateMachine : MonoBehaviour
     {
         [SerializeReference, SubclassSelector] private BotStateBase[] _enemyState;
@@ -44,8 +48,11 @@ namespace InGame.Bot.StateMachine
             }
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
+            // SecurityLaser creates carving obstacles in OnEnable; wait for the NavMesh to update.
+            yield return null;
+
             RandomizeStartPosition();
             var context = new StateContext()
             {
@@ -75,6 +82,9 @@ namespace InGame.Bot.StateMachine
 
         private void Update()
         {
+            if (_stateMachine == null)
+                return;
+
             _stateMachine.Update();
         }
 

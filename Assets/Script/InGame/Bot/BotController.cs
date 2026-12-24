@@ -36,6 +36,7 @@ namespace InGame.Bot
         private float _baseAgentAngularSpeed;
         private float _lastTimeScale = 1f;
         private bool _hasMoveTarget;
+        private bool _isMovePaused;
         private bool _allowRun;
         private bool _isRunning;
         private float _runRate;
@@ -104,7 +105,7 @@ namespace InGame.Bot
                 return false;
             }
 
-            _agent.isStopped = false;
+            _agent.isStopped = _isMovePaused;
             _allowRun = allowRun;
             _lookTarget = lookTarget;
             _hasMoveTarget = true;
@@ -132,6 +133,32 @@ namespace InGame.Bot
             _agent.isStopped = true;
             _agent.ResetPath();
             EndMove();
+        }
+
+        /// <summary>
+        /// 現在の移動経路を保持したまま移動を一時停止する。
+        /// </summary>
+        public void PauseMove()
+        {
+            _isMovePaused = true;
+
+            if (_agent != null && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = true;
+            }
+        }
+
+        /// <summary>
+        /// 一時停止中の移動を再開する。
+        /// </summary>
+        public void ResumeMove()
+        {
+            _isMovePaused = false;
+
+            if (_agent != null && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = false;
+            }
         }
 
         /// <summary>

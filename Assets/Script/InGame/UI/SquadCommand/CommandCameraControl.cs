@@ -1,6 +1,5 @@
 using InGame.Stage;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace InGame.Command
 {
@@ -25,18 +24,6 @@ namespace InGame.Command
             }
 
             ApplyFloor(false);
-        }
-
-        private void Update()
-        {
-            float scroll = Mouse.current.scroll.value.y;
-            if (scroll == 0f) return;
-
-            // 上スクロールで2F、下スクロールで1F
-            bool toSecondFloor = scroll > 0f;
-            if (toSecondFloor == _isSecondFloor) return;
-
-            ApplyFloor(toSecondFloor);
         }
 
         private void ApplyFloor(bool isSecondFloor)

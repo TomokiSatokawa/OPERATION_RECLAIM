@@ -21,6 +21,9 @@ public static class InputService
         public readonly InputButton Reload;
         public readonly InputButton Crouching;
         public readonly InputButton Use;
+        public readonly InputButton Command1;
+        public readonly InputButton Command2;
+        public readonly InputButton Command3;
 
         internal PlayerGroup() : base("Player")
         {
@@ -38,6 +41,9 @@ public static class InputService
             Reload = new InputButton("Player/Reload", this);
             Crouching = new InputButton("Player/Crouching", this);
             Use = new InputButton("Player/Use", this);
+            Command1 = new InputButton("Player/Command1", this);
+            Command2 = new InputButton("Player/Command2", this);
+            Command3 = new InputButton("Player/Command3", this);
         }
     }
 

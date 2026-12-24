@@ -7,7 +7,7 @@ using UnityEngine.AI;
 namespace InGame.Bot
 {
     /// <summary>
-    /// Uses the Transform points in an enemy's patrol group as possible start positions.
+    /// Places a bot at a reachable waypoint from its patrol group.
     /// </summary>
     public static class BotStartPositionRandomizer
     {
@@ -18,39 +18,37 @@ namespace InGame.Bot
             if (bot == null || patrolGroup == null)
                 return false;
 
-            var points = patrolGroup.Points;
-            if (points == null || points.Count == 0)
-                return false;
-
-            var agent = bot.GetComponent<NavMeshAgent>();
+            NavMeshAgent agent = bot.GetComponent<NavMeshAgent>();
             if (agent == null)
             {
                 Debug.LogWarning($"[BotStartPositionRandomizer] NavMeshAgent is missing on {bot.name}.", bot);
                 return false;
             }
 
-            var candidates = new List<Vector3>(points.Count);
-            for (var i = 0; i < points.Count; i++)
+            patrolGroup.RefreshPatrolGroups(agent.areaMask);
+            IReadOnlyList<Transform> points = patrolGroup.GetLargestPatrolGroup(bot.position);
+            if (points == null || points.Count == 0)
             {
-                var point = points[i];
-                if (point == null)
-                    continue;
-
-                if (NavMesh.SamplePosition(point.position, out var hit, NavMeshSampleDistance, agent.areaMask))
-                    candidates.Add(hit.position);
-            }
-
-            if (candidates.Count == 0)
-            {
-                Debug.LogWarning($"[BotStartPositionRandomizer] No NavMesh near patrol group {patrolGroup.name}.", patrolGroup);
+                Debug.LogWarning(
+                    $"[BotStartPositionRandomizer] No valid connected patrol route was found for {bot.name}.",
+                    patrolGroup);
                 return false;
             }
 
-            var occupiedPositions = GetRandomizedBotPositions(bot);
+            List<Vector3> candidates = GetNavMeshCandidates(points, agent.areaMask);
+            if (candidates.Count == 0)
+            {
+                Debug.LogWarning(
+                    $"[BotStartPositionRandomizer] No reachable patrol waypoint found for {bot.name} in {patrolGroup.name}.",
+                    patrolGroup);
+                return false;
+            }
+
+            List<Vector3> occupiedPositions = GetRandomizedBotPositions(bot);
             if (occupiedPositions.Count > 0)
                 candidates = FilterBySpacing(candidates, occupiedPositions, minimumDistance);
 
-            var startPosition = candidates[Random.Range(0, candidates.Count)];
+            Vector3 startPosition = candidates[Random.Range(0, candidates.Count)];
             if (agent.Warp(startPosition))
                 return true;
 
@@ -58,11 +56,37 @@ namespace InGame.Bot
             return false;
         }
 
+        private static List<Vector3> GetNavMeshCandidates(
+            IReadOnlyList<Transform> points,
+            int areaMask)
+        {
+            List<Vector3> candidates = new List<Vector3>(points.Count);
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                Transform point = points[i];
+                if (point == null)
+                    continue;
+
+                if (NavMesh.SamplePosition(
+                        point.position,
+                        out NavMeshHit hit,
+                        NavMeshSampleDistance,
+                        areaMask))
+                {
+                    candidates.Add(hit.position);
+                }
+            }
+
+            return candidates;
+        }
+
         private static List<Vector3> GetRandomizedBotPositions(Transform bot)
         {
-            var positions = new List<Vector3>();
-            var bots = Object.FindObjectsOfType<BotStateMachine>();
-            foreach (var otherBot in bots)
+            List<Vector3> positions = new List<Vector3>();
+            BotStateMachine[] bots = Object.FindObjectsOfType<BotStateMachine>();
+
+            foreach (BotStateMachine otherBot in bots)
             {
                 if (otherBot == null || otherBot.transform == bot || !otherBot.HasRandomizedStartPosition)
                     continue;
@@ -79,13 +103,13 @@ namespace InGame.Bot
             float minimumDistance)
         {
             minimumDistance = Mathf.Max(0f, minimumDistance);
-            var minimumDistanceSquared = minimumDistance * minimumDistance;
-            var spacedCandidates = new List<Vector3>();
+            float minimumDistanceSquared = minimumDistance * minimumDistance;
+            List<Vector3> spacedCandidates = new List<Vector3>();
 
-            foreach (var candidate in candidates)
+            foreach (Vector3 candidate in candidates)
             {
-                var isFarEnough = true;
-                foreach (var occupiedPosition in occupiedPositions)
+                bool isFarEnough = true;
+                foreach (Vector3 occupiedPosition in occupiedPositions)
                 {
                     if ((candidate - occupiedPosition).sqrMagnitude < minimumDistanceSquared)
                     {
@@ -101,14 +125,15 @@ namespace InGame.Bot
             if (spacedCandidates.Count > 0)
                 return spacedCandidates;
 
-            var bestCandidates = new List<Vector3>();
-            var bestNearestDistanceSquared = -1f;
-            foreach (var candidate in candidates)
+            List<Vector3> bestCandidates = new List<Vector3>();
+            float bestNearestDistanceSquared = -1f;
+
+            foreach (Vector3 candidate in candidates)
             {
-                var nearestDistanceSquared = float.MaxValue;
-                foreach (var occupiedPosition in occupiedPositions)
+                float nearestDistanceSquared = float.MaxValue;
+                foreach (Vector3 occupiedPosition in occupiedPositions)
                 {
-                    var distanceSquared = (candidate - occupiedPosition).sqrMagnitude;
+                    float distanceSquared = (candidate - occupiedPosition).sqrMagnitude;
                     if (distanceSquared < nearestDistanceSquared)
                         nearestDistanceSquared = distanceSquared;
                 }

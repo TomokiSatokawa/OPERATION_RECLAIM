@@ -1,17 +1,25 @@
+using System.Collections.Generic;
 using InGame.Bot.StateMachine;
 using UnityEngine;
 
 namespace InGame.Enemy.StateMachine
 {
     /// <summary>
-    /// Manages an enemy patrol target and its direction along a waypoint group.
+    /// Moves an enemy along the reachable route in its assigned waypoint group.
     /// </summary>
     [System.Serializable]
     public class PatrolState : BotStateBase
     {
+        private const float PatrolGroupRefreshInterval = 1f;
+
         [SerializeField] private WaypointGroup _waypointGroup;
         [SerializeField] private bool _isReverseDirection;
+
+        private IReadOnlyList<Transform> _patrolPoints;
         private int _currentIndex = -1;
+        private int _direction = 1;
+        private float _refreshTimer;
+        private bool _isClosedRoute;
 
         public WaypointGroup WaypointGroup => _waypointGroup;
 
@@ -19,14 +27,20 @@ namespace InGame.Enemy.StateMachine
         {
             if (_waypointGroup == null)
             {
-                Debug.LogError($"[PatrolState] WaypointGroupが未設定です。");
+                Debug.LogError("[PatrolState] WaypointGroup is not assigned.");
                 return;
             }
 
-            _currentIndex = FindStartIndex(context);
-            if (_currentIndex == -1)
+            _waypointGroup.RefreshPatrolGroups();
+            _patrolPoints = _waypointGroup.GetNearestPatrolGroup(context.Bot.position);
+            _isClosedRoute = _waypointGroup.IsClosedPatrolGroup(_patrolPoints);
+            _currentIndex = FindNearestPointIndex(context.Bot.position);
+            _direction = _isReverseDirection ? -1 : 1;
+            _refreshTimer = 0f;
+
+            if (_currentIndex < 0)
             {
-                Debug.LogError("waypoint");
+                Debug.LogError($"[PatrolState] No reachable waypoint group was found. group={_waypointGroup.name}");
                 return;
             }
 
@@ -49,19 +63,17 @@ namespace InGame.Enemy.StateMachine
                 return;
             }
 
-            if (_currentIndex == -1)
+            if (RefreshPatrolGroup(context))
+                MoveToCurrentPoint(context);
+
+            if (_patrolPoints == null || _currentIndex < 0)
                 return;
 
             if (context.BotController.HasArrived)
-            {
-                int pointCount = _waypointGroup.Points.Count;
-                _currentIndex = _isReverseDirection
-                    ? (_currentIndex - 1 + pointCount) % pointCount
-                    : (_currentIndex + 1) % pointCount;
-            }
+                AdvanceToNextPoint();
+
             MoveToCurrentPoint(context);
         }
-
 
         protected override void OnExit(StateContext context)
         {
@@ -72,48 +84,107 @@ namespace InGame.Enemy.StateMachine
         {
             return true;
         }
-        private void MoveToCurrentPoint(StateContext context)
+
+        private bool RefreshPatrolGroup(StateContext context)
         {
-            context.BotController.SetMoveTarget(_waypointGroup.Points[_currentIndex].position);
+            _refreshTimer += Time.deltaTime;
+            if (_refreshTimer < PatrolGroupRefreshInterval)
+                return false;
+
+            _refreshTimer = 0f;
+            _waypointGroup.RefreshPatrolGroups();
+            IReadOnlyList<Transform> refreshedGroup =
+                _waypointGroup.GetNearestPatrolGroup(context.Bot.position);
+            bool isClosedRoute = _waypointGroup.IsClosedPatrolGroup(refreshedGroup);
+
+            if (AreSameGroup(_patrolPoints, refreshedGroup) && _isClosedRoute == isClosedRoute)
+                return false;
+
+            _patrolPoints = refreshedGroup;
+            _isClosedRoute = isClosedRoute;
+            _currentIndex = FindNearestPointIndex(context.Bot.position);
+            if (_currentIndex < 0)
+                context.BotController.StopMove();
+
+            return true;
         }
 
-        /// <summary>
-        /// 現在地に最も近い線分(Waypoint間)を探し、その進行方向の終点を開始地点にする。
-        /// 線分の途中にいる場合は後ろへ戻らず、そのまま前へ進める。
-        /// </summary>
-        private int FindStartIndex(StateContext context)
+        private void AdvanceToNextPoint()
         {
-            var points = _waypointGroup.Points;
-            int count = points.Count;
-            if (count == 1)
+            if (_patrolPoints == null || _patrolPoints.Count <= 1)
+                return;
+
+            if (_isClosedRoute)
             {
-                return 0;
+                _currentIndex = (_currentIndex + _direction + _patrolPoints.Count) % _patrolPoints.Count;
+                return;
             }
 
-            Vector3 origin = context.Bot.position;
-            int startIndex = 0;
-            float nearestSqrDistance = float.MaxValue;
-
-            for (int i = 0; i < count; i++)
+            int nextIndex = _currentIndex + _direction;
+            if (nextIndex < 0 || nextIndex >= _patrolPoints.Count)
             {
-                int next = _isReverseDirection
-                    ? (i - 1 + count) % count
-                    : (i + 1) % count;
-                Vector3 from = points[i].position;
-                Vector3 segment = points[next].position - from;
+                _direction *= -1;
+                nextIndex = _currentIndex + _direction;
+            }
 
-                float sqrLength = segment.sqrMagnitude;
-                float t = sqrLength > 0f ? Mathf.Clamp01(Vector3.Dot(origin - from, segment) / sqrLength) : 0f;
-                float sqrDistance = (from + segment * t - origin).sqrMagnitude;
+            _currentIndex = nextIndex;
+        }
 
-                if (sqrDistance < nearestSqrDistance)
+        private void MoveToCurrentPoint(StateContext context)
+        {
+            if (_patrolPoints == null ||
+                _currentIndex < 0 ||
+                _currentIndex >= _patrolPoints.Count ||
+                _patrolPoints[_currentIndex] == null)
+            {
+                return;
+            }
+
+            context.BotController.SetMoveTarget(_patrolPoints[_currentIndex].position);
+        }
+
+        private int FindNearestPointIndex(Vector3 position)
+        {
+            if (_patrolPoints == null)
+                return -1;
+
+            int nearestIndex = -1;
+            float nearestDistance = float.MaxValue;
+
+            for (int i = 0; i < _patrolPoints.Count; i++)
+            {
+                Transform point = _patrolPoints[i];
+                if (point == null)
+                    continue;
+
+                float distance = (point.position - position).sqrMagnitude;
+                if (distance < nearestDistance)
                 {
-                    nearestSqrDistance = sqrDistance;
-                    startIndex = t <= 0f ? i : next;
+                    nearestDistance = distance;
+                    nearestIndex = i;
                 }
             }
 
-            return startIndex;
+            return nearestIndex;
+        }
+
+        private static bool AreSameGroup(
+            IReadOnlyList<Transform> first,
+            IReadOnlyList<Transform> second)
+        {
+            if (first == null || second == null)
+                return first == second;
+
+            if (first.Count != second.Count)
+                return false;
+
+            for (int i = 0; i < first.Count; i++)
+            {
+                if (first[i] != second[i])
+                    return false;
+            }
+
+            return true;
         }
     }
 }
