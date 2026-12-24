@@ -1,5 +1,6 @@
 using System;
-using System.Collections;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Common.Motion;
 using InGame.Common;
 using InGame.Enemy;
@@ -48,10 +49,22 @@ namespace InGame.Bot.StateMachine
             }
         }
 
-        private IEnumerator Start()
+        private void Start()
         {
-            // SecurityLaser creates carving obstacles in OnEnable; wait for the NavMesh to update.
-            yield return null;
+            InitializeAsync(destroyCancellationToken).Forget();
+        }
+
+        private async UniTask InitializeAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                // NavMeshObstacle carving changes are visible to NavMesh queries on the next frame.
+                await UniTask.NextFrame(cancellationToken: cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
 
             RandomizeStartPosition();
             var context = new StateContext()
