@@ -50,10 +50,10 @@ namespace InGame.Bot.StateMachine
             }
         }
 
-        private IEnumerator Start()
-        {
-            InitializeAsync(destroyCancellationToken).Forget();
-        }
+        //private IEnumerator Start()
+        //{
+        //    InitializeAsync(destroyCancellationToken).Forget();
+        //}
 
         private async UniTask InitializeAsync(CancellationToken cancellationToken)
         {

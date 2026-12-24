@@ -1,5 +1,7 @@
 using System;
 using InGame.Player.Rifle;
+using InGame.Quest;
+using InGame.Quest.UI;
 using R3;
 using UnityEngine;
 
@@ -11,6 +13,8 @@ namespace InGame.UI
         [SerializeField] private RifleEquipper _rifleEquipper;
         [SerializeField] private BulletCountView _bulletCountView;
         [SerializeField] private ReloadGageView _reloadGageView;
+        [SerializeField] private QuestUIView _questUI;
+        [SerializeField] private QuestManager _questManager;
 
         private IDisposable _bulletCountDisposable;
         private IDisposable _reloadDisposable;
@@ -18,6 +22,7 @@ namespace InGame.UI
         private void Awake()
         {
             _rifleEquipper.RifleSubject.Subscribe(UpdateRifle).RegisterTo(destroyCancellationToken);
+            _questManager.OnNextQuest.Subscribe(_questUI.SetQuest).RegisterTo(destroyCancellationToken);
         }
 
         private void UpdateRifle(RifleData rifle)
