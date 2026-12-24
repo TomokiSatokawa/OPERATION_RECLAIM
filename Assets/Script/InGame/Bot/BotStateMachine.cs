@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using System.Collections;
 using Common.Motion;
 using InGame.Common;
 using InGame.Enemy;
@@ -49,7 +50,7 @@ namespace InGame.Bot.StateMachine
             }
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
             InitializeAsync(destroyCancellationToken).Forget();
         }

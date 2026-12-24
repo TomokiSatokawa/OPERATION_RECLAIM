@@ -217,6 +217,33 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Command1"",
+                    ""type"": ""Button"",
+                    ""id"": ""8d77a3fd-3ff0-44d9-86ac-efa27f314410"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Command2"",
+                    ""type"": ""Button"",
+                    ""id"": ""cae9efa2-7da3-4f09-a8ec-2cd61b3c7a11"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Command3"",
+                    ""type"": ""Button"",
+                    ""id"": ""3127d649-26db-4053-802c-154b50f4086d"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -657,6 +684,39 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
                     ""action"": ""Use"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b2028d16-22e2-4b22-acf6-0559db52ff62"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Command1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""324bbd5c-7506-4554-b882-b441d2935d25"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Command2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""0b4ae590-3aea-4676-88a2-44fada75bdd4"",
+                    ""path"": ""<Keyboard>/3"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Command3"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1286,6 +1346,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_Reload = m_Player.FindAction("Reload", throwIfNotFound: true);
         m_Player_Crouching = m_Player.FindAction("Crouching", throwIfNotFound: true);
         m_Player_Use = m_Player.FindAction("Use", throwIfNotFound: true);
+        m_Player_Command1 = m_Player.FindAction("Command1", throwIfNotFound: true);
+        m_Player_Command2 = m_Player.FindAction("Command2", throwIfNotFound: true);
+        m_Player_Command3 = m_Player.FindAction("Command3", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1397,6 +1460,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Reload;
     private readonly InputAction m_Player_Crouching;
     private readonly InputAction m_Player_Use;
+    private readonly InputAction m_Player_Command1;
+    private readonly InputAction m_Player_Command2;
+    private readonly InputAction m_Player_Command3;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -1465,6 +1531,18 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Use => m_Wrapper.m_Player_Use;
         /// <summary>
+        /// Provides access to the underlying input action "Player/Command1".
+        /// </summary>
+        public InputAction @Command1 => m_Wrapper.m_Player_Command1;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Command2".
+        /// </summary>
+        public InputAction @Command2 => m_Wrapper.m_Player_Command2;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Command3".
+        /// </summary>
+        public InputAction @Command3 => m_Wrapper.m_Player_Command3;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_Player; }
@@ -1532,6 +1610,15 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Use.started += instance.OnUse;
             @Use.performed += instance.OnUse;
             @Use.canceled += instance.OnUse;
+            @Command1.started += instance.OnCommand1;
+            @Command1.performed += instance.OnCommand1;
+            @Command1.canceled += instance.OnCommand1;
+            @Command2.started += instance.OnCommand2;
+            @Command2.performed += instance.OnCommand2;
+            @Command2.canceled += instance.OnCommand2;
+            @Command3.started += instance.OnCommand3;
+            @Command3.performed += instance.OnCommand3;
+            @Command3.canceled += instance.OnCommand3;
         }
 
         /// <summary>
@@ -1585,6 +1672,15 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Use.started -= instance.OnUse;
             @Use.performed -= instance.OnUse;
             @Use.canceled -= instance.OnUse;
+            @Command1.started -= instance.OnCommand1;
+            @Command1.performed -= instance.OnCommand1;
+            @Command1.canceled -= instance.OnCommand1;
+            @Command2.started -= instance.OnCommand2;
+            @Command2.performed -= instance.OnCommand2;
+            @Command2.canceled -= instance.OnCommand2;
+            @Command3.started -= instance.OnCommand3;
+            @Command3.performed -= instance.OnCommand3;
+            @Command3.canceled -= instance.OnCommand3;
         }
 
         /// <summary>
@@ -2079,6 +2175,27 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnUse(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Command1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnCommand1(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Command2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnCommand2(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Command3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnCommand3(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.
