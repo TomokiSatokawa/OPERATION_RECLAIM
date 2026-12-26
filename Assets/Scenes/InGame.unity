@@ -3860,7 +3860,7 @@ Camera:
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 8704
+    m_Bits: 25088
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 8400000, guid: 9fca07d41742e7e499ce063aab09eba8, type: 2}
   m_TargetDisplay: 0
@@ -5522,7 +5522,7 @@ Camera:
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 8704
+    m_Bits: 25088
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 8400000, guid: 5068c2914c2721b45bba912da833e95b, type: 2}
   m_TargetDisplay: 0
@@ -5994,7 +5994,7 @@ MonoBehaviour:
     m_Bits: 1024
   _sharedLayer:
     serializedVersion: 2
-    m_Bits: 8448
+    m_Bits: 24832
   _firstFloorTransform: {fileID: 712885502}
   _secondFloorTransform: {fileID: 1382256006}
 --- !u!4 &745603847 stripped

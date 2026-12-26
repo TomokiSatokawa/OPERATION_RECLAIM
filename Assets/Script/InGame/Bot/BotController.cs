@@ -1,4 +1,5 @@
-﻿using Common.Motion;
+﻿using System;
+using Common.Motion;
 using InGame.Bot.Perception;
 using InGame.Enemy;
 using InGame.Player.Motion;
@@ -51,6 +52,9 @@ namespace InGame.Bot
         public bool HasArrived => !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance;
         public Vector3 Velocity => _agent.velocity;
         public PerceptionSystem Perception => _perceptionSystem;
+
+        public event Action<NavMeshAgent> MoveTargetSet;
+        public event Action MoveEnded;
 
         private void Reset()
         {
@@ -109,6 +113,7 @@ namespace InGame.Bot
             _allowRun = allowRun;
             _lookTarget = lookTarget;
             _hasMoveTarget = true;
+            MoveTargetSet?.Invoke(_agent);
             return true;
         }
 
@@ -328,6 +333,7 @@ namespace InGame.Bot
             _lookTarget = null;
             _agent.updateRotation = true;
             SetRunning(false);
+            MoveEnded?.Invoke();
         }
 
         /// <summary>
