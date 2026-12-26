@@ -5173,15 +5173,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6dbc94412a93224cb993a1197e9755b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.SquadCommand.CommandSelector
-  _rect: {fileID: 635524403}
-  _mapRect: {fileID: 45702933}
-  _hoverChecker: {fileID: 45702936}
-  _allySelector: {fileID: 154853166}
   _panel: {fileID: 635524408}
   _moveButton: {fileID: 1146173594}
   _followButton: {fileID: 1185796121}
   _soundButton: {fileID: 540362223}
   _retreatButton: {fileID: 1179252242}
+  _rect: {fileID: 635524403}
+  _mapRect: {fileID: 45702933}
+  _hoverChecker: {fileID: 45702936}
+  _allySelector: {fileID: 154853166}
   _pinPointer: {fileID: 2800000, guid: b293b3c5f73246445af15d9fc4b8bd04, type: 3}
   _pointerColor: {r: 0, g: 0.13915753, b: 1, a: 1}
   _mapCamera: {fileID: 657252725}
