@@ -7765,6 +7765,9 @@ MonoBehaviour:
     _titleDelay: 0.05
     _textFadeDuration: 0.18
     _slideDistance: 15
+    _hoverFadeOutDuration: 0.12
+    _hoverReturnDelay: 0.06
+    _hoverFadeInDuration: 0.22
     _completeFillDuration: 0.12
     _highlightDuration: 0.1
     _completionScale: 1.06
