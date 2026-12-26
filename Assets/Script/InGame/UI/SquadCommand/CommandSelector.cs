@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using CoreKit.UI;
+using DG.Tweening;
 using InGame.UI.Map;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,6 +36,8 @@ namespace InGame.UI.SquadCommand
         [SerializeField] private string _soundCommandName = "音を出す";
         [SerializeField] private string _retreatCommandName = "撤退";
 
+        private CommandButtonView[] _buttons;
+        private CanvasGroup _panelGroup;
         private Button _pendingButton;
 
         private bool HasTarget => _panel.IsActive && _allySelector.HasSelection();
@@ -53,8 +57,16 @@ namespace InGame.UI.SquadCommand
                 return;
             }
 
+            _panelGroup = _panel.GetComponent<CanvasGroup>();
             Canvas canvas = _rect.GetComponentInParent<Canvas>().rootCanvas;
             _uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            _buttons = new[]
+            {
+                new CommandButtonView(_moveButton),
+                new CommandButtonView(_followButton),
+                new CommandButtonView(_soundButton),
+                new CommandButtonView(_retreatButton)
+            };
             RefreshButtons();
         }
 
@@ -74,6 +86,8 @@ namespace InGame.UI.SquadCommand
         private void OnDisable()
         {
             CancelPosition();
+            if (_buttons != null)
+                RefreshButtons();
         }
 
         public void MoveCommand()
@@ -100,11 +114,13 @@ namespace InGame.UI.SquadCommand
 
         private void RefreshButtons()
         {
+            bool visible = isActiveAndEnabled && _panel.IsActive;
+            if (_panelGroup != null && _panelGroup.interactable != visible)
+                _panelGroup.interactable = visible;
+
             bool available = CanSelect;
-            _moveButton.interactable = available;
-            _followButton.interactable = available;
-            _soundButton.interactable = available;
-            _retreatButton.interactable = available;
+            foreach (CommandButtonView button in _buttons)
+                button.Refresh(available, _pendingButton, visible);
         }
 
         private void BeginPosition(Button button)
@@ -129,10 +145,10 @@ namespace InGame.UI.SquadCommand
         private bool TryGetSelectPosition(out Vector3 position)
         {
             position = default;
+            Vector2 screenPoint = InputService.UI.Point.Value;
             if (!InputService.UI.Click.Down || !_hoverChecker.IsHovering)
                 return false;
 
-            Vector2 screenPoint = InputService.UI.Point.Value;
             if (!RectTransformUtility.RectangleContainsScreenPoint(_rect, screenPoint, _uiCamera) ||
                 !RectTransformUtility.ScreenPointToLocalPointInRectangle(_mapRect, screenPoint, _uiCamera, out Vector2 localPoint) ||
                 !_mapRect.rect.Contains(localPoint))
@@ -171,6 +187,7 @@ namespace InGame.UI.SquadCommand
                     Image = _pinData.Image,
                     Color = _pinData.Color,
                     Size = _pinData.Size,
+                    PlayAppearAnimation = true,
                     PinInfo = $"{string.Join(",", names)}-{commandName}"
                 };
                 MapPinBase pin = MapPinRegistry.RegisterPin(data, position);
@@ -179,6 +196,91 @@ namespace InGame.UI.SquadCommand
 
             OnSelect.Invoke(isMove ? typeof(AllyMovementState) : typeof(AllySoundState), session);
             OnPositionSelect?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// コマンドボタンの操作可否に合わせて色、案内文、強調演出を更新する。
+    /// </summary>
+    internal sealed class CommandButtonView
+    {
+        private const float Duration = 0.14f;
+        private const float EmphasisScale = 1.06f;
+        private const float PressScale = 0.91f;
+        private static readonly Color DisabledColor = new Color32(155, 166, 174, 195);
+        private static readonly Color PromptColor = new Color32(255, 206, 125, 255);
+        private static readonly Color ActiveColor = new Color32(102, 240, 201, 255);
+
+        private readonly Button _button;
+        private readonly HoverChecker _hover;
+        private readonly TMP_Text _label;
+        private readonly string _caption;
+        private readonly Vector3 _baseScale;
+        private Tween _scaleTween;
+        private float _targetScale = 1f;
+
+        public CommandButtonView(Button button)
+        {
+            _button = button;
+            _hover = button.gameObject.AddComponent<HoverChecker>();
+            _label = button.GetComponentInChildren<TMP_Text>();
+            _caption = _label != null ? _label.text : string.Empty;
+            _baseScale = _label != null ? _label.transform.localScale : Vector3.one;
+            ColorBlock colors = button.colors;
+            colors.highlightedColor = ActiveColor;
+            colors.pressedColor = PromptColor;
+            colors.fadeDuration = Duration;
+            button.colors = colors;
+        }
+
+        public void Refresh(bool available, Button pending, bool visible)
+        {
+            if (_button == null)
+                return;
+
+            bool hovered = visible && _hover.IsHovering;
+            bool selected = pending == _button;
+            bool showHint = hovered && !available;
+            _button.interactable = available;
+            ColorBlock colors = _button.colors;
+            Color tint = selected ? ActiveColor : showHint ? PromptColor : DisabledColor;
+            if (colors.disabledColor != tint)
+            {
+                colors.disabledColor = tint;
+                _button.colors = colors;
+            }
+
+            if (_label == null)
+                return;
+
+            string caption = GetCaption(showHint, selected, pending != null);
+            if (_label.text != caption)
+                _label.text = caption;
+
+            bool pressed = hovered && InputService.UI.Click.Key;
+            float scale = pressed ? PressScale : selected || hovered && available ? EmphasisScale : 1f;
+            AnimateScale(scale);
+        }
+
+        private string GetCaption(bool showHint, bool selected, bool choosingPosition)
+        {
+            if (selected)
+                return showHint ? "右クリックで取消" : "地点を選択";
+            if (showHint)
+                return choosingPosition ? "地点指定中" : "味方を選択";
+
+            return _caption;
+        }
+
+        private void AnimateScale(float scale)
+        {
+            if (Mathf.Approximately(_targetScale, scale))
+                return;
+
+            _targetScale = scale;
+            _scaleTween?.Kill();
+            _scaleTween = _label.transform.DOScale(_baseScale * scale, Duration)
+                .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(_button.gameObject);
         }
     }
 }

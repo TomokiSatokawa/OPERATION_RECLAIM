@@ -61,13 +61,7 @@ namespace InGame.UI.Map
                 return;
             }
 
-            Vector3 viewport = _mapCamera.WorldToViewportPoint(_target.GetPosition());
-
-            Vector2 size = _mapRect.rect.size;
-            Vector2 position = new Vector2((viewport.x - 0.5f) * size.x, (viewport.y - 0.5f) * size.y);
-            position = ClampToCircle(position, Vector2.zero, _range);
-
-            _rect.anchoredPosition = position;
+            UpdatePosition();
         }
 
         private void OnDisable()
@@ -104,10 +98,22 @@ namespace InGame.UI.Map
             _image.rectTransform.localScale = _imageScale;
             if (pinData.PlayAppearAnimation)
             {
+                // プール再利用時も最初の描画から指示地点で演出を開始する。
+                if (_mapCamera != null && _mapRect != null && _rect != null && _target != null)
+                    UpdatePosition();
+
                 _image.rectTransform.localScale = _imageScale * _appearScale;
                 _appearTween = _image.rectTransform.DOScale(_imageScale, _appearDuration)
                     .SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
             }
+        }
+
+        private void UpdatePosition()
+        {
+            Vector3 viewport = _mapCamera.WorldToViewportPoint(_target.GetPosition());
+            Vector2 size = _mapRect.rect.size;
+            var position = new Vector2((viewport.x - 0.5f) * size.x, (viewport.y - 0.5f) * size.y);
+            _rect.anchoredPosition = ClampToCircle(position, Vector2.zero, _range);
         }
 
         private void ReturnToPool()
