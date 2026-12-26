@@ -17,4 +17,4 @@ MonoBehaviour:
   _position: {x: -35.131683, y: 2.9304106, z: 13.782427}
   _completeEvent: 12
   _requiredCount: 1
-  _isPinEnabled: 0
+  _isPinEnabled: 1
