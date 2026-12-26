@@ -17,21 +17,19 @@ namespace InGame.UI.SquadCommand
     public class AllyInfoView : MonoBehaviour, ISelectable<AllyInfoView>
     {
         private const float TransitionTime = 0.16f;
-        private const float HoverScale = 1.04f;
-        private const float SelectedScale = 1.08f;
-        private static readonly Color SelectionColor = new Color32(102, 240, 201, 255);
+        private static readonly Color SelectionColor = new Color32(17, 96, 87, 255);
 
         [SerializeField] private HoverChecker _hoverChecker;
         [SerializeField] private Button _button;
         [SerializeField] private Image _icon;
         [SerializeField] private TextMeshProUGUI _name;
         [SerializeField] private TextMeshProUGUI _command;
-        [SerializeField] private Image _outline;
+        [SerializeField] private Image _background;
+        [SerializeField] private RectTransform _selectionBar;
 
         private HealthControl _health;
-        private Vector3 _iconScale;
-        private Tween _iconTween;
-        private Tween _outlineTween;
+        private Color _normalColor;
+        private Tween _selectionTween;
         private bool _selected;
 
         public event Action<AllyInfoView> OnClick;
@@ -41,7 +39,6 @@ namespace InGame.UI.SquadCommand
         {
             _button.onClick.AddListener(OnClicked);
             _hoverChecker.OnEnter += OnHover;
-            _hoverChecker.OnExit += RefreshIcon;
         }
 
         private void OnDestroy()
@@ -52,10 +49,7 @@ namespace InGame.UI.SquadCommand
 
         public void Initialize(BotStateMachine character)
         {
-            _iconScale = _icon.rectTransform.localScale;
-            _outline.color = SelectionColor;
-            _outline.raycastTarget = false;
-            _outline.gameObject.SetActive(false);
+            _normalColor = _background.color;
 
             if (character == null || character.CharacterContext == null)
             {
@@ -77,26 +71,26 @@ namespace InGame.UI.SquadCommand
 
         public void OnSelect()
         {
-            _selected = true;
-            _outlineTween?.Kill();
-            _outline.gameObject.SetActive(true);
-            _outline.color = Color.white;
-            _outlineTween = _outline.DOColor(SelectionColor, TransitionTime)
-                .SetUpdate(true).SetLink(gameObject);
-            RefreshIcon();
+            SetSelected(true);
         }
 
         public void OnDeselect()
         {
-            if (!_selected)
+            SetSelected(false);
+        }
+
+        private void SetSelected(bool selected)
+        {
+            if (_selected == selected)
                 return;
 
-            _selected = false;
-            _outlineTween?.Kill();
-            _outlineTween = _outline.DOFade(0f, TransitionTime)
-                .SetUpdate(true).SetLink(gameObject)
-                .OnComplete(() => _outline.gameObject.SetActive(false));
-            RefreshIcon();
+            _selected = selected;
+            _selectionTween?.Kill();
+            Color color = selected ? SelectionColor : _normalColor;
+            _selectionTween = DOTween.Sequence()
+                .Append(_background.DOColor(color, TransitionTime))
+                .Join(_selectionBar.DOScaleY(selected ? 1f : 0f, TransitionTime).SetEase(Ease.OutCubic))
+                .SetUpdate(true).SetLink(gameObject);
         }
 
         private void DisableSelection()
@@ -105,18 +99,6 @@ namespace InGame.UI.SquadCommand
             OnUnavailable?.Invoke();
             _icon.color = Color.gray;
             _command.text = "選択不可";
-            RefreshIcon();
-        }
-
-        private void RefreshIcon()
-        {
-            float scale = 1f;
-            if (_button.interactable)
-                scale = _selected ? SelectedScale : _hoverChecker.IsHovering ? HoverScale : 1f;
-
-            _iconTween?.Kill();
-            _iconTween = _icon.rectTransform.DOScale(_iconScale * scale, TransitionTime)
-                .SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
         }
 
         private void UpdateCommand(CommandSession session)
@@ -135,8 +117,6 @@ namespace InGame.UI.SquadCommand
         {
             if (!_selected && InputService.UI.Click.Key && !InputService.UI.Click.Down)
                 OnClicked();
-            else
-                RefreshIcon();
         }
     }
 }
