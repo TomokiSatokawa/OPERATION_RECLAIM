@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
+  m_Name: 14_ReachGoal
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
+  _title: ゴールへ向かう
+  _mainText: レーザーを解除したら出口まで進み、出口の前でEキーを押して脱出しましょう。
+  _position: {x: -33.41, y: 5.66, z: -43.9391}
+  _completeEvent: 0

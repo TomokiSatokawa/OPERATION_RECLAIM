@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
+  m_Name: 12_LaserBlocked
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
+  _title: レーザーの先は通れない
+  _mainText: 警備レーザーは通り抜けられません。触れると致命的なダメージを受けるため、止めるスイッチを探しましょう。
+  _position: {x: -35.131683, y: 2.9304106, z: 23.782427}
+  _completeEvent: 0
