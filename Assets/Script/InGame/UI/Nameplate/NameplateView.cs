@@ -9,8 +9,7 @@ namespace InGame.UI
         [SerializeField] private NameplateControl _prefab;
         [SerializeField] private CharacterContext[] _alleys;
         [SerializeField] private RectTransform _parent;
-        [SerializeField] private Canvas _canvas;
-        [SerializeField] private Camera _mainCamera;
+        [SerializeField] private WorldUITracker _worldUITracker;
         [SerializeField] private float _yOffset;
 
         private Dictionary<CharacterContext, NameplateControl> _clonedPlate = new();
@@ -31,49 +30,20 @@ namespace InGame.UI
             {
                 var pos = GetHeadPosition(kv.Key);
                 var plate = kv.Value;
-
-                bool isVisible = IsInView(pos, _mainCamera);
-                if (plate.gameObject.activeSelf != isVisible)
-                {
-                    plate.gameObject.SetActive(isVisible);
-                }
-
-                if (!isVisible) continue;
-
-                plate.Rect.anchoredPosition = WorldToUIPosition(pos, _mainCamera, _canvas);
+                    
+                _worldUITracker.UpdatePos(plate.Rect, pos);
             }
-        }
-
-        private bool IsInView(Vector3 worldPosition, Camera worldCamera)
-        {
-            Vector3 viewport = worldCamera.WorldToViewportPoint(worldPosition);
-
-            // z <= 0 ‚ÍƒJƒƒ‰‚Ì”wŒã
-            return viewport.z > 0f
-                && viewport.x >= 0f && viewport.x <= 1f
-                && viewport.y >= 0f && viewport.y <= 1f;
         }
 
         private Vector3 GetHeadPosition(CharacterContext context)
         {
             float maxY = int.MinValue;
-            foreach(var visionPart in context.VisionPartDatas)
+            foreach (var visionPart in context.VisionPartDatas)
             {
                 maxY = Mathf.Max(maxY, visionPart.Height.position.y);
             }
 
             return context.transform.position + Vector3.up * (maxY + _yOffset);
-        }
-
-        public Vector2 WorldToUIPosition(Vector3 worldPosition, Camera worldCamera, Canvas canvas)
-        {
-            Vector2 screenPosition = RectTransformUtility.WorldToScreenPoint(
-                worldCamera, worldPosition);
-
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                canvas.transform as RectTransform, screenPosition, canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, out Vector2 uiPosition);
-
-            return uiPosition;
         }
 
     }

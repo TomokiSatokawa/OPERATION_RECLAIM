@@ -4830,8 +4830,7 @@ MonoBehaviour:
   - {fileID: 1670768998}
   - {fileID: 2024428352}
   _parent: {fileID: 572330942}
-  _canvas: {fileID: 758237625}
-  _mainCamera: {fileID: 1922853097}
+  _worldUITracker: {fileID: 758237628}
   _yOffset: 0.3
 --- !u!4 &575458494 stripped
 Transform:
@@ -6019,6 +6018,7 @@ GameObject:
   - component: {fileID: 758237624}
   - component: {fileID: 758237623}
   - component: {fileID: 758237627}
+  - component: {fileID: 758237628}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -6139,6 +6139,20 @@ MonoBehaviour:
   _reloadGageView: {fileID: 112078578}
   _questUI: {fileID: 981990056}
   _questManager: {fileID: 1520556325}
+--- !u!114 &758237628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 758237622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 334b5916a4fc5ca4795575aa988452cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.WorldUITracker
+  _camera: {fileID: 1922853097}
+  _canvas: {fileID: 758237625}
 --- !u!1 &759447001 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7608485731009549679, guid: 96a965bfdaa1ef74db78b1f6d01b6c9e, type: 3}
