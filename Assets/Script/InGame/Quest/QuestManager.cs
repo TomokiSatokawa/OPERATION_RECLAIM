@@ -1,5 +1,8 @@
+using CoreKit.UI;
+using InGame.UI.SquadCommand;
 using R3;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace InGame.Quest
 {
@@ -10,10 +13,24 @@ namespace InGame.Quest
     {
         [SerializeField] private QuestData[] _questDatas;
         [SerializeField] private Transform _player;
+        [SerializeField] private PlayerMovement _movement;
         [SerializeField] private float _completeDistance;
+        [SerializeField] private float _completeInputDuration;
+        [Header("イベント用参照")]
+        [SerializeField] private PanelControl _commandWindow;
+        [SerializeField] private AllySelector _allySelector;
+        [SerializeField] private Button _moveCommandButton;
+        [SerializeField] private CommandSelector _commandSelector;
 
         private int _currentIndex;
+        private float _inputTimer;
         private bool _isRunning;
+
+        //イベント用bool
+        private bool _allySelected;
+        private bool _moveCommandSelected;
+        private bool _commandPositionSelected;
+
         private readonly ReactiveProperty<QuestData> _onNextQuest = new(null);
 
         public ReadOnlyReactiveProperty<QuestData> OnNextQuest => _onNextQuest;
@@ -24,6 +41,19 @@ namespace InGame.Quest
 
             _isRunning = true;
             StartQuest(0);
+
+            _allySelector.OnSelect += () => _allySelected = true;
+            _moveCommandButton.onClick.AddListener(() => _moveCommandSelected = true);
+            _commandSelector.OnPositionSelect += () => _commandPositionSelected = true;
+
+            InitializeEventFlag();
+        }
+
+        private void InitializeEventFlag()
+        {
+            _allySelected = false;
+            _moveCommandSelected = false;
+            _commandPositionSelected = false;
         }
 
         private void Update()
@@ -49,11 +79,73 @@ namespace InGame.Quest
                 case QuestCompleteEvent.Distance:
                     if (CheckTargetDistance(currentQuest.Position)) StartQuest(_currentIndex + 1);
                     break;
+
+                case QuestCompleteEvent.Move:
+                    if (InputService.Player.Move.Value.magnitude > 0 && UpdateInputTimer())
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.Dash:
+                    if (_movement.IsRun && UpdateInputTimer())
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.Look:
+                    if (InputService.Player.Look.Value.magnitude > 0 && UpdateInputTimer())
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.Crouch:
+                    if (InputService.Player.Crouching.Down)
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.Attack:
+                    if (InputService.Player.Attack.Down)
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.Reload:
+                    if (InputService.Player.Reload.Down)
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.Interact:
+                    if (InputService.Player.Interact.Down)
+                        StartQuest(_currentIndex + 1);
+                    break;
+                case QuestCompleteEvent.CommandWindowOpened:
+                    if (_commandWindow.IsActive)
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.AllySelected:
+                    if (_allySelected)
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.CommandSelected:
+                    if(_moveCommandSelected)
+                        StartQuest(_currentIndex + 1);
+                    break;
+
+                case QuestCompleteEvent.DestinationSelected:
+                    if (_commandPositionSelected)
+                        StartQuest(_currentIndex + 1);
+                    break;
+
                 default:
                     Debug.LogError($"[Quest] 未対応の完了条件です: {currentQuest.CompleteEvent}", this);
                     StartQuest(_currentIndex + 1);
                     break;
             }
+        }
+
+        private bool UpdateInputTimer()
+        {
+            _inputTimer += Time.deltaTime;
+
+            return _inputTimer >= _completeInputDuration;
         }
 
         private bool HasValidConfiguration()
@@ -96,18 +188,16 @@ namespace InGame.Quest
                     continue;
                 }
 
-                if (questData.CompleteEvent != QuestCompleteEvent.Distance)
-                {
-                    Debug.LogError($"[Quest] 未対応の完了条件をスキップします。index: {questIndex}, 条件: {questData.CompleteEvent}", this);
-                    continue;
-                }
-
                 _currentIndex = questIndex;
                 _onNextQuest.Value = questData;
+
+                _inputTimer = 0;
                 return;
             }
 
             StopQuest();
+
+            InitializeEventFlag();
         }
 
         private void StopQuest()

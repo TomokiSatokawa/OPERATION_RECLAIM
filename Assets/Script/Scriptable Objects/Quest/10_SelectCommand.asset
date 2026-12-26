@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
   m_Name: 10_SelectCommand
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
-  _title: 命令を選ぶ
-  _mainText: 移動や追従など、味方に実行させたい命令をクリックして選びましょう。
+  _title: "\u547D\u4EE4\u3092\u9078\u3076"
+  _mainText: "\u79FB\u52D5\u6307\u793A\u3092\u9078\u3073\u307E\u3057\u3087\u3046"
   _position: {x: 26.2, y: 0.02246666, z: 35.07}
   _completeEvent: 10

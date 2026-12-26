@@ -36,6 +36,7 @@ namespace InGame.UI.SquadCommand
         private SelectState _state = SelectState.Idle;
 
         public event Action<Type, CommandSession> OnSelect;
+        public event Action OnPositionSelect;
 
         private void Start()
         {
@@ -54,6 +55,8 @@ namespace InGame.UI.SquadCommand
                 _state = SelectState.Idle;
                 _onSelectPosition = null;
                 MousePointerControl.SetTexture(null);
+
+                OnPositionSelect?.Invoke();
             }
         }
 

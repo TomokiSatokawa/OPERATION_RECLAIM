@@ -1,10 +1,9 @@
+using System;
 using System.Collections.Generic;
 using CoreKit.UI;
 using CoreKit.UI.Selector;
 using InGame.Bot.StateMachine;
-using InGame.Common;
 using InGame.UI.SquadCommand;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class AllySelector : ScrollViewBase
@@ -12,6 +11,7 @@ public class AllySelector : ScrollViewBase
     [SerializeField] private AllyInfoView _prefab;
     [SerializeField] private BotStateMachine[] _allyls;
 
+    public event Action OnSelect;
     private AllyInfoView[] _allyInfoViews;
     private MultiSelectionController<AllyInfoView> _selectionController;
 
@@ -26,6 +26,8 @@ public class AllySelector : ScrollViewBase
             var view = InstantiateContent(_prefab);
             view.Initialize(ally);
             viewList.Add(view);
+
+            view.OnClick += x => OnSelect.Invoke();
         }
 
         _selectionController = new(viewList.ToArray(), new int[0]);
