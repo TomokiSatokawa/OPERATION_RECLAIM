@@ -17,6 +17,7 @@ namespace InGame.Quest.UI
         [SerializeField] private Image _progressImage;
         [SerializeField] private TextMeshProUGUI _distanceText;
         [SerializeField] private TextMeshProUGUI _countText;
+        [SerializeField] private HoverChecker _hoverChecker;
         [Header("演出設定")]
         [SerializeField] private QuestUIAnimationSettings _animationSettings = new();
 
