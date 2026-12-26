@@ -167,7 +167,15 @@ namespace InGame.Quest
                 return;
             }
 
-            _questPin = MapPinRegistry.RegisterPin(_pinData, position);
+            PinData questPinData = new()
+            {
+                Image = _pinData.Image,
+                Color = _pinData.Color,
+                Size = _pinData.Size,
+                PinInfo = _pinData.PinInfo,
+                PlayAppearAnimation = true
+            };
+            _questPin = MapPinRegistry.RegisterPin(questPinData, position);
         }
 
         private void RemoveQuestPin()

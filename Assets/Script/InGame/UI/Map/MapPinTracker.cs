@@ -1,5 +1,6 @@
 using CoreKit.ObjectPool;
 using CoreKit.UI;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,14 +18,22 @@ namespace InGame.UI.Map
         [SerializeField] private TextMeshProUGUI _infoText;
         [SerializeField] private float _range;
         [SerializeField] private bool _ignorePinDataSize;
+        [Header("Pin出現演出")]
+        [SerializeField, Min(0f), Tooltip("Pinが元の大きさになるまでの時間（秒）")]
+        private float _appearDuration = 0.2f;
+        [SerializeField, Range(0f, 1f), Tooltip("出現開始時のPinの拡大率")]
+        private float _appearScale = 0.65f;
         private Camera _mapCamera;
         private MapPinBase _target;
         private RectTransform _mapRect;
         private PoolObject _poolObject;
+        private Tween _appearTween;
+        private Vector3 _imageScale;
 
         private void Awake()
         {
             _poolObject = GetComponent<PoolObject>();
+            if (_image != null) _imageScale = _image.rectTransform.localScale;
         }
 
         private void OnEnable()
@@ -63,6 +72,10 @@ namespace InGame.UI.Map
 
         private void OnDisable()
         {
+            _appearTween?.Kill();
+            _appearTween = null;
+            if (_image != null) _image.rectTransform.localScale = _imageScale;
+
             if (_hoverChecker == null)
                 return;
 
@@ -86,6 +99,15 @@ namespace InGame.UI.Map
 
             if (_infoText != null)
                 _infoText.text = pinData.PinInfo;
+
+            _appearTween?.Kill();
+            _image.rectTransform.localScale = _imageScale;
+            if (pinData.PlayAppearAnimation)
+            {
+                _image.rectTransform.localScale = _imageScale * _appearScale;
+                _appearTween = _image.rectTransform.DOScale(_imageScale, _appearDuration)
+                    .SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
+            }
         }
 
         private void ReturnToPool()

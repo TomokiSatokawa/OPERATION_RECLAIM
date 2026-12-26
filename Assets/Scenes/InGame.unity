@@ -4953,6 +4953,7 @@ MonoBehaviour:
     Color: {r: 0, g: 0.17575979, b: 1, a: 1}
     Size: 10
     PinInfo: 
+    PlayAppearAnimation: 0
 --- !u!114 &635524408
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4998,6 +4999,7 @@ MonoBehaviour:
     Color: {r: 0.16731954, g: 1, b: 0, a: 1}
     Size: 35
     PinInfo: 
+    PlayAppearAnimation: 0
   _depth: 0
   _moveCommandName: "\u79FB\u52D5"
   _followCommandName: "\u8FFD\u5F93"
@@ -13398,6 +13400,7 @@ MonoBehaviour:
     Color: {r: 1, g: 1, b: 1, a: 1}
     Size: 50.75
     PinInfo: 
+    PlayAppearAnimation: 0
   _commandWindow: {fileID: 635524408}
   _allySelector: {fileID: 154853166}
   _moveCommandButton: {fileID: 1146173594}
@@ -14817,11 +14820,13 @@ MonoBehaviour:
     Color: {r: 1, g: 1, b: 1, a: 1}
     Size: 20
     PinInfo: 
+    PlayAppearAnimation: 0
   _highPin:
     Image: {fileID: 21300000, guid: 4f5fa6df28b4ff9439ae183ccd5c7d87, type: 3}
     Color: {r: 1, g: 1, b: 1, a: 1}
     Size: 20
     PinInfo: 
+    PlayAppearAnimation: 0
 --- !u!114 &1636034723
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18105,6 +18110,7 @@ MonoBehaviour:
     Color: {r: 0, g: 0.44508076, b: 1, a: 1}
     Size: 10
     PinInfo: 
+    PlayAppearAnimation: 0
 --- !u!114 &2003708810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18128,6 +18134,7 @@ MonoBehaviour:
     Color: {r: 1, g: 1, b: 1, a: 1}
     Size: 10
     PinInfo: 
+    PlayAppearAnimation: 0
 --- !u!1 &2007203274
 GameObject:
   m_ObjectHideFlags: 0

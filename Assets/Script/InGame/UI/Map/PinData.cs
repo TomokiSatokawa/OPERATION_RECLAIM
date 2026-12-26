@@ -8,4 +8,5 @@ public class PinData
     public float Size = 10f;
 
     [HideInInspector] public string PinInfo = "";
+    [HideInInspector] public bool PlayAppearAnimation;
 }
