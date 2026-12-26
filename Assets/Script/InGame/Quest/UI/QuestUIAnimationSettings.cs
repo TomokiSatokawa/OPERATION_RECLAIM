@@ -23,6 +23,14 @@ namespace InGame.Quest.UI
         [SerializeField, Min(0f), Tooltip("表示開始時に左へずらす距離（UI座標）")]
         private float _slideDistance = 15f;
 
+        [Header("マウス重なり時")]
+        [SerializeField, Min(0f), Tooltip("マウスが重なってから消えるまでの時間（秒）")]
+        private float _hoverFadeOutDuration = 0.12f;
+        [SerializeField, Min(0f), Tooltip("マウスが離れてから再表示を始めるまでの時間（秒）")]
+        private float _hoverReturnDelay = 0.06f;
+        [SerializeField, Min(0f), Tooltip("再表示のフェード時間（秒）")]
+        private float _hoverFadeInDuration = 0.22f;
+
         [Header("完了演出")]
         [SerializeField, Min(0f), Tooltip("Fillを1まで進める時間（秒）")]
         private float _completeFillDuration = 0.12f;
@@ -47,6 +55,9 @@ namespace InGame.Quest.UI
         public float TitleDelay => _titleDelay;
         public float TextFadeDuration => _textFadeDuration;
         public float SlideDistance => _slideDistance;
+        public float HoverFadeOutDuration => _hoverFadeOutDuration;
+        public float HoverReturnDelay => _hoverReturnDelay;
+        public float HoverFadeInDuration => _hoverFadeInDuration;
         public float CompleteFillDuration => _completeFillDuration;
         public float HighlightDuration => _highlightDuration;
         public float CompletionScale => _completionScale;

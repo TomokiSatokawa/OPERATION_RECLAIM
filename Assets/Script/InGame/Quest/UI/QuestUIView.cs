@@ -30,19 +30,25 @@ namespace InGame.Quest.UI
         private int _lastCount;
         private QuestUIAnimation _animation;
 
-        private void Start()
+        private void OnEnable()
         {
-            _mouseAreaDetector.OnEnter += () =>
-            {
-                _canvasGroup.alpha = 0;
-                _canvasGroup.blocksRaycasts = false;
-            };
+            if (_mouseAreaDetector == null) return;
 
-            _mouseAreaDetector.OnExit += () =>
+            _mouseAreaDetector.OnEnter += OnMouseAreaChanged;
+            _mouseAreaDetector.OnExit += OnMouseAreaChanged;
+            _animation?.SetHovered(_mouseAreaDetector.IsInside, false);
+        }
+
+        private void OnDisable()
+        {
+            if (_mouseAreaDetector != null)
             {
-                _canvasGroup.alpha = 1;
-                _canvasGroup.blocksRaycasts = true;
-            };
+                _mouseAreaDetector.OnEnter -= OnMouseAreaChanged;
+                _mouseAreaDetector.OnExit -= OnMouseAreaChanged;
+            }
+
+            _animation?.Stop();
+            _animation?.SetHovered(false, false);
         }
 
         public void SetQuest(QuestData data)
@@ -84,11 +90,6 @@ namespace InGame.Quest.UI
                 _distanceText.text = $"残り {Mathf.CeilToInt(distance)} m";
         }
 
-        private void OnDisable()
-        {
-            _animation?.Stop();
-        }
-
         private void ApplyQuest(QuestData data)
         {
             _isShowing = data != null;
@@ -116,9 +117,10 @@ namespace InGame.Quest.UI
         {
             if (_animation != null) return true;
 
-            CanvasGroup group = _panel.GetComponent<CanvasGroup>();
+            if (_canvasGroup == null)
+                _canvasGroup = _panel.GetComponent<CanvasGroup>();
             RectTransform slider = _slider.transform as RectTransform;
-            if (group == null || _panel.Rect == null || slider == null)
+            if (_canvasGroup == null || _panel.Rect == null || slider == null)
             {
                 Debug.LogError("[Quest] パネルのCanvasGroupまたはRectTransformが設定されていません。", this);
                 return false;
@@ -126,7 +128,8 @@ namespace InGame.Quest.UI
 
             TextMeshProUGUI count = _countText != null ? _countText : _distanceText;
             _animation = new QuestUIAnimation(
-                _panel, group, _titleText, _mainText, count, _progressImage, slider, _animationSettings);
+                _panel, _canvasGroup, _titleText, _mainText, count, _progressImage, slider, _animationSettings);
+            _animation.SetHovered(_mouseAreaDetector != null && _mouseAreaDetector.IsInside, false);
             return true;
         }
 
@@ -142,6 +145,11 @@ namespace InGame.Quest.UI
             }
 
             return false;
+        }
+
+        private void OnMouseAreaChanged()
+        {
+            _animation?.SetHovered(_mouseAreaDetector.IsInside);
         }
     }
 }

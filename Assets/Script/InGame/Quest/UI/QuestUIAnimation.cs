@@ -14,7 +14,7 @@ namespace InGame.Quest.UI
     {
         private readonly QuestUIAnimationSettings _settings;
         private readonly PanelControl _panel;
-        private readonly CanvasGroup _group;
+        private readonly QuestPanelVisibility _visibility;
         private readonly RectTransform _rect;
         private readonly TextMeshProUGUI _title;
         private readonly TextMeshProUGUI _body;
@@ -43,7 +43,7 @@ namespace InGame.Quest.UI
         {
             _settings = settings ?? new QuestUIAnimationSettings();
             _panel = panel;
-            _group = group;
+            _visibility = new QuestPanelVisibility(panel, group, _settings);
             _rect = panel.Rect;
             _title = title;
             _body = body;
@@ -75,7 +75,7 @@ namespace InGame.Quest.UI
                     _transition.Join(_sliderRect.DOScale(_sliderScale * _settings.CompletionScale, _settings.HighlightDuration)
                         .SetEase(Ease.OutQuad).OnUpdate(CenterSlider));
                 }
-                _transition.Append(_group.DOFade(0f, _settings.ExitDuration));
+                _transition.Append(_visibility.FadeQuest(0f, _settings.ExitDuration));
                 if (_fill.gameObject.activeInHierarchy)
                 {
                     _transition.Join(_sliderRect.DOScale(_sliderScale, _settings.ExitDuration)
@@ -90,7 +90,7 @@ namespace InGame.Quest.UI
                 if (!showNext) return;
 
                 ResetSliderScale();
-                _group.alpha = 0f;
+                _visibility.SetQuestAlpha(0f);
                 _rect.anchoredPosition = _position - Vector2.right * _settings.SlideDistance;
                 _title.alpha = 0f;
                 _body.alpha = 0f;
@@ -101,7 +101,7 @@ namespace InGame.Quest.UI
             if (showNext)
             {
                 float enterStart = _transition.Duration();
-                _transition.Append(_group.DOFade(1f, _settings.EnterDuration));
+                _transition.Append(_visibility.FadeQuest(1f, _settings.EnterDuration));
                 _transition.Join(_rect.DOAnchorPos(_position, _settings.EnterDuration).SetEase(Ease.OutCubic));
                 _transition.Join(_title.DOFade(_titleAlpha, _settings.TextFadeDuration));
                 _transition.Insert(enterStart + _settings.TitleDelay,
@@ -113,6 +113,11 @@ namespace InGame.Quest.UI
                 _fill.color = _fillColor;
                 IsChanging = false;
             });
+        }
+
+        public void SetHovered(bool hovered, bool animate = true)
+        {
+            _visibility.SetHovered(hovered, animate);
         }
 
         public void UpdateProgress(float progress)
@@ -148,7 +153,7 @@ namespace InGame.Quest.UI
             _title.alpha = _titleAlpha;
             _body.alpha = _bodyAlpha;
             _fill.color = _fillColor;
-            _group.alpha = _panel.IsActive ? 1f : 0f;
+            _visibility.SetQuestAlpha(_panel.IsActive ? 1f : 0f);
             IsChanging = false;
         }
 
@@ -180,6 +185,72 @@ namespace InGame.Quest.UI
             _countRect.localScale = _countScale;
             _countRect.anchoredPosition = _countPosition;
             _isPulsing = false;
+        }
+    }
+
+    /// <summary>
+    /// クエスト切り替えとマウスの重なりからパネルの透明度と入力の通過を制御する。
+    /// </summary>
+    internal sealed class QuestPanelVisibility
+    {
+        private readonly PanelControl _panel;
+        private readonly CanvasGroup _group;
+        private readonly QuestUIAnimationSettings _settings;
+        private Tween _hoverFade;
+        private float _questAlpha;
+        private float _hoverAlpha = 1f;
+        private bool _hovered;
+
+        public QuestPanelVisibility(PanelControl panel, CanvasGroup group, QuestUIAnimationSettings settings)
+        {
+            _panel = panel;
+            _group = group;
+            _settings = settings;
+            _questAlpha = group.alpha;
+        }
+
+        public void SetHovered(bool hovered, bool animate)
+        {
+            _hoverFade?.Kill();
+            _hovered = hovered;
+            float target = hovered ? 0f : 1f;
+            if (!animate || !_panel.IsActive || Mathf.Approximately(_hoverAlpha, target))
+            {
+                SetHoverAlpha(target);
+                return;
+            }
+
+            RefreshVisibility();
+            float duration = hovered ? _settings.HoverFadeOutDuration : _settings.HoverFadeInDuration;
+            _hoverFade = DOTween.To(() => _hoverAlpha, SetHoverAlpha, target, duration)
+                .SetDelay(hovered ? 0f : _settings.HoverReturnDelay)
+                .SetEase(hovered ? Ease.OutQuad : Ease.OutCubic)
+                .SetUpdate(true).SetLink(_panel.gameObject)
+                .OnKill(() => _hoverFade = null);
+        }
+
+        public Tween FadeQuest(float target, float duration)
+        {
+            return DOTween.To(() => _questAlpha, SetQuestAlpha, target, duration);
+        }
+
+        public void SetQuestAlpha(float alpha)
+        {
+            _questAlpha = alpha;
+            RefreshVisibility();
+        }
+
+        private void SetHoverAlpha(float alpha)
+        {
+            _hoverAlpha = alpha;
+            RefreshVisibility();
+        }
+
+        private void RefreshVisibility()
+        {
+            // クエスト切り替え中もマウスによる非表示を維持する。
+            _group.alpha = _questAlpha * _hoverAlpha;
+            _group.blocksRaycasts = _panel.IsActive && !_hovered && _hoverAlpha >= 1f && _questAlpha > 0f;
         }
     }
 }
