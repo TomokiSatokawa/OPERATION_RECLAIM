@@ -3325,6 +3325,57 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2003636415001002103, guid: 3c61731c91f88364196a4223daee2386, type: 3}
+--- !u!1 &330334116
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 330334117}
+  - component: {fileID: 330334118}
+  m_Layer: 5
+  m_Name: QuestPinControl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &330334117
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330334116}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 758237626}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &330334118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330334116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5917fc8ccbb73547a3ea18cc898997f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.QuestPinControl
+  _prefab: {fileID: 8046816406046124854, guid: ab2e3f820fda83b45ab38d449d91e066, type: 3}
+  _worldUITracker: {fileID: 758237628}
+  _parent: {fileID: 330334117}
 --- !u!4 &339719961 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8021001004253913084, guid: 22bab11d4a6cfbb45a7ad80d04ad4b79, type: 3}
@@ -6106,6 +6157,7 @@ RectTransform:
   - {fileID: 1061945967}
   - {fileID: 112078575}
   - {fileID: 2003708807}
+  - {fileID: 330334117}
   - {fileID: 572330942}
   - {fileID: 635524403}
   - {fileID: 1756730629}
@@ -13568,6 +13620,7 @@ MonoBehaviour:
     Size: 50.75
     PinInfo: 
     PlayAppearAnimation: 0
+  _pinControl: {fileID: 330334118}
   _commandWindow: {fileID: 635524408}
   _allySelector: {fileID: 154853166}
   _moveCommandButton: {fileID: 1146173594}

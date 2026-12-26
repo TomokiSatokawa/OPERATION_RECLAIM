@@ -1,5 +1,6 @@
 using CoreKit.UI;
 using InGame.Stage.SurveillanceCamera;
+using InGame.UI;
 using InGame.UI.Map;
 using InGame.UI.SquadCommand;
 using R3;
@@ -19,6 +20,7 @@ namespace InGame.Quest
         [SerializeField] private float _completeDistance;
         [SerializeField] private float _completeInputDuration;
         [SerializeField] private PinData _pinData;
+        [SerializeField] private QuestPinControl _pinControl;
         [Header("イベント用参照")]
         [SerializeField] private PanelControl _commandWindow;
         [SerializeField] private AllySelector _allySelector;
@@ -35,6 +37,7 @@ namespace InGame.Quest
         private bool _isRunning;
         private bool _wasCommandWindowOpen;
         private bool _hasUpdated;
+        private QuestPinView _createPinView;
 
         public ReadOnlyReactiveProperty<QuestData> OnNextQuest => _onNextQuest;
         public float Progress => _onNextQuest.Value != null &&
@@ -72,6 +75,11 @@ namespace InGame.Quest
                 Debug.LogError("[Quest] プレイヤー参照が失われたため、Questを停止します。", this);
                 StopQuest();
                 return;
+            }
+
+            if (_createPinView != null)
+            {
+                _createPinView.UpdateDistance(RemainingDistance);
             }
 
             QuestData quest = _onNextQuest.Value;
@@ -124,6 +132,7 @@ namespace InGame.Quest
             }
 
             if (_progress.IsComplete) StartQuest(_currentIndex + 1);
+
         }
 
         private void StartQuest(int index)
@@ -176,10 +185,17 @@ namespace InGame.Quest
                 PlayAppearAnimation = true
             };
             _questPin = MapPinRegistry.RegisterPin(questPinData, position);
+            _createPinView = _pinControl.CreatePin(position);
         }
 
         private void RemoveQuestPin()
         {
+            if (_createPinView != null)
+            {
+                _pinControl.DeletePin(_createPinView);
+                _createPinView = null;
+            }
+
             if (_questPin == null) return;
 
             MapPinRegistry.TryUnregisterPin(_questPin);
