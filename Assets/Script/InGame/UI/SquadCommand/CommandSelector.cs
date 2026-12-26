@@ -244,15 +244,14 @@ namespace InGame.UI.SquadCommand
 
             bool hovered = visible && _hover.IsHovering;
             bool selected = pending == _button;
-            bool showHint = hovered && pending != null;
-            if (!visible || available || pending != null)
+            if (!visible || available || selected)
                 _shakeTween?.Kill(true);
             else if (hovered && InputService.UI.Click.Down)
                 ShakeButton();
 
             _button.interactable = available;
             ColorBlock colors = _button.colors;
-            Color tint = selected ? ActiveColor : showHint ? PromptColor : DisabledColor;
+            Color tint = selected ? ActiveColor : DisabledColor;
             if (colors.disabledColor != tint)
             {
                 colors.disabledColor = tint;
@@ -262,7 +261,7 @@ namespace InGame.UI.SquadCommand
             if (_label == null)
                 return;
 
-            string caption = GetCaption(showHint, selected);
+            string caption = GetCaption(hovered, selected);
             if (_label.text != caption)
                 _label.text = caption;
 
@@ -271,12 +270,10 @@ namespace InGame.UI.SquadCommand
             AnimateScale(scale);
         }
 
-        private string GetCaption(bool showHint, bool selected)
+        private string GetCaption(bool hovered, bool selected)
         {
             if (selected)
-                return showHint ? "右クリックで取消" : "地点を選択";
-            if (showHint)
-                return "地点指定中";
+                return hovered ? "右クリックで取消" : "地点を選択";
 
             return _caption;
         }
