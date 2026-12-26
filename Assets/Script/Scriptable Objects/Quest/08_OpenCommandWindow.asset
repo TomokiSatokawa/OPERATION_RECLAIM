@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
   m_Name: 08_OpenCommandWindow
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
-  _title: 指揮ウィンドウを開く
-  _mainText: 味方の近くでEキーを押して指揮ウィンドウを開きましょう。
-  _position: {x: 30.51, y: 0.02246666, z: 34.24}
+  _title: "\u6307\u63EE\u30A6\u30A3\u30F3\u30C9\u30A6\u3092\u958B\u304F"
+  _mainText: "\u6307\u63EE\u30A6\u30A3\u30F3\u30C9\u30A6\u3092\u958B\u304D\u307E\u3057\u3087\u3046\u3002"
+  _position: {x: 0, y: 0, z: 0}
   _completeEvent: 8

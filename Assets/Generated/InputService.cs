@@ -11,7 +11,6 @@ public static class InputService
         public readonly InputVector2 Look;
         public readonly InputButton Attack;
         public readonly InputButton Interact;
-        public readonly InputButton Crouch;
         public readonly InputButton Jump;
         public readonly InputButton Previous;
         public readonly InputButton Next;
@@ -31,7 +30,6 @@ public static class InputService
             Look = new InputVector2("Player/Look", this);
             Attack = new InputButton("Player/Attack", this);
             Interact = new InputButton("Player/Interact", this);
-            Crouch = new InputButton("Player/Crouch", this);
             Jump = new InputButton("Player/Jump", this);
             Previous = new InputButton("Player/Previous", this);
             Next = new InputButton("Player/Next", this);

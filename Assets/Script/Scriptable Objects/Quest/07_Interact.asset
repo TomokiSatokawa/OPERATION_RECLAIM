@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
   m_Name: 07_Interact
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
-  _title: インタラクトする
-  _mainText: 対象に近づき、Eキーを押し続けて調べたり操作したりしましょう。
+  _title: "\u30A4\u30F3\u30BF\u30E9\u30AF\u30C8\u3059\u308B\uFF08\u524A\u9664\uFF09"
+  _mainText: "\u5BFE\u8C61\u306B\u8FD1\u3065\u304D\u3001E\u30AD\u30FC\u3092\u62BC\u3057\u7D9A\u3051\u3066\u8ABF\u3079\u305F\u308A\u64CD\u4F5C\u3057\u305F\u308A\u3057\u307E\u3057\u3087\u3046\u3002"
   _position: {x: 0, y: 0, z: 0}
   _completeEvent: 7
