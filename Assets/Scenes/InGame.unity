@@ -14750,6 +14750,7 @@ GameObject:
   - component: {fileID: 1636034725}
   - component: {fileID: 1636034726}
   - component: {fileID: 1636034727}
+  - component: {fileID: 1636034728}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -15187,6 +15188,24 @@ MonoBehaviour:
   - {fileID: 2024428354}
   _player: {fileID: 1636034708}
   _followRange: 10
+--- !u!114 &1636034728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636034707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f739dda302c464d46bf8b884cab004e8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Player.PlayerCameraFade
+  _brain: {fileID: 1922853100}
+  _body: {fileID: 1611184753}
+  _modelRoot: {fileID: 1406103528}
+  _fadeStartDistance: 1.1
+  _invisibleDistance: 0.6
+  _fadeDuration: 0.12
 --- !u!114 &1653045988 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6196786328192379183, guid: 792854589715e854eb177f0df0281107, type: 3}
