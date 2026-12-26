@@ -207,6 +207,9 @@ namespace InGame.UI.SquadCommand
         private const float Duration = 0.14f;
         private const float EmphasisScale = 1.06f;
         private const float PressScale = 0.91f;
+        private const float ShakeDuration = 0.28f;
+        private const float ShakeDistance = 10f;
+        private const int ShakeVibrato = 20;
         private static readonly Color DisabledColor = new Color32(155, 166, 174, 195);
         private static readonly Color PromptColor = new Color32(255, 206, 125, 255);
         private static readonly Color ActiveColor = new Color32(102, 240, 201, 255);
@@ -217,6 +220,7 @@ namespace InGame.UI.SquadCommand
         private readonly string _caption;
         private readonly Vector3 _baseScale;
         private Tween _scaleTween;
+        private Tween _shakeTween;
         private float _targetScale = 1f;
 
         public CommandButtonView(Button button)
@@ -240,7 +244,12 @@ namespace InGame.UI.SquadCommand
 
             bool hovered = visible && _hover.IsHovering;
             bool selected = pending == _button;
-            bool showHint = hovered && !available;
+            bool showHint = hovered && pending != null;
+            if (!visible || available || pending != null)
+                _shakeTween?.Kill(true);
+            else if (hovered && InputService.UI.Click.Down)
+                ShakeButton();
+
             _button.interactable = available;
             ColorBlock colors = _button.colors;
             Color tint = selected ? ActiveColor : showHint ? PromptColor : DisabledColor;
@@ -253,23 +262,33 @@ namespace InGame.UI.SquadCommand
             if (_label == null)
                 return;
 
-            string caption = GetCaption(showHint, selected, pending != null);
+            string caption = GetCaption(showHint, selected);
             if (_label.text != caption)
                 _label.text = caption;
 
-            bool pressed = hovered && InputService.UI.Click.Key;
+            bool pressed = available && hovered && InputService.UI.Click.Key;
             float scale = pressed ? PressScale : selected || hovered && available ? EmphasisScale : 1f;
             AnimateScale(scale);
         }
 
-        private string GetCaption(bool showHint, bool selected, bool choosingPosition)
+        private string GetCaption(bool showHint, bool selected)
         {
             if (selected)
                 return showHint ? "右クリックで取消" : "地点を選択";
             if (showHint)
-                return choosingPosition ? "地点指定中" : "味方を選択";
+                return "地点指定中";
 
             return _caption;
+        }
+
+        private void ShakeButton()
+        {
+            // 連打時も元の位置から揺らす。
+            _shakeTween?.Kill(true);
+            var rect = (RectTransform)_button.transform;
+            _shakeTween = rect.DOPunchAnchorPos(Vector2.right * ShakeDistance, ShakeDuration, ShakeVibrato)
+                .SetUpdate(true).SetLink(_button.gameObject)
+                .OnKill(() => _shakeTween = null);
         }
 
         private void AnimateScale(float scale)
