@@ -1,4 +1,5 @@
-﻿using DG.Tweening;
+﻿using System;
+using DG.Tweening;
 using InGame.Stage;
 using UnityEngine;
 
@@ -34,6 +35,8 @@ public class SecuritySwitch : MonoBehaviour, IInteractable
     [SerializeField] private AudioSource _audioSource;
     [SerializeField] private AudioClip _strainClip; // 力を込める音
     [SerializeField] private AudioClip _clunkClip;  // ガコンと入る音
+
+    public event Action OnInteract;
 
     private bool isOn = true;
 
@@ -78,7 +81,11 @@ public class SecuritySwitch : MonoBehaviour, IInteractable
         // 5. 少し跳ね返ってから、ずしっと収まる
         sequence.Append(_liver.DOLocalRotateQuaternion(rebound, 0.06f).SetEase(Ease.OutQuad));
         sequence.Append(_liver.DOLocalRotateQuaternion(target, 0.08f).SetEase(Ease.InQuad));
-        sequence.AppendCallback(() => SetEnableLaser(false));
+        sequence.AppendCallback(() =>
+        {
+            SetEnableLaser(false);
+            OnInteract?.Invoke();
+        });
     }
 
     private void PlayImpact()

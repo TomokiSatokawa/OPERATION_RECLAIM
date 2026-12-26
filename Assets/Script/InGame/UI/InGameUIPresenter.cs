@@ -41,6 +41,18 @@ namespace InGame.UI
             _questManager.OnNextQuest.Subscribe(_questUI.SetQuest).RegisterTo(destroyCancellationToken);
         }
 
+        private void LateUpdate()
+        {
+            if (_questManager == null || _questUI == null) return;
+
+            _questUI.SetProgress(
+                _questManager.ShowProgress,
+                _questManager.Progress,
+                _questManager.RemainingDistance,
+                _questManager.CurrentCount,
+                _questManager.RequiredCount);
+        }
+
         private void UpdateRifle(RifleData rifle)
         {
             _bulletCountDisposable?.Dispose();
@@ -53,5 +65,6 @@ namespace InGame.UI
                    .Subscribe(x => _reloadGageView.SetReloading(x, rifle))
                    .RegisterTo(destroyCancellationToken);
         }
+
     }
 }

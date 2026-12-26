@@ -4,15 +4,17 @@
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 387e815be0908c34b85735f8c82bbaed, type: 3}
   m_Name: 14_ReachGoal
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestData
-  _title: ゴールへ向かう
-  _mainText: レーザーを解除したら出口まで進み、出口の前でEキーを押して脱出しましょう。
+  _title: "\u30B4\u30FC\u30EB\u3078\u5411\u304B\u3046"
+  _mainText: "\u30EC\u30FC\u30B6\u30FC\u3092\u89E3\u9664\u3057\u305F\u3089\u51FA\u53E3\u307E\u3067\u9032\u307F\u3001\u51FA\u53E3\u306E\u524D\u3067E\u30AD\u30FC\u3092\u62BC\u3057\u3066\u8131\u51FA\u3057\u307E\u3057\u3087\u3046\u3002"
   _position: {x: -33.41, y: 5.66, z: -43.9391}
-  _completeEvent: 0
+  _completeEvent: 1
+  _requiredCount: 1
+  _isPinEnabled: 0

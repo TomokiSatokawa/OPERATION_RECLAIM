@@ -1,4 +1,6 @@
 using CoreKit.UI;
+using InGame.Stage.SurveillanceCamera;
+using InGame.UI.Map;
 using InGame.UI.SquadCommand;
 using R3;
 using UnityEngine;
@@ -7,7 +9,7 @@ using UnityEngine.UI;
 namespace InGame.Quest
 {
     /// <summary>
-    /// Questの進行と完了判定を管理するクラス
+    /// クエストの操作を監視し、進行と切り替えを管理するクラス
     /// </summary>
     public class QuestManager : MonoBehaviour
     {
@@ -16,56 +18,54 @@ namespace InGame.Quest
         [SerializeField] private PlayerMovement _movement;
         [SerializeField] private float _completeDistance;
         [SerializeField] private float _completeInputDuration;
+        [SerializeField] private PinData _pinData;
         [Header("イベント用参照")]
         [SerializeField] private PanelControl _commandWindow;
         [SerializeField] private AllySelector _allySelector;
         [SerializeField] private Button _moveCommandButton;
         [SerializeField] private CommandSelector _commandSelector;
+        [SerializeField] private SurveillanceCameraControl _surveillanceCameraControl;
+        [SerializeField] private SecuritySwitch _securitySwitch;
 
-        private int _currentIndex;
-        private float _inputTimer;
-        private bool _isRunning;
-
-        //イベント用bool
-        private bool _allySelected;
-        private bool _moveCommandSelected;
-        private bool _commandPositionSelected;
-
+        private readonly QuestProgress _progress = new();
         private readonly ReactiveProperty<QuestData> _onNextQuest = new(null);
+        private MapPinBase _questPin;
+        private int _currentIndex;
+        private float _initialDistance;
+        private bool _isRunning;
+        private bool _wasCommandWindowOpen;
+        private bool _hasUpdated;
 
         public ReadOnlyReactiveProperty<QuestData> OnNextQuest => _onNextQuest;
+        public float Progress => _onNextQuest.Value != null &&
+            _onNextQuest.Value.CompleteEvent == QuestCompleteEvent.Distance
+            ? GetDistanceProgress()
+            : _progress.Normalized;
+        public int CurrentCount => _progress.Count;
+        public int RequiredCount => _progress.RequiredCount;
+        public bool ShowProgress => _isRunning && HasProgress(_onNextQuest.Value);
+        public float RemainingDistance => _player != null && _onNextQuest.Value != null
+            ? Vector3.Distance(_player.position, _onNextQuest.Value.Position)
+            : 0f;
 
         private void Start()
         {
             if (!HasValidConfiguration()) return;
 
+            _movement.OnCrouched += OnCrouched;
+            _allySelector.OnSelect += OnAllySelected;
+            _moveCommandButton.onClick.AddListener(OnCommandSelected);
+            _commandSelector.OnPositionSelect += OnDestinationSelected;
+            _surveillanceCameraControl.OnBreak += OnSecurityCameraBraked;
+            _securitySwitch.OnInteract += OnSecuritySwitchOff;
+
             _isRunning = true;
             StartQuest(0);
-
-            _allySelector.OnSelect += () => _allySelected = true;
-            _moveCommandButton.onClick.AddListener(() => _moveCommandSelected = true);
-            _commandSelector.OnPositionSelect += () => _commandPositionSelected = true;
-
-            InitializeEventFlag();
-        }
-
-        private void InitializeEventFlag()
-        {
-            _allySelected = false;
-            _moveCommandSelected = false;
-            _commandPositionSelected = false;
         }
 
         private void Update()
         {
             if (!_isRunning) return;
-
-            QuestData currentQuest = _onNextQuest.Value;
-            if (currentQuest == null)
-            {
-                _isRunning = false;
-                return;
-            }
 
             if (_player == null)
             {
@@ -74,85 +74,141 @@ namespace InGame.Quest
                 return;
             }
 
-            switch (currentQuest.CompleteEvent)
+            QuestData quest = _onNextQuest.Value;
+            if (!_hasUpdated)
+            {
+                // MapPinManagerのStartで登録通知を購読した後に初回のPinを登録する。
+                _hasUpdated = true;
+                if (quest.IsPinEnabled) RegisterQuestPin(quest.Position);
+            }
+
+            switch (quest.CompleteEvent)
             {
                 case QuestCompleteEvent.Distance:
-                    if (CheckTargetDistance(currentQuest.Position)) StartQuest(_currentIndex + 1);
-                    break;
-
+                    if (RemainingDistance <= _completeDistance) StartQuest(_currentIndex + 1);
+                    return;
                 case QuestCompleteEvent.Move:
-                    if (InputService.Player.Move.Value.magnitude > 0 && UpdateInputTimer())
-                        StartQuest(_currentIndex + 1);
+                    if (InputService.Player.Move.Value.sqrMagnitude > 0f) _progress.AddTime(Time.deltaTime);
                     break;
-
                 case QuestCompleteEvent.Dash:
-                    if (_movement.IsRun && UpdateInputTimer())
-                        StartQuest(_currentIndex + 1);
+                    if (_movement.IsRun) _progress.AddTime(Time.deltaTime);
                     break;
-
                 case QuestCompleteEvent.Look:
-                    if (InputService.Player.Look.Value.magnitude > 0 && UpdateInputTimer())
-                        StartQuest(_currentIndex + 1);
+                    if (InputService.Player.Look.Value.sqrMagnitude > 0f) _progress.AddTime(Time.deltaTime);
                     break;
-
                 case QuestCompleteEvent.Crouch:
-                    if (InputService.Player.Crouching.Down)
-                        StartQuest(_currentIndex + 1);
+                case QuestCompleteEvent.AllySelected:
+                case QuestCompleteEvent.CommandSelected:
+                case QuestCompleteEvent.DestinationSelected:
+                case QuestCompleteEvent.BrakedSecurityCamera:
+                case QuestCompleteEvent.SecuritySwitchOff:
                     break;
-
                 case QuestCompleteEvent.Attack:
-                    if (InputService.Player.Attack.Down)
-                        StartQuest(_currentIndex + 1);
+                    if (InputService.Player.Attack.Down) _progress.AddCount();
                     break;
-
                 case QuestCompleteEvent.Reload:
-                    if (InputService.Player.Reload.Down)
-                        StartQuest(_currentIndex + 1);
+                    if (InputService.Player.Reload.Down) _progress.AddCount();
                     break;
-
                 case QuestCompleteEvent.Interact:
-                    if (InputService.Player.Interact.Down)
-                        StartQuest(_currentIndex + 1);
+                    if (InputService.Player.Interact.Down) _progress.AddCount();
                     break;
                 case QuestCompleteEvent.CommandWindowOpened:
-                    if (_commandWindow.IsActive)
-                        StartQuest(_currentIndex + 1);
+                    bool isOpen = _commandWindow.IsActive;
+                    if (isOpen && !_wasCommandWindowOpen) _progress.AddCount();
+                    _wasCommandWindowOpen = isOpen;
                     break;
-
-                case QuestCompleteEvent.AllySelected:
-                    if (_allySelected)
-                        StartQuest(_currentIndex + 1);
-                    break;
-
-                case QuestCompleteEvent.CommandSelected:
-                    if(_moveCommandSelected)
-                        StartQuest(_currentIndex + 1);
-                    break;
-
-                case QuestCompleteEvent.DestinationSelected:
-                    if (_commandPositionSelected)
-                        StartQuest(_currentIndex + 1);
-                    break;
-
                 default:
-                    Debug.LogError($"[Quest] 未対応の完了条件です: {currentQuest.CompleteEvent}", this);
+                    Debug.LogError($"[Quest] 未対応の完了条件です: {quest.CompleteEvent}", this);
                     StartQuest(_currentIndex + 1);
-                    break;
+                    return;
             }
+
+            if (_progress.IsComplete) StartQuest(_currentIndex + 1);
         }
 
-        private bool UpdateInputTimer()
+        private void StartQuest(int index)
         {
-            _inputTimer += Time.deltaTime;
+            RemoveQuestPin();
+            for (int questIndex = index; questIndex < _questDatas.Length; questIndex++)
+            {
+                QuestData quest = _questDatas[questIndex];
+                if (quest == null)
+                {
+                    Debug.LogError($"[Quest] Questデータが未設定です。index: {questIndex}", this);
+                    continue;
+                }
 
-            return _inputTimer >= _completeInputDuration;
+                _currentIndex = questIndex;
+                _progress.Reset(_completeInputDuration, quest.RequiredCount);
+                _initialDistance = quest.CompleteEvent == QuestCompleteEvent.Distance
+                    ? Vector3.Distance(_player.position, quest.Position)
+                    : 0f;
+                _wasCommandWindowOpen = _commandWindow.IsActive;
+                if (_hasUpdated && quest.IsPinEnabled) RegisterQuestPin(quest.Position);
+                _onNextQuest.Value = quest;
+                return;
+            }
+
+            StopQuest();
+        }
+
+        private void StopQuest()
+        {
+            _isRunning = false;
+            RemoveQuestPin();
+            _onNextQuest.Value = null;
+        }
+
+        private void RegisterQuestPin(Vector3 position)
+        {
+            if (_pinData == null)
+            {
+                Debug.LogError("[Quest] PinDataが設定されていません。", this);
+                return;
+            }
+
+            _questPin = MapPinRegistry.RegisterPin(_pinData, position);
+        }
+
+        private void RemoveQuestPin()
+        {
+            if (_questPin == null) return;
+
+            MapPinRegistry.TryUnregisterPin(_questPin);
+            _questPin = null;
+        }
+
+        private void RecordEvent(QuestCompleteEvent questEvent)
+        {
+            if (_isRunning && _onNextQuest.Value.CompleteEvent == questEvent)
+                _progress.AddCount();
+        }
+
+        private void OnCrouched() => RecordEvent(QuestCompleteEvent.Crouch);
+        private void OnAllySelected() => RecordEvent(QuestCompleteEvent.AllySelected);
+        private void OnCommandSelected() => RecordEvent(QuestCompleteEvent.CommandSelected);
+        private void OnDestinationSelected() => RecordEvent(QuestCompleteEvent.DestinationSelected);
+        private void OnSecurityCameraBraked() => RecordEvent(QuestCompleteEvent.BrakedSecurityCamera);
+        private void OnSecuritySwitchOff() => RecordEvent(QuestCompleteEvent.SecuritySwitchOff);
+
+        private void OnDestroy()
+        {
+            RemoveQuestPin();
+            if (_movement != null) _movement.OnCrouched -= OnCrouched;
+            if (_allySelector != null) _allySelector.OnSelect -= OnAllySelected;
+            if (_moveCommandButton != null) _moveCommandButton.onClick.RemoveListener(OnCommandSelected);
+            if (_commandSelector != null) _commandSelector.OnPositionSelect -= OnDestinationSelected;
+            if (_surveillanceCameraControl != null) _surveillanceCameraControl.OnBreak -= OnSecurityCameraBraked;
+            if (_securitySwitch != null) _securitySwitch.OnInteract -= OnSecuritySwitchOff;
+            _onNextQuest.Dispose();
         }
 
         private bool HasValidConfiguration()
         {
-            if (_player == null)
+            if (_player == null || _movement == null || _commandWindow == null ||
+                _allySelector == null || _moveCommandButton == null || _commandSelector == null)
             {
-                Debug.LogError("[Quest] プレイヤー参照が設定されていません。", this);
+                Debug.LogError("[Quest] クエストの参照が設定されていません。", this);
                 return false;
             }
 
@@ -162,48 +218,39 @@ namespace InGame.Quest
                 return false;
             }
 
-            if (float.IsNaN(_completeDistance) || float.IsInfinity(_completeDistance) || _completeDistance < 0f)
+            if (float.IsNaN(_completeDistance) || float.IsInfinity(_completeDistance) || _completeDistance < 0f ||
+                float.IsNaN(_completeInputDuration) || float.IsInfinity(_completeInputDuration) || _completeInputDuration <= 0f)
             {
-                Debug.LogError($"[Quest] 完了距離が不正です: {_completeDistance}", this);
+                Debug.LogError($"[Quest] 完了条件が不正です。距離: {_completeDistance}, 秒数: {_completeInputDuration}", this);
                 return false;
             }
 
             return true;
         }
 
-        private bool CheckTargetDistance(Vector3 position)
+        private float GetDistanceProgress()
         {
-            float completeDistanceSquared = _completeDistance * _completeDistance;
-            return (position - _player.position).sqrMagnitude <= completeDistanceSquared;
+            float travelDistance = _initialDistance - _completeDistance;
+            if (travelDistance <= 0f) return 1f;
+
+            return Mathf.Clamp01((_initialDistance - RemainingDistance) / travelDistance);
         }
 
-        private void StartQuest(int index)
+        private static bool HasProgress(QuestData quest)
         {
-            for (int questIndex = index; questIndex < _questDatas.Length; questIndex++)
+            if (quest == null) return false;
+            if (quest.IsCountQuest) return quest.RequiredCount > 1;
+
+            switch (quest.CompleteEvent)
             {
-                QuestData questData = _questDatas[questIndex];
-                if (questData == null)
-                {
-                    Debug.LogError($"[Quest] Questデータが未設定です。index: {questIndex}", this);
-                    continue;
-                }
-
-                _currentIndex = questIndex;
-                _onNextQuest.Value = questData;
-
-                _inputTimer = 0;
-                return;
+                case QuestCompleteEvent.Distance:
+                case QuestCompleteEvent.Move:
+                case QuestCompleteEvent.Dash:
+                case QuestCompleteEvent.Look:
+                    return true;
+                default:
+                    return false;
             }
-
-            StopQuest();
-
-            InitializeEventFlag();
-        }
-
-        private void StopQuest()
-        {
-            _isRunning = false;
-            _onNextQuest.Value = null;
         }
     }
 }

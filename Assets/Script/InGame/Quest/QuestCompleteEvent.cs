@@ -18,5 +18,6 @@ namespace InGame.Quest
         CommandSelected = 10,
         DestinationSelected = 11,
         SecuritySwitchOff = 12,
+        BrakedSecurityCamera = 13,
     }
 }

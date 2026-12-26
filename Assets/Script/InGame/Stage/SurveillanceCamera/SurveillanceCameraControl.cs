@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CoreKit.ObjectPool;
 using InGame.Bot.Perception;
@@ -9,7 +10,7 @@ namespace InGame.Stage.SurveillanceCamera
     /// <summary>
     /// 監視カメラのスポットライトに対象が入った瞬間に、音データとして通知する
     /// </summary>
-    public class SurveillanceCameraControl : MonoBehaviour,IDamageable
+    public class SurveillanceCameraControl : MonoBehaviour, IDamageable
     {
         [SerializeField] private SpotlightDetector _spotlightDetector;
         [SerializeField] private PoolManager _poolManager;
@@ -17,6 +18,8 @@ namespace InGame.Stage.SurveillanceCamera
         [SerializeField] private TeamType _targetTeam;
         [SerializeField] private TeamType _myTeam;
         [SerializeField] private float _noticeRadius;
+
+        public event Action OnBreak;
 
         private HashSet<CharacterContext> _previousInside = new HashSet<CharacterContext>();
         private HashSet<CharacterContext> _currentInside = new HashSet<CharacterContext>();
@@ -29,6 +32,7 @@ namespace InGame.Stage.SurveillanceCamera
         {
             var effect = _poolManager.Get(_breakEffect);
             effect.transform.position = this.transform.position;
+            OnBreak?.Invoke();
             Destroy(this.gameObject);
         }
 

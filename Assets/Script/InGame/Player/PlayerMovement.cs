@@ -1,3 +1,4 @@
+using System;
 using Common.Motion;
 using PlayerInput;
 using UnityEngine;
@@ -22,6 +23,7 @@ public class PlayerMovement : MovementStateProvider
     private bool _isCrouching = false;
     public Vector2 MoveAmount { get; private set; }
     public bool IsRun { get; private set; }
+    public event Action OnCrouched;
 
     private MovementState _movementState;
 
@@ -37,6 +39,8 @@ public class PlayerMovement : MovementStateProvider
         {
             _isCrouching = !_isCrouching;
             _animationPlayer.SetCrouching(_isCrouching);
+            if (_isCrouching)
+                OnCrouched?.Invoke();
         }
     }
 
