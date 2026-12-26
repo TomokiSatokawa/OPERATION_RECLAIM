@@ -7667,6 +7667,7 @@ GameObject:
   - component: {fileID: 981990056}
   - component: {fileID: 981990055}
   - component: {fileID: 981990054}
+  - component: {fileID: 981990057}
   m_Layer: 5
   m_Name: Quest
   m_TagString: Untagged
@@ -7750,6 +7751,7 @@ MonoBehaviour:
   _progressImage: {fileID: 1900000014}
   _distanceText: {fileID: 1900000004}
   _countText: {fileID: 600816940}
+  _hoverChecker: {fileID: 0}
   _animationSettings:
     _enterDuration: 0.25
     _exitDuration: 0.15
@@ -7764,6 +7766,18 @@ MonoBehaviour:
     _countPulseDuration: 0.1
     _progressSpeed: 12
     _progressTolerance: 0.001
+--- !u!114 &981990057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981990052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3287ce625fcba494f8ead6beae9d9c05, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CoreKit.UI::CoreKit.UI.HoverChecker
 --- !u!4 &985254860 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6655383506977046455, guid: 22bab11d4a6cfbb45a7ad80d04ad4b79, type: 3}
