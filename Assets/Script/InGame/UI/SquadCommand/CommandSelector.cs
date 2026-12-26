@@ -1,20 +1,22 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using CoreKit.UI;
-using InGame.Bot;
-using InGame.Bot.Perception;
-using InGame.Common;
 using InGame.UI.Map;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace InGame.UI.SquadCommand
 {
     /// <summary>
-    /// ‘I‘ğ’†‚Ì–¡•û‚Ö‚ÌƒRƒ}ƒ“ƒh‚ğó‚¯•t‚¯Aw¦’n“_‚Éƒsƒ“‚ğ”z’u‚·‚é
+    /// æŒ‡æ®ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®é¸æŠçŠ¶æ…‹ã«å¿œã˜ã¦ã‚³ãƒãƒ³ãƒ‰ã¨åœ°å›³ä¸Šã®åœ°ç‚¹æŒ‡å®šã‚’å—ã‘ä»˜ã‘ã‚‹ã€‚
     /// </summary>
     public class CommandSelector : MonoBehaviour
     {
+        [SerializeField] private PanelControl _panel;
+        [SerializeField] private Button _moveButton;
+        [SerializeField] private Button _followButton;
+        [SerializeField] private Button _soundButton;
+        [SerializeField] private Button _retreatButton;
         [SerializeField] private RectTransform _rect;
         [SerializeField] private RectTransform _mapRect;
         [SerializeField] private HoverChecker _hoverChecker;
@@ -26,177 +28,157 @@ namespace InGame.UI.SquadCommand
         [SerializeField] private PinData _pinData;
         [SerializeField] private float _depth;
 
-        [Header("ƒsƒ“î•ñ‚É•\¦‚·‚éƒRƒ}ƒ“ƒh–¼")]
-        [SerializeField] private string _moveCommandName = "ˆÚ“®";
-        [SerializeField] private string _followCommandName = "’Ç]";
-        [SerializeField] private string _soundCommandName = "—z“®";
-        [SerializeField] private string _retreatCommandName = "“P‘Ş";
+        [Header("ãƒ”ãƒ³æ¨ªã«è¡¨ç¤ºã™ã‚‹ã‚³ãƒãƒ³ãƒ‰å")]
+        [SerializeField] private string _moveCommandName = "ç§»å‹•";
+        [SerializeField] private string _followCommandName = "è¿½å¾“";
+        [SerializeField] private string _soundCommandName = "éŸ³ã‚’å‡ºã™";
+        [SerializeField] private string _retreatCommandName = "æ’¤é€€";
 
-        private Action<Vector3> _onSelectPosition;
-        private SelectState _state = SelectState.Idle;
+        private Button _pendingButton;
+
+        private bool HasTarget => _panel.IsActive && _allySelector.HasSelection();
+        private bool CanSelect => isActiveAndEnabled && HasTarget && _pendingButton == null;
 
         public event Action<Type, CommandSession> OnSelect;
         public event Action OnPositionSelect;
 
         private void Start()
         {
+            if (_panel == null || _allySelector == null || _moveButton == null || _followButton == null ||
+                _soundButton == null || _retreatButton == null || _rect == null || _mapRect == null ||
+                _hoverChecker == null || _mapCamera == null)
+            {
+                Debug.LogError("[CommandSelector] æŒ‡æ®ãƒ‘ãƒãƒ«ã€å‘³æ–¹ä¸€è¦§ã€ãƒœã‚¿ãƒ³ã€åœ°å›³ã®å‚ç…§ã‚’ç¢ºèªã—ã¦ãã ã•ã„ã€‚", this);
+                enabled = false;
+                return;
+            }
+
             Canvas canvas = _rect.GetComponentInParent<Canvas>().rootCanvas;
             _uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            RefreshButtons();
         }
 
-        private void Update()
+        private void LateUpdate()
         {
-            if (_state != SelectState.Position)
-                return;
-
-            if (TryGetSelectPosition(out var position))
+            if (_pendingButton != null)
             {
-                _onSelectPosition?.Invoke(position);
-                _state = SelectState.Idle;
-                _onSelectPosition = null;
-                MousePointerControl.SetTexture(null);
-
-                OnPositionSelect?.Invoke();
+                if (!HasTarget || InputService.UI.RightClick.Down)
+                    CancelPosition();
+                else if (TryGetSelectPosition(out Vector3 position))
+                    ConfirmPosition(position);
             }
+
+            RefreshButtons();
+        }
+
+        private void OnDisable()
+        {
+            CancelPosition();
         }
 
         public void MoveCommand()
         {
-            if (!TrySelectCommand())
-                return;
-
-            ChangeState(typeof(AllyMovementState), _moveCommandName);
+            BeginPosition(_moveButton);
         }
 
         public void FollowCommand()
         {
-            if (!TrySelectCommand())
-                return;
-
-            OnSelectPosition(typeof(AllyFollowState), Vector3.one * float.MaxValue, _followCommandName);
+            if (CanSelect)
+                OnSelect?.Invoke(typeof(AllyFollowState), new CommandSession(Vector3.one * float.MaxValue, _followCommandName));
         }
 
         public void SoundCommand()
         {
-            if (!TrySelectCommand())
-                return;
-
-            ChangeState(typeof(AllySoundState), _soundCommandName);
+            BeginPosition(_soundButton);
         }
 
         public void OnRetreatCommand()
         {
-            if (!TrySelectCommand())
-                return;
-
-            OnSelectPosition(typeof(AllyRetreatState), Vector3.one * float.MaxValue, _retreatCommandName);
+            if (CanSelect)
+                OnSelect?.Invoke(typeof(AllyRetreatState), new CommandSession(Vector3.one * float.MaxValue, _retreatCommandName));
         }
 
-        private bool TryGetSelectPosition(out Vector3 pos)
+        private void RefreshButtons()
         {
-            pos = Vector3.zero;
+            bool available = CanSelect;
+            _moveButton.interactable = available;
+            _followButton.interactable = available;
+            _soundButton.interactable = available;
+            _retreatButton.interactable = available;
+        }
 
-            //Mapã‚ªƒNƒŠƒbƒN‚³‚ê‚½
+        private void BeginPosition(Button button)
+        {
+            if (!CanSelect)
+                return;
+
+            _pendingButton = button;
+            if (_pinPointer != null && _pinPointer.isReadable)
+                MousePointerControl.SetTexture(_pinPointer, _pointerColor, new Vector2(_pinPointer.width / 2f, _pinPointer.height));
+        }
+
+        private void CancelPosition()
+        {
+            if (_pendingButton == null)
+                return;
+
+            _pendingButton = null;
+            MousePointerControl.SetTexture(null);
+        }
+
+        private bool TryGetSelectPosition(out Vector3 position)
+        {
+            position = default;
             if (!InputService.UI.Click.Down || !_hoverChecker.IsHovering)
                 return false;
 
-            Vector2 screenPoint = Mouse.current.position.ReadValue();
-
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, screenPoint, _uiCamera, out _))
+            Vector2 screenPoint = InputService.UI.Point.Value;
+            if (!RectTransformUtility.RectangleContainsScreenPoint(_rect, screenPoint, _uiCamera) ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(_mapRect, screenPoint, _uiCamera, out Vector2 localPoint) ||
+                !_mapRect.rect.Contains(localPoint))
                 return false;
 
-            // Map‰æ‘œ“à‚ÌÀ•W‚ğƒJƒƒ‰‚Ìƒrƒ…[ƒ|[ƒgÀ•W‚É•ÏŠ·‚·‚é
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_mapRect, screenPoint, _uiCamera, out Vector2 mapLocalPoint))
-                return false;
-
-            // ƒNƒŠƒbƒN‚µ‚½uŠÔ‚Éƒ[ƒ‹ƒhÀ•W‚ğŠm’è‚³‚¹‚é
-            Vector2 viewport = Rect.PointToNormalized(_mapRect.rect, mapLocalPoint);
-            Ray ray = _mapCamera.ViewportPointToRay(new Vector3(viewport.x, viewport.y, 0f));
-            Plane plane = new Plane(Vector3.up, new Vector3(0f, _depth, 0f));
-
+            Vector2 viewport = Rect.PointToNormalized(_mapRect.rect, localPoint);
+            Ray ray = _mapCamera.ViewportPointToRay(viewport);
+            var plane = new Plane(Vector3.up, Vector3.up * _depth);
             if (!plane.Raycast(ray, out float distance))
                 return false;
 
-            pos = ray.GetPoint(distance);
+            position = ray.GetPoint(distance);
             return true;
         }
 
-        private void OnSelectPosition(Type type, Vector3 pos, string commandName)
+        private void ConfirmPosition(Vector3 position)
         {
-            PinData commandPinData = CreateCommandPinData(commandName);
-            MapPinBase trackingData = commandPinData != null
-                ? MapPinRegistry.RegisterPin(commandPinData, pos)
-                : null;
-            var commandSession = new CommandSession(pos, commandName);
+            bool isMove = _pendingButton == _moveButton;
+            CancelPosition();
+            IReadOnlyList<Transform> allies = _allySelector.GetCurrentSelectAlly();
+            if (allies.Count == 0 || OnSelect == null)
+                return;
 
-            if (trackingData != null)
-                commandSession.OnFinish += () => MapPinRegistry.TryUnregisterPin(trackingData);
-
-            OnSelect?.Invoke(type, commandSession);
-        }
-
-        private void ChangeState(Type type, string commandName)
-        {
-            _onSelectPosition = pos => OnSelectPosition(type, pos, commandName);
-
-            MousePointerControl.SetTexture(_pinPointer, _pointerColor, new Vector2(_pinPointer.width / 2f, _pinPointer.height));
-            _state = SelectState.Position;
-        }
-
-        private bool TrySelectCommand()
-        {
-            if (_state != SelectState.Idle)
-                return false;
-
-            if (_allySelector.GetCurrentSelectAlly().Count <= 0)
-                return false;
-
-            return true;
-        }
-
-        private PinData CreateCommandPinData(string commandName)
-        {
+            string commandName = isMove ? _moveCommandName : _soundCommandName;
+            var session = new CommandSession(position, commandName);
             if (_pinData == null)
+                Debug.LogError("[CommandSelector] æŒ‡ç¤ºãƒ”ãƒ³ã®PinDataãŒæœªè¨­å®šã§ã™ã€‚", this);
+            else
             {
-                Debug.LogError("[CommandSelector] w¦ƒsƒ“‚ÌPinData‚ªİ’è‚³‚ê‚Ä‚¢‚Ü‚¹‚ñB");
-                return null;
-            }
-            string info = BuildCommandPinInfo(commandName);
+                var names = new List<string>(allies.Count);
+                foreach (Transform ally in allies)
+                    names.Add(ally.name);
 
-            var pinData = new PinData
-            {
-                Image = _pinData.Image,
-                Color = _pinData.Color,
-                Size = _pinData.Size,
-                PinInfo =info
-            };
-
-            Debug.Log(pinData.PinInfo);
-
-            return pinData;
-        }
-
-        private string BuildCommandPinInfo(string commandName)
-        {
-            if (string.IsNullOrWhiteSpace(commandName) || _allySelector == null)
-                return string.Empty;
-
-            string result = "";
-
-            foreach(var ally in _allySelector.GetCurrentSelectAlly())
-            {
-                result += ally.gameObject.name + ",";
+                var data = new PinData
+                {
+                    Image = _pinData.Image,
+                    Color = _pinData.Color,
+                    Size = _pinData.Size,
+                    PinInfo = $"{string.Join(",", names)}-{commandName}"
+                };
+                MapPinBase pin = MapPinRegistry.RegisterPin(data, position);
+                session.OnFinish += () => MapPinRegistry.TryUnregisterPin(pin);
             }
 
-         result = result.Remove(result.Length -1 );
-
-            result += "-" + commandName;
-            return result;
-        }
-
-        private enum SelectState
-        {
-            Idle, Position
+            OnSelect.Invoke(isMove ? typeof(AllyMovementState) : typeof(AllySoundState), session);
+            OnPositionSelect?.Invoke();
         }
     }
 }

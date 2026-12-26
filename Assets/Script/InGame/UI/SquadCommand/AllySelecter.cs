@@ -1,56 +1,98 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CoreKit.UI;
 using CoreKit.UI.Selector;
 using InGame.Bot.StateMachine;
-using InGame.UI.SquadCommand;
 using UnityEngine;
 
-public class AllySelector : ScrollViewBase
+namespace InGame.UI.SquadCommand
 {
-    [SerializeField] private AllyInfoView _prefab;
-    [SerializeField] private BotStateMachine[] _allyls;
-
-    public event Action OnSelect;
-    private AllyInfoView[] _allyInfoViews;
-    private MultiSelectionController<AllyInfoView> _selectionController;
-
-    private void Start()
+    /// <summary>
+    /// 指揮対象として選択可能な味方の一覧と複数選択を同期する。
+    /// </summary>
+    public class AllySelector : ScrollViewBase
     {
-        DeleteChildren();
+        [SerializeField] private AllyInfoView _prefab;
+        [SerializeField] private BotStateMachine[] _allyls;
 
-        var viewList = new List<AllyInfoView>();
+        private MultiSelectionController<AllyInfoView> _selectionController;
 
-        foreach (var ally in _allyls)
+        public event Action OnSelect;
+
+        private void Start()
         {
-            var view = InstantiateContent(_prefab);
-            view.Initialize(ally);
-            viewList.Add(view);
+            DeleteChildren();
+            var views = new AllyInfoView[_allyls.Length];
+            for (int i = 0; i < views.Length; i++)
+            {
+                int index = i;
+                views[i] = InstantiateContent(_prefab);
+                views[i].Initialize(_allyls[i]);
+                views[i].OnUnavailable += () => _selectionController.SetSelect(index, false);
+            }
 
-            view.OnClick += x => OnSelect.Invoke();
+            _selectionController = new MultiSelectionController<AllyInfoView>(views);
+            foreach (AllyInfoView view in views)
+                view.OnClick += OnAllyClicked;
         }
 
-        _selectionController = new(viewList.ToArray(), new int[0]);
-    }
-
-    public IReadOnlyList<Transform> GetCurrentSelectAlly()
-    {
-        var selectAlly = new List<Transform>();
-
-        foreach (var index in _selectionController.GetSelectIndex())
+        private void OnDestroy()
         {
-            var ally = _allyls[index];
-            selectAlly.Add(ally.transform);
+            _selectionController?.Dispose();
         }
 
-        return selectAlly;
-    }
-
-    public void Clear()
-    {
-        foreach (var index in _selectionController.GetSelectIndex())
+        public static bool CanSelect(BotStateMachine ally)
         {
-            _selectionController.SetSelect(index, false);
+            if (ally == null || ally.CharacterContext == null)
+                return false;
+
+            var health = ally.CharacterContext.HealthControl;
+            return health == null || !health.IsDie;
+        }
+
+        public bool HasSelection()
+        {
+            if (_selectionController == null)
+                return false;
+
+            for (int i = 0; i < _allyls.Length; i++)
+            {
+                if (_selectionController.SelectStates[i] && CanSelect(_allyls[i]))
+                    return true;
+            }
+
+            return false;
+        }
+
+        public IReadOnlyList<Transform> GetCurrentSelectAlly()
+        {
+            var allies = new List<Transform>();
+            if (_selectionController == null)
+                return allies;
+
+            foreach (int index in _selectionController.GetSelectIndex())
+            {
+                BotStateMachine ally = _allyls[index];
+                if (CanSelect(ally))
+                    allies.Add(ally.transform);
+            }
+
+            return allies;
+        }
+
+        public void Clear()
+        {
+            if (_selectionController == null)
+                return;
+
+            foreach (int index in _selectionController.GetSelectIndex())
+                _selectionController.SetSelect(index, false);
+        }
+
+        private void OnAllyClicked(AllyInfoView view)
+        {
+            if (HasSelection())
+                OnSelect?.Invoke();
         }
     }
 }

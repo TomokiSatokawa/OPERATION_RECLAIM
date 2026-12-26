@@ -1799,7 +1799,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 333a3ed2adbe343458750bae6f026a2d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AllySelector
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.SquadCommand.AllySelector
   _content: {fileID: 154853164}
   _prefab: {fileID: -8246709716793708839, guid: ec9e9b535622ecb47bee113e229a1b45, type: 3}
   _allyls:
@@ -5177,6 +5177,11 @@ MonoBehaviour:
   _mapRect: {fileID: 45702933}
   _hoverChecker: {fileID: 45702936}
   _allySelector: {fileID: 154853166}
+  _panel: {fileID: 635524408}
+  _moveButton: {fileID: 1146173594}
+  _followButton: {fileID: 1185796121}
+  _soundButton: {fileID: 540362223}
+  _retreatButton: {fileID: 1179252242}
   _pinPointer: {fileID: 2800000, guid: b293b3c5f73246445af15d9fc4b8bd04, type: 3}
   _pointerColor: {r: 0, g: 0.13915753, b: 1, a: 1}
   _mapCamera: {fileID: 657252725}

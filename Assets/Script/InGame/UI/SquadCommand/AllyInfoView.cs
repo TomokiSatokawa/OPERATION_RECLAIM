@@ -1,18 +1,19 @@
-using System;
+ï»¿using System;
 using CoreKit.UI;
 using CoreKit.UI.Selector;
 using InGame.Bot.StateMachine;
 using InGame.Common;
 using R3;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace InGame.UI.SquadCommand
 {
-    public class AllyInfoView : MonoBehaviour,ISelectable<AllyInfoView>
+    /// <summary>
+    /// å‘³æ–¹ã®æƒ…å ±ã¨é¸æŠçŠ¶æ…‹ã‚’è¡¨ç¤ºã—ã€ã‚¯ãƒªãƒƒã‚¯ã¨ãƒ‰ãƒ©ãƒƒã‚°é¸æŠã‚’é€šçŸ¥ã™ã‚‹ã€‚
+    /// </summary>
+    public class AllyInfoView : MonoBehaviour, ISelectable<AllyInfoView>
     {
         [SerializeField] private HoverChecker _hoverChecker;
         [SerializeField] private Button _button;
@@ -21,23 +22,44 @@ namespace InGame.UI.SquadCommand
         [SerializeField] private TextMeshProUGUI _command;
         [SerializeField] private Image _outline;
 
+        private HealthControl _health;
+
         public event Action<AllyInfoView> OnClick;
+        public event Action OnUnavailable;
 
         private void Start()
         {
-            _button.onClick.AddListener(() => OnClick?.Invoke(this));
+            _button.onClick.AddListener(OnClicked);
             _hoverChecker.OnEnter += OnHover;
+        }
+
+        private void OnDestroy()
+        {
+            if (_health != null)
+                _health.OnDie -= DisableSelection;
         }
 
         public void Initialize(BotStateMachine character)
         {
+            if (character == null || character.CharacterContext == null)
+            {
+                Debug.LogError($"[AllySelector] å‘³æ–¹ã®å‚ç…§ãŒä¸æ­£ã§ã™: {character}", this);
+                DisableSelection();
+                return;
+            }
+
             _name.text = character.CharacterContext.Name;
+            _health = character.CharacterContext.HealthControl;
+            if (_health != null)
+                _health.OnDie += DisableSelection;
+
+            if (!AllySelector.CanSelect(character))
+                DisableSelection();
 
             character.CurrentCommand.Subscribe(UpdateCommand).RegisterTo(destroyCancellationToken);
-            UpdateCommand(null);
         }
 
-       public  void OnSelect()
+        public void OnSelect()
         {
             _outline.gameObject.SetActive(true);
         }
@@ -47,23 +69,27 @@ namespace InGame.UI.SquadCommand
             _outline.gameObject.SetActive(false);
         }
 
+        private void DisableSelection()
+        {
+            _button.interactable = false;
+            OnUnavailable?.Invoke();
+        }
+
         private void UpdateCommand(CommandSession session)
         {
-            if(session == null)
-            {
-                _command.text = "";
-                return;
-            }
+            _command.text = session?.Name ?? string.Empty;
+        }
 
-            _command.text = session.Name;
+        private void OnClicked()
+        {
+            if (_button.IsInteractable())
+                OnClick?.Invoke(this);
         }
 
         private void OnHover()
         {
-            //ƒzƒo[‚Éƒ}ƒEƒX‚ª‰Ÿ‚³‚ê‚Ä‚¢‚½‚çƒ{ƒ^ƒ“‚ğ‰Ÿ‚µ‚½”»’è‚É‚·‚é  
-            if (!_outline.gameObject.activeSelf 
-                && Mouse.current.leftButton.isPressed)
-                _button.onClick.Invoke();
+            if (!_outline.gameObject.activeSelf && InputService.UI.Click.Key && !InputService.UI.Click.Down)
+                OnClicked();
         }
     }
 }

@@ -75,7 +75,7 @@ namespace InGame.Player
 
             foreach (var ally in allies)
             {
-                if (!_stateMap.TryGetValue(ally.transform, out var state))
+                if (!_stateMap.TryGetValue(ally.transform, out var state) || state == null)
                     continue;
 
                 // 既存コマンドから外してから新しいコマンドに追加する
@@ -90,7 +90,10 @@ namespace InGame.Player
             }
 
             if (targetStates.Count == 0)
+            {
+                command.Cancel();
                 return;
+            }
 
             _activeCommand.Add(command);
 
