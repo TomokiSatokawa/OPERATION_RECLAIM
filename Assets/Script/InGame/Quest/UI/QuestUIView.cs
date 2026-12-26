@@ -1,4 +1,5 @@
 using CoreKit.UI;
+using InGame.Common.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,13 +12,14 @@ namespace InGame.Quest.UI
     public class QuestUIView : MonoBehaviour
     {
         [SerializeField] private PanelControl _panel;
+        [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private TextMeshProUGUI _titleText;
         [SerializeField] private TextMeshProUGUI _mainText;
         [SerializeField] private GameObject _slider;
         [SerializeField] private Image _progressImage;
         [SerializeField] private TextMeshProUGUI _distanceText;
         [SerializeField] private TextMeshProUGUI _countText;
-        [SerializeField] private HoverChecker _hoverChecker;
+        [SerializeField] private MouseAreaDetector _mouseAreaDetector;
         [Header("演出設定")]
         [SerializeField] private QuestUIAnimationSettings _animationSettings = new();
 
@@ -27,6 +29,21 @@ namespace InGame.Quest.UI
         private bool _isShowing;
         private int _lastCount;
         private QuestUIAnimation _animation;
+
+        private void Start()
+        {
+            _mouseAreaDetector.OnEnter += () =>
+            {
+                _canvasGroup.alpha = 0;
+                _canvasGroup.blocksRaycasts = false;
+            };
+
+            _mouseAreaDetector.OnExit += () =>
+            {
+                _canvasGroup.alpha = 1;
+                _canvasGroup.blocksRaycasts = true;
+            };
+        }
 
         public void SetQuest(QuestData data)
         {

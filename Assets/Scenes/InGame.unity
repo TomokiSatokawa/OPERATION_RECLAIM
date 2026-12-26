@@ -7750,13 +7750,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.UI.QuestUIView
   _panel: {fileID: 981990054}
+  _canvasGroup: {fileID: 981990055}
   _titleText: {fileID: 153882815}
   _mainText: {fileID: 1108874885}
   _slider: {fileID: 36331721}
   _progressImage: {fileID: 1900000014}
   _distanceText: {fileID: 1900000004}
   _countText: {fileID: 600816940}
-  _hoverChecker: {fileID: 0}
+  _mouseAreaDetector: {fileID: 981990057}
   _animationSettings:
     _enterDuration: 0.25
     _exitDuration: 0.15
@@ -7780,9 +7781,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 981990052}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3287ce625fcba494f8ead6beae9d9c05, type: 3}
+  m_Script: {fileID: 11500000, guid: 4483b1cac5470344fb8e45941a1099d0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CoreKit.UI::CoreKit.UI.HoverChecker
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.UI.MouseAreaDetector
+  _area: {fileID: 981990053}
+  _canvas: {fileID: 758237625}
 --- !u!4 &985254860 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6655383506977046455, guid: 22bab11d4a6cfbb45a7ad80d04ad4b79, type: 3}
