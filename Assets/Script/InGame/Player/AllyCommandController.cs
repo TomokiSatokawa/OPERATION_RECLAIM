@@ -99,6 +99,14 @@ namespace InGame.Player
             {
                 foreach (var state in targetStates)
                 {
+                    if (state == null)
+                        continue;
+
+                    // 一部の味方だけ別の指示に切り替わった場合は、新しい移動を止めない。
+                    CommandSession current = state.CurrentCommand.CurrentValue;
+                    if (current != null && current != command)
+                        continue;
+
                     state.RequestChangeState(typeof(AllyIdleState));
                 }
 

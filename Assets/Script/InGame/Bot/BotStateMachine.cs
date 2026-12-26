@@ -110,7 +110,11 @@ namespace InGame.Bot.StateMachine
         public void RequestChangeState(Type type, CommandSession command)
         {
             _currentCommand.Value = command;
-            command.OnFinish += () => _currentCommand.Value = null;
+            command.OnFinish += () =>
+            {
+                if (_currentCommand.Value == command)
+                    _currentCommand.Value = null;
+            };
             _stateMachine.RequestChangeState(type, command);
         }
 
