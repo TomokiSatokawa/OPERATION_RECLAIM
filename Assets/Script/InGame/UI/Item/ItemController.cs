@@ -18,6 +18,7 @@ namespace InGame.Item
         [FormerlySerializedAs("_scollSpeed")]
         [FormerlySerializedAs("_scrollSpeed")]
         [SerializeField] private float _scrollSensitivity = 1f;
+        [SerializeField] private ItemThrower _thrower = new();
 
         private float? _pressedAt;
         private ItemSelection _selection;
@@ -80,6 +81,7 @@ namespace InGame.Item
         {
             ItemData selected = _itemList.SelectedItem;
             UseRequested?.Invoke(selected);
+            _thrower.Throw(selected, transform);
         }
 
         private void CancelInput()

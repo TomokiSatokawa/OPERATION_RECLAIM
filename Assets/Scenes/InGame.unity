@@ -15486,6 +15486,12 @@ MonoBehaviour:
   _initialItem: {fileID: 11400000, guid: e28893d94a423aa45a0ec2fb9da5fc62, type: 2}
   _holdDuration: 0.2
   _scrollSensitivity: -10
+  _thrower:
+    _shoulder: {fileID: 575458494}
+    _aimCamera: {fileID: 1922853098}
+    _releaseOffset: {x: 0.18, y: 0.08, z: 0.32}
+    _throwSpeed: 11
+    _liftSpeed: 3.8
 --- !u!114 &1653045988 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6196786328192379183, guid: 792854589715e854eb177f0df0281107, type: 3}
