@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Item.ItemData
   _name: Smoke
   _image: {fileID: 21300000, guid: 7c09c36f26cbc4d409ba64cf71522d14, type: 3}
+  _prefab: {fileID: -1766521549063276899, guid: f375ec15122c59a4d8fb15c0d3ea4bcf, type: 3}
