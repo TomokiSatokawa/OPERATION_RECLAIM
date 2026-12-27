@@ -18,9 +18,10 @@ namespace InGame.Item
                 return;
             }
 
-            Instantiate(_smokeEffectPrefab, transform.position, Quaternion.identity);
+            var effect = Instantiate(_smokeEffectPrefab, transform.position, Quaternion.identity);
 
             Destroy(this.gameObject, _lifeTime);
+            Destroy(effect, _lifeTime);
         }
     }
 }
