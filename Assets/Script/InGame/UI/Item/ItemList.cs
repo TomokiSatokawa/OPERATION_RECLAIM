@@ -1,55 +1,169 @@
 using System.Collections.Generic;
-using System.Linq;
 using CoreKit.UI;
+using CoreKit.UI.Selector;
+using DG.Tweening;
 using InGame.Item;
-using InGame.UI.Item;
 using UnityEngine;
+using UnityEngine.Serialization;
+using UnityEngine.UI;
 
-public class ItemList : ScrollViewBase
+namespace InGame.UI.Item
 {
-    [SerializeField] private ItemData[] _itemDatas;
-    [SerializeField] private ItemView _prefab;
-
-    private readonly List<ItemView> _clonedView = new();
-    private ItemView _currentSelect;
-
-
-    public void Initialize()
+    /// <summary>
+    /// アイテム一覧の生成と選択枠・表示順の更新を担当する。
+    /// </summary>
+    public class ItemList : ScrollViewBase
     {
-         DeleteChildren();
+        [FormerlySerializedAs("_itemDatas")]
+        [SerializeField] private ItemData[] _items;
+        [SerializeField] private ItemView _prefab;
+        [SerializeField, Min(0f)] private float _expandDuration = 0.2f;
+        [SerializeField, Min(0f)] private float _expandInterval = 0.045f;
+        [SerializeField, Min(0f)] private float _collapseDuration = 0.18f;
+        [SerializeField, Min(0f)] private float _returnDuration = 0.13f;
+        [SerializeField, Min(0f)] private float _highlightDuration = 0.12f;
+        [SerializeField, Min(1f)] private float _highlightScale = 1.12f;
 
-        foreach(var  item in _itemDatas)
+        private readonly List<ItemView> _views = new();
+        private SingleSelectionController<ItemView> _selector;
+        private Sequence _transition;
+
+        public ItemData SelectedItem => _selector?.CurrentSelect?.Data;
+
+        private void OnDisable()
         {
-            var view = InstantiateContent(_prefab);
-            view.Initialize(item);
-            view.name = $"ItemView {item.Name}";
-            _clonedView.Add(view);
+            FinishTransition();
         }
 
-        //OnSelect(_itemDatas[0]);
-        //Reduction();
-    }
+        private void OnDestroy()
+        {
+            _selector?.Dispose();
+        }
 
-    public void OnSelect(ItemData data)
-    {
-        var view = _clonedView.FirstOrDefault(x => x.Data == data);
+        internal ItemSelection Initialize(ItemData initialItem)
+        {
+            if (Content == null || _prefab == null || _items == null || _items.Length == 0)
+            {
+                Debug.LogError($"[Item] 一覧の設定が不正です。Content={Content}, Prefab={_prefab}, 件数={_items?.Length}", this);
+                return null;
+            }
 
-        if (view == null)
-            return;
+            FinishTransition();
+            _selector?.Dispose();
+            DeleteChildren();
+            _views.Clear();
 
-        view.transform.SetAsFirstSibling();
-        _currentSelect = view;
-    }
+            CreateViews();
+            if (_views.Count == 0)
+                return null;
 
-    public void Development()
-    {
-        foreach (var view in _clonedView)
-            view.gameObject.SetActive(true);
-    }
+            int index = _views.FindIndex(view => view.Data == initialItem);
+            if (index < 0)
+            {
+                Debug.LogError($"[Item] 初期アイテムが一覧にないため先頭を選択します。指定値={initialItem}", this);
+                index = 0;
+            }
 
-    public void Reduction()
-    {
-        foreach (var view in _clonedView)
-            view.gameObject.SetActive(view == _currentSelect);
+            _selector = new SingleSelectionController<ItemView>(_views.ToArray(), index);
+            ShowSelectedOnly();
+            return new ItemSelection(_views.Count, index);
+        }
+
+        internal void Highlight(int index)
+        {
+            ItemView previous = _selector.CurrentSelect;
+            _selector.SetSelect(index);
+            if (previous == _selector.CurrentSelect)
+                return;
+
+            previous.AnimateScale(1f, _highlightDuration);
+            _selector.CurrentSelect.AnimateScale(_highlightScale, _highlightDuration);
+        }
+
+        internal void Expand()
+        {
+            FinishTransition();
+            foreach (ItemView view in _views)
+                view.gameObject.SetActive(true);
+
+            if (_views.Count <= 1 || _expandDuration <= 0f)
+                return;
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(Content);
+            float startX = _selector.CurrentSelect.transform.localPosition.x;
+            _transition = DOTween.Sequence().OnKill(() => _transition = null);
+            foreach (ItemView view in _views)
+            {
+                if (view == _selector.CurrentSelect)
+                    continue;
+
+                int order = view.transform.GetSiblingIndex() - 1;
+                float offsetX = startX - view.transform.localPosition.x;
+                _transition.Insert(order * _expandInterval, view.CreateExpansion(offsetX, _expandDuration));
+            }
+        }
+
+        internal void Collapse(int index, bool animate)
+        {
+            // 展開途中なら、現在の表示位置からそのまま収納する。
+            _transition?.Kill();
+            _selector.SetSelect(index);
+            if (!animate || !isActiveAndEnabled || _views.Count <= 1 || _collapseDuration <= 0f)
+            {
+                ShowSelectedOnly();
+                return;
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(Content);
+            ItemView selected = _selector.CurrentSelect;
+            float targetX = selected.DisplayX;
+            float homeX = Content.GetChild(0).localPosition.x;
+            _transition = DOTween.Sequence().OnKill(() => _transition = null);
+            foreach (ItemView view in _views)
+            {
+                float offset = targetX - view.transform.localPosition.x;
+                _transition.Join(view.CreateCollapse(offset, view == selected, _collapseDuration));
+            }
+
+            if (_returnDuration > 0f && !Mathf.Approximately(targetX, homeX))
+                _transition.Append(selected.CreateReturn(homeX - selected.transform.localPosition.x, _returnDuration));
+
+            _transition.OnComplete(ShowSelectedOnly);
+        }
+
+        private void ShowSelectedOnly()
+        {
+            ItemView selected = _selector.CurrentSelect;
+            foreach (ItemView view in _views)
+            {
+                view.ResetVisuals();
+                view.transform.SetAsLastSibling();
+                view.gameObject.SetActive(view == selected);
+            }
+
+            selected.transform.SetAsFirstSibling();
+        }
+
+        private void FinishTransition()
+        {
+            _transition?.Kill(complete: true);
+        }
+
+        private void CreateViews()
+        {
+            foreach (ItemData item in _items)
+            {
+                if (item == null)
+                {
+                    Debug.LogError("[Item] 一覧に未設定のアイテムがあります。", this);
+                    continue;
+                }
+
+                ItemView view = InstantiateContent(_prefab);
+                view.Initialize(item);
+                view.name = $"ItemView {item.Name}";
+                _views.Add(view);
+            }
+        }
     }
 }
