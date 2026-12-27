@@ -1,6 +1,4 @@
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 namespace InGame.Item
 {
