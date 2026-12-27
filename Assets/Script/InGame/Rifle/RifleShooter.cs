@@ -94,7 +94,7 @@ public class RifleShooter : MonoBehaviour
         var ray = new Ray(_mainCamera.position, _mainCamera.forward);
         Debug.DrawRay(ray.origin, ray.direction * _rayDistance);
 
-        return Physics.Raycast(ray, out var hit, _rayDistance, _rayMask)
+        return Physics.Raycast(ray, out var hit, _rayDistance, _rayMask, QueryTriggerInteraction.Ignore)
             ? hit.point
             : ray.origin + ray.direction * _bulletDistance;
     }
