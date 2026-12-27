@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Item.ItemData
   _name: Grenade
   _image: {fileID: 21300000, guid: 3bc6a5c6494820a459e7d0c5b56bb961, type: 3}
+  _prefab: {fileID: -2248050592622590081, guid: 5dc695c1e2f09e943b80c81c6c416b4d, type: 3}
