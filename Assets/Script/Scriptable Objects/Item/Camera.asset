@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Item.ItemData
   _name: Camera
   _image: {fileID: 21300000, guid: 631efadc0f5b4c142b4f5bbff05ebdc1, type: 3}
+  _prefab: {fileID: 6651094984150016095, guid: c70fc15d7dbbc6444ba119dc5d2e759b, type: 3}
