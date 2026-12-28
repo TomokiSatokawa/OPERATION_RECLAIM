@@ -34557,6 +34557,7 @@ GameObject:
   - component: {fileID: 4072890182330729478}
   - component: {fileID: 2754064603775120241}
   - component: {fileID: 5363151037633044427}
+  - component: {fileID: 7564058076492523359}
   m_Layer: 0
   m_Name: GrenadeExplosion
   m_TagString: Untagged
@@ -39470,6 +39471,18 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &7564058076492523359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3821208672036187376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e57ce3d5fd83b24cbdca192cb12d174, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Common.GameTimeParticleEffect
 --- !u!1 &6193194605857125488
 GameObject:
   m_ObjectHideFlags: 0
