@@ -19,9 +19,11 @@ namespace InGame.Item
             }
 
             var effect = Instantiate(_smokeEffectPrefab, transform.position, Quaternion.identity);
+            var main = effect.main;
+            main.startLifetime = _lifeTime;
 
-            Destroy(this.gameObject, _lifeTime);
-            Destroy(effect, _lifeTime);
+            // 煙の Stop Action（Destroy）で、視界判定と投擲物も同時に破棄する。
+            transform.SetParent(effect.transform, worldPositionStays: true);
         }
     }
 }
