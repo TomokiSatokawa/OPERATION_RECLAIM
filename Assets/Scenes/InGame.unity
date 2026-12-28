@@ -17120,15 +17120,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.KeyPrompt.KeyPromptControl
   _content: {fileID: 1863688418}
   _datas:
-  - {fileID: 11400000, guid: e31c7ff14908e4e458598a2c0026a074, type: 2}
-  - {fileID: 11400000, guid: 7db8ddd974c426c4e82b1de28057bc7b, type: 2}
-  - {fileID: 11400000, guid: 96e38280b907a7c4f9714db12087a2bc, type: 2}
-  - {fileID: 11400000, guid: 4fc1f6957e9280f46b6ad95e25ddc521, type: 2}
-  - {fileID: 11400000, guid: d023bd5ec6dd6c840963e0c486c5855a, type: 2}
-  - {fileID: 11400000, guid: cbdf3150432fdd24bb3d59b732bf1b0b, type: 2}
-  - {fileID: 11400000, guid: 52e3291f49295d5489da6ec587b573c6, type: 2}
-  - {fileID: 11400000, guid: 97a015ae97170dd449f6dcdf17c69c81, type: 2}
   - {fileID: 11400000, guid: d64b3505c91d2524aa28ff20cb501f82, type: 2}
+  - {fileID: 11400000, guid: 97a015ae97170dd449f6dcdf17c69c81, type: 2}
+  - {fileID: 11400000, guid: 52e3291f49295d5489da6ec587b573c6, type: 2}
+  - {fileID: 11400000, guid: cbdf3150432fdd24bb3d59b732bf1b0b, type: 2}
+  - {fileID: 11400000, guid: d023bd5ec6dd6c840963e0c486c5855a, type: 2}
+  - {fileID: 11400000, guid: 4fc1f6957e9280f46b6ad95e25ddc521, type: 2}
+  - {fileID: 11400000, guid: 96e38280b907a7c4f9714db12087a2bc, type: 2}
+  - {fileID: 11400000, guid: 7db8ddd974c426c4e82b1de28057bc7b, type: 2}
+  - {fileID: 11400000, guid: e31c7ff14908e4e458598a2c0026a074, type: 2}
   _prefab: {fileID: 6166596078183150039, guid: b5b5fe0e7e995cf4695d5c825ed839d3, type: 3}
 --- !u!1001 &1865623482
 PrefabInstance:
