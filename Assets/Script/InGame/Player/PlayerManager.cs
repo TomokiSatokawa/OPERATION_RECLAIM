@@ -3,6 +3,7 @@ using System.Net.NetworkInformation;
 using Cysharp.Threading.Tasks;
 using InGame;
 using InGame.Common;
+using InGame.UI.KeyPrompt;
 using PlayerInput;
 using R3;
 using UnityEngine;
@@ -80,11 +81,27 @@ public class PlayerManager : SingletonMonoBehaviour<PlayerManager>
     {
         _currentStatus = status;
 
-        InputManager.SetMoveEnabled(CheckFlag(status, PlayerStatus.Move));
-        InputManager.SetLookEnabled(CheckFlag(status, PlayerStatus.Look));
-        InputManager.SetActionEnabled(CheckFlag(status, PlayerStatus.Action));
-        InputManager.SetInteractEnabled(CheckFlag(status, PlayerStatus.Interact));
-        InputManager.SetUIEnabled(CheckFlag(status, PlayerStatus.UI));
+        bool move = CheckFlag(status, PlayerStatus.Move);
+        bool look = CheckFlag(status, PlayerStatus.Look);
+        bool action = CheckFlag(status, PlayerStatus.Action);
+        bool interact = CheckFlag(status, PlayerStatus.Interact);
+        bool ui = CheckFlag(status, PlayerStatus.UI);
+
+        InputManager.SetMoveEnabled(move);
+        InputManager.SetLookEnabled(look);
+        InputManager.SetActionEnabled(action);
+        InputManager.SetInteractEnabled(interact);
+        InputManager.SetUIEnabled(ui);
+
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Move, move);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Crouch, move);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Run, move);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Look, look);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Shot, action);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Reload, action);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Item, action);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Command, action);
+        KeyPromptControl.ToggleKeyPrompt(KeyPromptType.Interact, interact);
     }
 
     private bool CheckFlag(PlayerStatus status, PlayerStatus target)

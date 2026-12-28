@@ -6211,6 +6211,7 @@ RectTransform:
   - {fileID: 1946966418}
   - {fileID: 969119055}
   - {fileID: 981990053}
+  - {fileID: 1863688418}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -17044,6 +17045,91 @@ MonoBehaviour:
     NearLimit: 5
     FarLimit: 30
     MaxQualityBoost: 0.2
+--- !u!1 &1863688417
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1863688418}
+  - component: {fileID: 1863688419}
+  - component: {fileID: 1863688420}
+  m_Layer: 5
+  m_Name: KeyPrompt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1863688418
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1863688417}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 758237626}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 706, y: -256.50287}
+  m_SizeDelta: {x: 352.3372, y: 283.7284}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1863688419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1863688417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 8
+  m_StartCorner: 0
+  m_StartAxis: 0
+  m_CellSize: {x: 150, y: 40}
+  m_Spacing: {x: 50, y: 10}
+  m_Constraint: 0
+  m_ConstraintCount: 2
+--- !u!114 &1863688420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1863688417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c8e8bc100b295c448678ad8f31d16a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.KeyPrompt.KeyPromptControl
+  _content: {fileID: 1863688418}
+  _datas:
+  - {fileID: 11400000, guid: e31c7ff14908e4e458598a2c0026a074, type: 2}
+  - {fileID: 11400000, guid: 7db8ddd974c426c4e82b1de28057bc7b, type: 2}
+  - {fileID: 11400000, guid: 96e38280b907a7c4f9714db12087a2bc, type: 2}
+  - {fileID: 11400000, guid: 4fc1f6957e9280f46b6ad95e25ddc521, type: 2}
+  - {fileID: 11400000, guid: d023bd5ec6dd6c840963e0c486c5855a, type: 2}
+  - {fileID: 11400000, guid: cbdf3150432fdd24bb3d59b732bf1b0b, type: 2}
+  - {fileID: 11400000, guid: 52e3291f49295d5489da6ec587b573c6, type: 2}
+  - {fileID: 11400000, guid: 97a015ae97170dd449f6dcdf17c69c81, type: 2}
+  - {fileID: 11400000, guid: d64b3505c91d2524aa28ff20cb501f82, type: 2}
+  _prefab: {fileID: 6166596078183150039, guid: b5b5fe0e7e995cf4695d5c825ed839d3, type: 3}
 --- !u!1001 &1865623482
 PrefabInstance:
   m_ObjectHideFlags: 0
