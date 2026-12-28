@@ -15198,7 +15198,7 @@ MonoBehaviour:
   _maxHp: 1
   _isKillCount: 0
   _animationPlayer: {fileID: 1406103531}
-  _teamType: 2
+  _teamType: 1
 --- !u!114 &1636034717
 MonoBehaviour:
   m_ObjectHideFlags: 0
