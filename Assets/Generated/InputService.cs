@@ -24,6 +24,7 @@ public static class InputService
         public readonly InputButton Command2;
         public readonly InputButton Command3;
         public readonly InputButton Item;
+        public readonly InputVector2 CameraItem;
 
         internal PlayerGroup() : base("Player")
         {
@@ -44,6 +45,7 @@ public static class InputService
             Command2 = new InputButton("Player/Command2", this);
             Command3 = new InputButton("Player/Command3", this);
             Item = new InputButton("Player/Item", this);
+            CameraItem = new InputVector2("Player/CameraItem", this);
         }
     }
 
