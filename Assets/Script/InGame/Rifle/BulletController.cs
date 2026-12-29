@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace InGame.Player.Rifle
 {
+    /// <summary>
+    /// 弾の移動と命中時のダメージ処理を管理する。
+    /// </summary>
     public class BulletController : MonoBehaviour
     {
         [SerializeField] private float _moveSpeed;
@@ -53,9 +56,13 @@ namespace InGame.Player.Rifle
                 if (hit.transform.root == _ownerRoot)
                     continue;
 
-                if (hit.transform.root.TryGetComponent(out IDamageable damageable)
-                    && damageable.Team == _context.TeamType)
-                    continue;
+                if (hit.transform.root.TryGetComponent(out IDamageable damageable))
+                {
+                    if (!DamageRules.CanDamage(_context.TeamType, damageable.Team))
+                        continue;
+
+                    damageable.Damage(_context, _damageAmount);
+                }
 
                 HandleHit(hit);
                 return;
@@ -69,13 +76,6 @@ namespace InGame.Player.Rifle
 
         private void HandleHit(RaycastHit hit)
         {
-            if (hit.transform.root.TryGetComponent(out IDamageable damageable))
-            {
-                if (damageable.Team == _context.TeamType)
-                    return;
-                damageable.Damage(_context, _damageAmount);
-            }
-
             Sound3DPlayer.Play3D(SEType.BulletWhiz, transform.position, _setting);
             CreateBulletHole(hit);
             Destroy(gameObject);

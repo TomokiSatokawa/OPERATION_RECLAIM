@@ -133,6 +133,9 @@ MonoBehaviour:
   _targetLayer:
     serializedVersion: 2
     m_Bits: 136
+  _neutralTargetLayers:
+    serializedVersion: 2
+    m_Bits: 1
   _radius: 2.5
   _damageAmount: 2147483647
 --- !u!114 &4509584610939369006
