@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9014570259030956755}
   - component: {fileID: 1019431244847935632}
   - component: {fileID: 6651094984150016095}
+  - component: {fileID: 943641945864743399}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -129,7 +130,23 @@ MonoBehaviour:
   _collider: {fileID: 1019431244847935632}
   _spinSpeed: 540
   _camera: {fileID: 7816998029310165778}
+  _damageReceiver: {fileID: 943641945864743399}
   _gourdHight: 1
+--- !u!114 &943641945864743399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3900715197543857400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 220c477e9fd9ecc499ef19acb5a963e8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Item.ItemCameraDamageReceiver
+  _hitCollider: {fileID: 1019431244847935632}
+  _explosionPrefab: {fileID: 2754064603775120241, guid: 3d074a12cd5b84f4f8baca9e3e16bb7c, type: 3}
+  _explosionScale: 0.1
 --- !u!1 &5691961493825162172
 GameObject:
   m_ObjectHideFlags: 0

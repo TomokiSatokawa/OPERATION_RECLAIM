@@ -5,6 +5,7 @@ namespace InGame.Item
     public class CameraItem : ItemBase
     {
         [SerializeField] private Camera _camera;
+        [SerializeField] private ItemCameraDamageReceiver _damageReceiver;
         [SerializeField] private float _gourdHight;
         private void Start()
         {
@@ -23,6 +24,7 @@ namespace InGame.Item
             pos.y += _gourdHight;
             _camera.transform.position = pos;
 
+            _damageReceiver.EnableDamage();
             _camera.gameObject.SetActive(true);
         }
     }
