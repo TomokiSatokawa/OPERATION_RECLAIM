@@ -11,6 +11,7 @@ namespace InGame.Item
     {
         [SerializeField] private Transform _shoulder;
         [SerializeField] private Transform _aimCamera;
+        [SerializeField] private ItemCameraSwitcher _cameraSwitcher;
         [SerializeField] private Vector3 _releaseOffset = new(0.18f, 0.08f, 0.32f);
         [SerializeField, Min(0.1f)] private float _throwSpeed = 11f;
         [SerializeField, Min(0f)] private float _liftSpeed = 3.8f;
@@ -34,6 +35,9 @@ namespace InGame.Item
             Vector3 release = GetReleasePosition(player, radius, layers);
             Vector3 velocity = GetLaunchVelocity(release, layers);
             ItemBase instance = UnityEngine.Object.Instantiate(item.Prefab, release, player.rotation);
+            if (instance is CameraItem cameraItem)
+                cameraItem.Initialize(_cameraSwitcher);
+
             instance.Throw(velocity, layers);
         }
 

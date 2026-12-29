@@ -6202,6 +6202,7 @@ RectTransform:
   - {fileID: 330334117}
   - {fileID: 572330942}
   - {fileID: 2003708807}
+  - {fileID: 1543071658}
   - {fileID: 292568162}
   - {fileID: 183204649}
   - {fileID: 635524403}
@@ -13940,6 +13941,95 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -2718984428763109378, guid: 3c61731c91f88364196a4223daee2386, type: 3}
+--- !u!1 &1543071657
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1543071658}
+  - component: {fileID: 1543071660}
+  - component: {fileID: 1543071659}
+  - component: {fileID: 1543071661}
+  m_Layer: 5
+  m_Name: CameraItemView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1543071658
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543071657}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 758237626}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 674.3745, y: 80.150085}
+  m_SizeDelta: {x: 384, y: 216}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1543071659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543071657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 8400000, guid: db4093df13884ce4f89eb0c223a28078, type: 2}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+--- !u!222 &1543071660
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543071657}
+  m_CullTransparentMesh: 1
+--- !u!114 &1543071661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543071657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce530be8bb8171f4bb7d266e3c29c6d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.Item.ItemCameraView
+  _image: {fileID: 1543071659}
+  _noiseShader: {fileID: 4800000, guid: 55c7aba90ccbe25419e65fc7336489d5, type: 3}
+  _noiseDuration: 0.2
+  _noiseStrength: 0.85
 --- !u!1 &1544863160
 GameObject:
   m_ObjectHideFlags: 0
@@ -15016,6 +15106,7 @@ GameObject:
   - component: {fileID: 1636034727}
   - component: {fileID: 1636034728}
   - component: {fileID: 1636034729}
+  - component: {fileID: 1636034730}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -15490,9 +15581,25 @@ MonoBehaviour:
   _thrower:
     _shoulder: {fileID: 575458494}
     _aimCamera: {fileID: 1922853098}
+    _cameraSwitcher: {fileID: 1636034730}
     _releaseOffset: {x: 0.18, y: 0.08, z: 0.32}
     _throwSpeed: 11
     _liftSpeed: 3.8
+--- !u!114 &1636034730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636034707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abfb76024488e7d4a97b3d27d43209c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Item.ItemCameraSwitcher
+  _cameraRange: 10
+  _player: {fileID: 1636034708}
+  _cameraView: {fileID: 1543071661}
 --- !u!114 &1653045988 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6196786328192379183, guid: 792854589715e854eb177f0df0281107, type: 3}

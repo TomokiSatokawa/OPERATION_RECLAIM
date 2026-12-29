@@ -132,6 +132,7 @@ MonoBehaviour:
   _camera: {fileID: 7816998029310165778}
   _damageReceiver: {fileID: 943641945864743399}
   _gourdHight: 1
+  _lifetime: 120
 --- !u!114 &943641945864743399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -165,7 +166,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &7802841384165135452
 Transform:
   m_ObjectHideFlags: 0
@@ -222,7 +223,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 0}
+  m_TargetTexture: {fileID: 8400000, guid: db4093df13884ce4f89eb0c223a28078, type: 2}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -239,7 +240,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5691961493825162172}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!114 &5418705903928436904
 MonoBehaviour:
   m_ObjectHideFlags: 0
