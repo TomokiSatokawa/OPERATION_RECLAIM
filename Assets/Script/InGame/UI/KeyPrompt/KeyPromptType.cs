@@ -13,6 +13,7 @@ namespace InGame.UI.KeyPrompt
         Reload,
         Item,
         Shot,
-        Interact
+        Interact,
+        CameraItem
     }
 }
