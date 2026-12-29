@@ -161,6 +161,7 @@ GameObject:
   - component: {fileID: 4363465510970115258}
   - component: {fileID: 5418705903928436904}
   - component: {fileID: 3228255619225204256}
+  - component: {fileID: 6257582176853750909}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -300,3 +301,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Item.ItemCameraInput
   _degreesPerSecond: 90
   _pitchLimit: 80
+--- !u!114 &6257582176853750909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5691961493825162172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7612c812a767404d88827420ceb02c0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Item.ItemCameraOutline
+  _bodyRenderer: {fileID: 9014570259030956755}
+  _outlineMaterial: {fileID: 2100000, guid: f9f6d225fff54794c8f9379f66c64dc7, type: 2}
