@@ -13881,7 +13881,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Quest.QuestManager
   _questDatas:
-  - {fileID: 11400000, guid: 41bb41daec9b41eba17805e9fc90b96b, type: 2}
   - {fileID: 11400000, guid: 21cded67254e4ffba7f72ae65ea6b06d, type: 2}
   - {fileID: 11400000, guid: 27169495908b450e85833639c3328c20, type: 2}
   - {fileID: 11400000, guid: 4098dc7f2f6d467f866aecf093821167, type: 2}
@@ -13892,6 +13891,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ddd88376423b4e1f9b24096fe6994f4c, type: 2}
   - {fileID: 11400000, guid: 7dde0077fa334a9584dbf05aa244ecbc, type: 2}
   - {fileID: 11400000, guid: 2410ae6c29b64a668779e4d25946bfba, type: 2}
+  - {fileID: 11400000, guid: 41bb41daec9b41eba17805e9fc90b96b, type: 2}
   - {fileID: 11400000, guid: 2d2d2b83a77a72d4e862742d883e0a96, type: 2}
   - {fileID: 11400000, guid: a48a3b8b8933a6245a88f4337dda9ac6, type: 2}
   - {fileID: 11400000, guid: 9e5e87bf178f46279f609c721c0f84eb, type: 2}
