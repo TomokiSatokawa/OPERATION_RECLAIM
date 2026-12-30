@@ -1,104 +1,40 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace InGame.Enemy.StateMachine
 {
     /// <summary>
-    /// Stores patrol waypoints and exposes route groups connected on the current NavMesh.
+    /// Stores patrol waypoints and draws their NavMesh paths in the Scene view.
     /// </summary>
     public class WaypointGroup : MonoBehaviour
     {
-        [SerializeField] private List<Transform> _points = new List<Transform>();
+        private const float RaycastOriginHeight = 5f;
+        private const float RaycastDistance = 10f;
+        private const float PathGizmoHeightOffset = 0.15f;
+        private const float PathGizmoLineWidth = 3f;
 
-        [System.NonSerialized] private List<List<Transform>> _patrolGroups = new List<List<Transform>>();
-        [System.NonSerialized] private List<Transform> _closedPatrolGroup;
+        [SerializeField] private List<Transform> _points = new List<Transform>();
+        [SerializeField] private LayerMask _groundLayerMask = Physics.DefaultRaycastLayers;
 
         public IReadOnlyList<Transform> Points => _points;
 
-        public void RefreshPatrolGroups(int areaMask = NavMesh.AllAreas)
+        public int GetNearestIndex(Vector3 position)
         {
-            _patrolGroups = PatrolRouteBuilder.Build(_points, areaMask, out _closedPatrolGroup);
-        }
-
-        public IReadOnlyList<Transform> GetLargestPatrolGroup(Vector3 position)
-        {
-            if (_patrolGroups == null || _patrolGroups.Count == 0)
-                return null;
-
-            List<Transform> bestGroup = null;
-            float nearestDistance = float.MaxValue;
-
-            foreach (List<Transform> group in _patrolGroups)
-            {
-                if (!CanUseGroup(group))
-                    continue;
-
-                float distance = GetNearestPointDistanceSquared(group, position);
-                if (bestGroup == null ||
-                    group.Count > bestGroup.Count ||
-                    (group.Count == bestGroup.Count && distance < nearestDistance))
-                {
-                    bestGroup = group;
-                    nearestDistance = distance;
-                }
-            }
-
-            return bestGroup;
-        }
-
-        public IReadOnlyList<Transform> GetNearestPatrolGroup(Vector3 position)
-        {
-            if (_patrolGroups == null || _patrolGroups.Count == 0)
-                return null;
-
-            List<Transform> bestGroup = null;
-            float nearestDistance = float.MaxValue;
-
-            foreach (List<Transform> group in _patrolGroups)
-            {
-                if (!CanUseGroup(group))
-                    continue;
-
-                float distance = GetNearestPointDistanceSquared(group, position);
-                if (distance < nearestDistance ||
-                    (Mathf.Approximately(distance, nearestDistance) &&
-                     (bestGroup == null || group.Count > bestGroup.Count)))
-                {
-                    bestGroup = group;
-                    nearestDistance = distance;
-                }
-            }
-
-            return bestGroup;
-        }
-
-        public bool IsClosedPatrolGroup(IReadOnlyList<Transform> group)
-        {
-            return group != null && object.ReferenceEquals(group, _closedPatrolGroup);
-        }
-
-        public int GetNearestPointIndex(Vector3 position)
-        {
-            if (_points == null || _points.Count == 0)
-            {
-                Debug.LogError($"[WaypointGroup] Points are empty. name={name}", this);
-                return -1;
-            }
-
-            int nearestIndex = -1;
-            float nearestDistance = float.MaxValue;
+            int nearestIndex = 0;
+            float nearestSqr = float.MaxValue;
 
             for (int i = 0; i < _points.Count; i++)
             {
-                Transform point = _points[i];
-                if (point == null)
-                    continue;
+                if (_points[i] == null) continue;
 
-                float distance = (point.position - position).sqrMagnitude;
-                if (distance < nearestDistance)
+                float sqr = (position - _points[i].position).sqrMagnitude;
+                if (sqr < nearestSqr)
                 {
-                    nearestDistance = distance;
+                    nearestSqr = sqr;
                     nearestIndex = i;
                 }
             }
@@ -106,50 +42,115 @@ namespace InGame.Enemy.StateMachine
             return nearestIndex;
         }
 
-        [ContextMenu("Refresh Points From Children")]
-        private void RefreshPointsFromChildren()
+        private void OnDrawGizmosSelected()
         {
-#if UNITY_EDITOR
-            UnityEditor.Undo.RecordObject(this, "Refresh Patrol Waypoints");
-#endif
             if (_points == null)
-                _points = new List<Transform>();
-            else
-                _points.Clear();
+                return;
 
-            for (int i = 0; i < transform.childCount; i++)
-                _points.Add(transform.GetChild(i));
+            for (int i = 0; i < _points.Count; i++)
+            {
+                if (_points[i] == null) continue;
 
-            if (_patrolGroups == null)
-                _patrolGroups = new List<List<Transform>>();
-            else
-                _patrolGroups.Clear();
-            _closedPatrolGroup = null;
+                Vector3 pos = _points[i].position;
+                Gizmos.color = Color.red;
+                Gizmos.DrawSphere(pos, 0.3f);
+
+                if (i + 1 < _points.Count && _points[i + 1] != null)
+                {
+                    DrawNavMeshPath(pos, _points[i + 1].position);
+                }
+
 #if UNITY_EDITOR
-            UnityEditor.EditorUtility.SetDirty(this);
+                Handles.Label(pos + Vector3.up * 0.6f, i.ToString());
+#endif
+            }
+        }
+
+        private void DrawNavMeshPath(Vector3 from, Vector3 to)
+        {
+            NavMeshPath path = new NavMeshPath();
+
+            bool isConnected =
+                NavMesh.SamplePosition(from, out NavMeshHit fromHit, 2f, NavMesh.AllAreas) &&
+                NavMesh.SamplePosition(to, out NavMeshHit toHit, 2f, NavMesh.AllAreas) &&
+                NavMesh.CalculatePath(fromHit.position, toHit.position, NavMesh.AllAreas, path) &&
+                path.status == NavMeshPathStatus.PathComplete;
+
+            if (!isConnected)
+            {
+                Gizmos.color = Color.yellow;
+                DrawPathLine(new[]
+                {
+                    from + Vector3.up * PathGizmoHeightOffset,
+                    to + Vector3.up * PathGizmoHeightOffset,
+                });
+                return;
+            }
+
+            Gizmos.color = Color.red;
+            Vector3[] corners = path.corners;
+            Vector3[] liftedCorners = new Vector3[corners.Length];
+            for (int i = 0; i < corners.Length; i++)
+            {
+                liftedCorners[i] = corners[i] + Vector3.up * PathGizmoHeightOffset;
+            }
+
+            DrawPathLine(liftedCorners);
+        }
+
+        private void DrawPathLine(Vector3[] points)
+        {
+#if UNITY_EDITOR
+            if (points.Length >= 2)
+            {
+                Color previousColor = Handles.color;
+                Handles.color = Gizmos.color;
+                Handles.DrawAAPolyLine(PathGizmoLineWidth, points);
+                Handles.color = previousColor;
+            }
+#else
+            for (int i = 0; i + 1 < points.Length; i++)
+                Gizmos.DrawLine(points[i], points[i + 1]);
 #endif
         }
 
-        private bool CanUseGroup(List<Transform> group)
+        [ContextMenu("Snap Waypoints To Ground")]
+        private void SnapWaypointsToGround()
         {
-            return group.Count > 1 || (_points != null && _points.Count == 1);
-        }
+            if (_points == null)
+                return;
 
-        private static float GetNearestPointDistanceSquared(List<Transform> group, Vector3 position)
-        {
-            float nearestDistance = float.MaxValue;
-
-            foreach (Transform point in group)
+#if UNITY_EDITOR
+            Undo.RecordObject(this, "Snap Waypoints To Ground");
+#endif
+            for (int i = 0; i < _points.Count; i++)
             {
+                Transform point = _points[i];
                 if (point == null)
                     continue;
 
-                float distance = (point.position - position).sqrMagnitude;
-                if (distance < nearestDistance)
-                    nearestDistance = distance;
+                Vector3 rayOrigin = point.position + Vector3.up * RaycastOriginHeight;
+                if (!Physics.Raycast(
+                        rayOrigin,
+                        Vector3.down,
+                        out RaycastHit hit,
+                        RaycastDistance,
+                        _groundLayerMask,
+                        QueryTriggerInteraction.Ignore))
+                {
+                    Debug.LogError($"[WaypointGroup] Ground was not found below waypoint. point={point.name}", point);
+                    continue;
+                }
+
+#if UNITY_EDITOR
+                Undo.RecordObject(point, "Snap Waypoints To Ground");
+#endif
+                point.position = hit.point;
             }
 
-            return nearestDistance;
+#if UNITY_EDITOR
+            EditorUtility.SetDirty(this);
+#endif
         }
     }
 }

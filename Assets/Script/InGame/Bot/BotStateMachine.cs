@@ -32,23 +32,6 @@ namespace InGame.Bot.StateMachine
         public ReadOnlyReactiveProperty<CommandSession> CurrentCommand => _currentCommand;
         public bool HasRandomizedStartPosition { get; private set; }
 
-        public WaypointGroup PatrolGroup
-        {
-            get
-            {
-                if (_enemyState == null)
-                    return null;
-
-                foreach (var state in _enemyState)
-                {
-                    var patrolState = state as PatrolState;
-                    if (patrolState != null)
-                        return patrolState.WaypointGroup;
-                }
-
-                return null;
-            }
-        }
 
         private void Start()
         {
@@ -67,7 +50,6 @@ namespace InGame.Bot.StateMachine
                 return;
             }
 
-            RandomizeStartPosition();
             var context = new StateContext()
             {
                 TargetTeam = TeamType.Player,
@@ -79,19 +61,9 @@ namespace InGame.Bot.StateMachine
             };
 
             _stateMachine = new(_enemyState, context);
-            _healthControl.OnDie += () => _stateMachine.StopState();
-        }
-
-        private void RandomizeStartPosition()
-        {
-            var patrolGroup = PatrolGroup;
-            if (patrolGroup == null)
-                return;
-
-            HasRandomizedStartPosition = BotStartPositionRandomizer.TryRandomize(
-                transform,
-                patrolGroup,
-                _minimumStartDistance);
+            _healthControl.OnDie += OnDie;
+            if (_healthControl.IsDie)
+                OnDie();
         }
 
         private void Update()
@@ -102,13 +74,25 @@ namespace InGame.Bot.StateMachine
             _stateMachine.Update();
         }
 
+        private void OnDestroy()
+        {
+            if (_healthControl != null)
+                _healthControl.OnDie -= OnDie;
+        }
+
         public void RequestChangeState(Type type)
         {
+            if (_stateMachine == null || _healthControl.IsDie)
+                return;
+
             _stateMachine.RequestChangeState(type);
         }
 
         public void RequestChangeState(Type type, CommandSession command)
         {
+            if (_stateMachine == null || _healthControl.IsDie)
+                return;
+
             _currentCommand.Value = command;
             command.OnFinish += () =>
             {
@@ -116,6 +100,19 @@ namespace InGame.Bot.StateMachine
                     _currentCommand.Value = null;
             };
             _stateMachine.RequestChangeState(type, command);
+        }
+
+        private void OnDie()
+        {
+            _stateMachine?.StopState();
+
+            CommandSession command = _currentCommand.Value;
+            if (command == null)
+                return;
+
+            command.RemoveAlly(transform);
+            if (_currentCommand.Value == command)
+                _currentCommand.Value = null;
         }
 
         private void Reset()
