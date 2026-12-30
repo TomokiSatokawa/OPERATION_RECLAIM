@@ -24,11 +24,8 @@ public class PlayerRifleController : MonoBehaviour
     {
         _shooter.OnShot += HandleShot;
 
-        InputManager.Attack.Subscribe(x =>
-        {
-            _isShot = x;
-            if (x) _shooter.ResetInterval();
-        }).RegisterTo(destroyCancellationToken);
+        InputManager.Attack.Subscribe(HandleAttack)
+            .RegisterTo(destroyCancellationToken);
 
         InputManager.Reload.Subscribe(_ => _shooter.Reload())
             .RegisterTo(destroyCancellationToken);
@@ -43,6 +40,24 @@ public class PlayerRifleController : MonoBehaviour
         var result = _shooter.TryShot();
         if (result is ShotResult.NoAmmo or ShotResult.Reloading)
             _isShot = false;
+    }
+
+    private void HandleAttack(bool isPressed)
+    {
+        _isShot = false;
+        if (!isPressed) return;
+
+        var rifle = _shooter.CurrentRifle;
+        if (rifle == null || rifle.Reloading.CurrentValue) return;
+
+        if (rifle.RemainingBulletCount.CurrentValue <= 0)
+        {
+            _shooter.Reload();
+            return;
+        }
+
+        _isShot = true;
+        _shooter.ResetInterval();
     }
 
     private void HandleShot()
