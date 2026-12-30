@@ -443,7 +443,7 @@ MonoBehaviour:
     - rid: 7286859728833216866
       type: {class: AllyMovementState, ns: , asm: Assembly-CSharp}
       data:
-        _stopDistance: 3
+        _stopDistance: 0
         _waitSecond: 0
     - rid: 7286859728833216867
       type: {class: AllyRetreatState, ns: , asm: Assembly-CSharp}
