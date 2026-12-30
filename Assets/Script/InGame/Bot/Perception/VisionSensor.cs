@@ -301,7 +301,7 @@ namespace InGame.Bot.Perception
             Vector3 direction = targetPosition - origin;
             float distance = direction.magnitude;
 
-            bool isHit = Physics.Raycast(origin, direction.normalized, distance, _obstacleLayer);
+            bool isHit = Physics.Raycast(origin, direction.normalized, distance, _obstacleLayer, QueryTriggerInteraction.Ignore);
 
             return isHit;
         }

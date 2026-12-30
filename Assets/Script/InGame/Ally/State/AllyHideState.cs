@@ -1,4 +1,5 @@
 using InGame.Enemy.StateMachine;
+using InGame.Stage;
 using UnityEngine;
 
 namespace InGame.Ally.State
@@ -24,7 +25,8 @@ namespace InGame.Ally.State
 
             _coverPoint.TryReserve(context.Agent);
 
-            context.Agent.SetDestination(_coverPoint.HidePosition);
+            if (AllyLaserPathGuard.TrySetDestination(context.Agent, _coverPoint.HidePosition))
+                context.Agent.isStopped = false;
         }
 
         protected override void OnExit(AllyContext context)

@@ -7,13 +7,6 @@ public class SecuritySwitch : MonoBehaviour, IInteractable
 {
     [SerializeField] private SecurityLaser[] _lasers;
 
-    private void SetEnableLaser(bool enable)
-    {
-        foreach (var laser in _lasers)
-        {
-            laser.SetLaserEnabled(enable);
-        }
-    }
 
     [SerializeField] private Vector3 _targetRotation;
     [SerializeField] private float _duration;
@@ -83,7 +76,10 @@ public class SecuritySwitch : MonoBehaviour, IInteractable
         sequence.Append(_liver.DOLocalRotateQuaternion(target, 0.08f).SetEase(Ease.InQuad));
         sequence.AppendCallback(() =>
         {
-            SetEnableLaser(false);
+            foreach (var laser in _lasers)
+            {
+                laser.RegisterDeactivation(this);
+            }
             OnInteract?.Invoke();
         });
     }

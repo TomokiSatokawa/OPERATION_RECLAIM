@@ -1,56 +1,82 @@
+using Common;
 using InGame.Common;
 using UnityEngine;
-using UnityEngine.AI;
+
 
 namespace InGame.Stage
 {
     /// <summary>
-    /// ÚG‚µ‚½‘ÎÛ‚Éƒ_ƒ[ƒW‚ğ—^‚¦‚éƒZƒLƒ…ƒŠƒeƒBƒŒ[ƒU[B
+    /// æ¥è§¦ã—ãŸå¯¾è±¡ã«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ä¸ãˆã‚‹ã‚»ã‚­ãƒ¥ãƒªãƒ†ã‚£ãƒ¬ãƒ¼ã‚¶ãƒ¼ã€‚
     /// </summary>
-    public class SecurityLaser : MonoBehaviour
+    public class SecurityLaser : LaserBase
     {
         [SerializeField] private CharacterContext _damageSource;
         [SerializeField] private LineRenderer[] _laserRenderer;
         [SerializeField] private float _maxDistance;
         [SerializeField] private LayerMask _targetLayerMask;
         [SerializeField] private bool _isLaserEnabled = true;
+        [Tooltip("æ•µãŒ NavMesh ã®åœæ­¢è·é›¢ã«é”ã™ã‚‹å‰ã«è§£é™¤ã§ãã‚‹è·é›¢")]
+        [SerializeField, Min(0f)] private float _enemyDeactivationDistance = 5.5f;
         [Header("Light")]
         [SerializeField] private float _offsetPos;
         [SerializeField] private Transform _hitPointLightStart;
         [SerializeField] private Transform _hitPointLightEnd;
 
         public bool IsLaserEnabled => _isLaserEnabled;
+        public Vector3 BeamStart => transform.position;
+        public Vector3 BeamEnd => transform.position + transform.forward * _maxDistance;
 
-        private const float NavMeshBlockerWidth = 1.25f;
-        private const float NavMeshBlockerHeight = 3f;
-        private const float NavMeshSampleDistance = 3f;
+        private const float EnemyReleaseDistanceOffset = 0.5f;
 
-        // ƒGƒfƒBƒ^‚Å•Ç‚Ü‚Å‚Ì‹——£‚ğ‘ª‚é‚Æ‚«‚Ì’Tõ‹——£iint.MaxValue ‚¾‚Æ’l‚ª‰ó‚ê‚é‚½‚ß—LŒÀ’l‚É‚·‚éj
+        private readonly ObjectFlagRegistry _deactivationRegistry = new();
+
+        // ã‚¨ãƒ‡ã‚£ã‚¿ã§å£ã¾ã§ã®è·é›¢ã‚’æ¸¬ã‚‹ã¨ãã®æ¢ç´¢è·é›¢ï¼ˆint.MaxValue ã ã¨å€¤ãŒå£Šã‚Œã‚‹ãŸã‚æœ‰é™å€¤ã«ã™ã‚‹ï¼‰
         private const float EditorProbeDistance = 1000f;
 
-        private GameObject _navMeshBlocker;
+
+        private bool _isDeactivatedByEnemy;
 
         private void OnEnable()
         {
-            // ƒGƒfƒBƒ^ã‚Å‚µ‚©XV‚³‚ê‚È‚¢ LineRenderer ‚ÌˆÊ’u‚ğAÀs‚É‚à _maxDistance ‚É‡‚í‚¹‚é
+            AllyLaserPathGuard.Register(this);
+            _deactivationRegistry.Reset();
+            _isDeactivatedByEnemy = false;
+            _isLaserEnabled = true;
+
+            // ã‚¨ãƒ‡ã‚£ã‚¿ä¸Šã§ã—ã‹æ›´æ–°ã•ã‚Œãªã„ LineRenderer ã®ä½ç½®ã‚’ã€å®Ÿè¡Œæ™‚ã«ã‚‚ _maxDistance ã«åˆã‚ã›ã‚‹
             UpdateLaserVisual();
 
-            foreach (var laser in _laserRenderer) 
-                laser.enabled = _isLaserEnabled;
-
-            if (_isLaserEnabled)
-                CreateNavigationBlocker();
+            SetLaserEnabled(true);
         }
 
         private void OnDisable()
         {
+            if (_isDeactivatedByEnemy)
+            {
+                _deactivationRegistry.UnregisterFlag(this);
+                _isDeactivatedByEnemy = false;
+                _isLaserEnabled = !_deactivationRegistry.Flag;
+            }
+
             foreach (var laser in _laserRenderer)
                 laser.enabled = false;
 
-            RemoveNavigationBlocker();
+            AllyLaserPathGuard.Unregister(this);
         }
 
-        public void SetLaserEnabled(bool isEnabled)
+        public override void RegisterDeactivation(object owner)
+        {
+            _deactivationRegistry.RegisterFlag(owner);
+            SetLaserEnabled(!_deactivationRegistry.Flag);
+        }
+
+        public override void UnregisterDeactivation(object owner)
+        {
+            _deactivationRegistry.UnregisterFlag(owner);
+            SetLaserEnabled(!_deactivationRegistry.Flag);
+        }
+
+        private void SetLaserEnabled(bool isEnabled)
         {
             _isLaserEnabled = isEnabled;
             if (!isActiveAndEnabled)
@@ -65,55 +91,13 @@ namespace InGame.Stage
             if (_hitPointLightEnd != null)
                 _hitPointLightEnd.gameObject.SetActive(isEnabled);
 
-            if (isEnabled)
-                CreateNavigationBlocker();
-            else
-                RemoveNavigationBlocker();
-        }
 
-        private void RemoveNavigationBlocker()
-        {
-            if (_navMeshBlocker == null)
-                return;
-
-            Destroy(_navMeshBlocker);
-            _navMeshBlocker = null;
-        }
-
-        private void CreateNavigationBlocker()
-        {
-            if (_navMeshBlocker != null || !isActiveAndEnabled || !_isLaserEnabled)
-                return;
-            Vector3 origin = transform.position;
-            Vector3 endpoint = origin + transform.forward * _maxDistance;
-            Vector3 horizontalDirection = Vector3.ProjectOnPlane(endpoint - origin, Vector3.up);
-            float horizontalLength = horizontalDirection.magnitude;
-            Vector3 center = (origin + endpoint) * 0.5f;
-
-            if (NavMesh.SamplePosition(center, out var floor, NavMeshSampleDistance, NavMesh.AllAreas))
-                center.y = floor.position.y + NavMeshBlockerHeight * 0.5f;
-
-            if (horizontalLength <= Mathf.Epsilon)
-            {
-                horizontalDirection = Vector3.forward;
-                horizontalLength = 0f;
-            }
-            else
-            {
-                horizontalDirection /= horizontalLength;
-            }
-
-            _navMeshBlocker = new GameObject($"{name} NavMesh Blocker");
-            _navMeshBlocker.transform.SetPositionAndRotation(center, Quaternion.LookRotation(horizontalDirection, Vector3.up));
-            var obstacle = _navMeshBlocker.AddComponent<NavMeshObstacle>();
-            obstacle.shape = NavMeshObstacleShape.Box;
-            obstacle.size = new Vector3(NavMeshBlockerWidth, NavMeshBlockerHeight, horizontalLength + NavMeshBlockerWidth);
-            obstacle.carving = true;
-            obstacle.carveOnlyStationary = false;
         }
 
         private void Update()
         {
+            UpdateEnemyDeactivation();
+
             if (!_isLaserEnabled)
                 return;
 
@@ -122,6 +106,25 @@ namespace InGame.Stage
             {
                 target.Damage(_damageSource, int.MaxValue);
             }
+        }
+
+        private void UpdateEnemyDeactivation()
+        {
+            float distance = _enemyDeactivationDistance;
+            if (_isDeactivatedByEnemy)
+                distance += EnemyReleaseDistanceOffset;
+
+            Vector3 start = transform.position;
+            Vector3 end = start + transform.forward * _maxDistance;
+            bool isEnemyNear = EnemyLaserProximity.IsEnemyNear(start, end, distance);
+            if (isEnemyNear == _isDeactivatedByEnemy)
+                return;
+
+            _isDeactivatedByEnemy = isEnemyNear;
+            if (isEnemyNear)
+                RegisterDeactivation(this);
+            else
+                UnregisterDeactivation(this);
         }
 
         private bool TryGetLaserHit(float distance, out RaycastHit hitInfo)
@@ -139,7 +142,7 @@ namespace InGame.Stage
 
         private void OnDrawGizmosSelected()
         {
-            // Às’†‚É _maxDistance ‚ğ‘‚«Š·‚¦‚È‚¢
+            // å®Ÿè¡Œä¸­ã« _maxDistance ã‚’æ›¸ãæ›ãˆãªã„
             if (Application.isPlaying)
                 return;
 
@@ -147,8 +150,8 @@ namespace InGame.Stage
         }
 
         /// <summary>
-        /// ƒŒ[ƒU[‚Ìæ‚É‚ ‚é•Ç‚Ü‚Å‚Ì‹——£‚ğ‘ª‚èA_maxDistance ‚Æƒ‰ƒCƒ“‚Ì•\¦‚É”½‰f‚·‚éB
-        /// ‰½‚É‚à“–‚½‚ç‚È‚©‚Á‚½ê‡‚Í _maxDistance ‚ğ•ÏX‚µ‚È‚¢B
+        /// ãƒ¬ãƒ¼ã‚¶ãƒ¼ã®å…ˆã«ã‚ã‚‹å£ã¾ã§ã®è·é›¢ã‚’æ¸¬ã‚Šã€_maxDistance ã¨ãƒ©ã‚¤ãƒ³ã®è¡¨ç¤ºã«åæ˜ ã™ã‚‹ã€‚
+        /// ä½•ã«ã‚‚å½“ãŸã‚‰ãªã‹ã£ãŸå ´åˆã¯ _maxDistance ã‚’å¤‰æ›´ã—ãªã„ã€‚
         /// </summary>
         private void ClampLaserLength()
         {
@@ -157,7 +160,7 @@ namespace InGame.Stage
             {
                 _maxDistance = hitInfo.distance;
 #if UNITY_EDITOR
-                // Gizmo “à‚Å‚ÌƒtƒB[ƒ‹ƒh•ÏX‚Í‚»‚Ì‚Ü‚Ü‚¾‚Æ•Û‘¶‚³‚ê‚È‚¢‚½‚ß
+                // Gizmo å†…ã§ã®ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰å¤‰æ›´ã¯ãã®ã¾ã¾ã ã¨ä¿å­˜ã•ã‚Œãªã„ãŸã‚
                 UnityEditor.EditorUtility.SetDirty(this);
 #endif
             }
@@ -175,7 +178,7 @@ namespace InGame.Stage
 
             foreach (var laser in _laserRenderer)
             {
-                // LineRenderer ‚ªƒ[ƒJƒ‹À•Wİ’è‚Ìê‡‚Íƒ[ƒJƒ‹‚É•ÏŠ·‚·‚é
+                // LineRenderer ãŒãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™è¨­å®šã®å ´åˆã¯ãƒ­ãƒ¼ã‚«ãƒ«ã«å¤‰æ›ã™ã‚‹
                 if (!laser.useWorldSpace)
                 {
                     var rendererTransform = laser.transform;
@@ -197,7 +200,7 @@ namespace InGame.Stage
 #if UNITY_EDITOR
                 UnityEditor.Undo.RecordObject(_hitPointLightEnd, "Set Hit Point Light Pos");
 #endif
-                // ƒŒ[ƒU[‚ÌŒ´“_‚©‚ç‚Ì‹——£‚Å”z’u‚·‚é
+                // ãƒ¬ãƒ¼ã‚¶ãƒ¼ã®åŸç‚¹ã‹ã‚‰ã®è·é›¢ã§é…ç½®ã™ã‚‹
                 _hitPointLightEnd.position = transform.position + transform.forward * (_maxDistance - _offsetPos);
             }
 
@@ -206,7 +209,7 @@ namespace InGame.Stage
 #if UNITY_EDITOR
                 UnityEditor.Undo.RecordObject(_hitPointLightStart, "Set Hit Point Light Pos");
 #endif
-                // ƒŒ[ƒU[‚ÌŒ´“_‚©‚ç‚Ì‹——£‚Å”z’u‚·‚é
+                // ãƒ¬ãƒ¼ã‚¶ãƒ¼ã®åŸç‚¹ã‹ã‚‰ã®è·é›¢ã§é…ç½®ã™ã‚‹
                 _hitPointLightStart.position = transform.position + transform.forward * _offsetPos;
             }
         }

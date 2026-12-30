@@ -1,9 +1,11 @@
 ﻿using System;
 using Common.Motion;
 using InGame.Bot.Perception;
+using InGame.Common;
 using InGame.Enemy;
 using InGame.Player.Motion;
 using InGame.Player.Rifle;
+using InGame.Stage;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -37,6 +39,8 @@ namespace InGame.Bot
         private float _baseAgentAngularSpeed;
         private float _lastTimeScale = 1f;
         private bool _hasMoveTarget;
+        private bool _isAlly;
+        private bool _isLaserBlocked;
         private bool _isMovePaused;
         private bool _allowRun;
         private bool _isRunning;
@@ -49,7 +53,7 @@ namespace InGame.Bot
         private Vector3 _facingTargetPosition;
 
         public RifleData RifleData => _rifleControl.CurrentRifle;
-        public bool HasArrived => !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance;
+        public bool HasArrived => !_isLaserBlocked && !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance;
         public Vector3 Velocity => _agent.velocity;
         public PerceptionSystem Perception => _perceptionSystem;
 
@@ -63,6 +67,7 @@ namespace InGame.Bot
 
         private void Awake()
         {
+            _isAlly = TryGetComponent(out CharacterContext character) && character.TeamType == TeamType.Player;
             if (_agent == null)
                 _agent = GetComponent<NavMeshAgent>();
 
@@ -75,6 +80,14 @@ namespace InGame.Bot
 
         private void Update()
         {
+            if (_isAlly && _agent.isOnNavMesh && _agent.hasPath &&
+                AllyLaserPathGuard.IsSegmentBlocked(transform.position, _agent.steeringTarget, _agent.radius))
+            {
+                AllyLaserPathGuard.StopAgent(_agent);
+                _hasMoveTarget = false;
+                _isLaserBlocked = true;
+            }
+
             UpdateMoveFacing();
             if (_hasMoveTarget && HasArrived)
             {
@@ -103,8 +116,18 @@ namespace InGame.Bot
                 return false;
             }
 
-            if (!_agent.SetDestination(position))
+            bool isDestinationSet = _isAlly
+                ? AllyLaserPathGuard.TrySetDestination(_agent, position)
+                : _agent.SetDestination(position);
+            _isLaserBlocked = _isAlly && !isDestinationSet;
+            if (!isDestinationSet)
             {
+                if (_isLaserBlocked)
+                {
+                    _hasMoveTarget = false;
+                    return false;
+                }
+
                 Debug.LogError($"[BotController] 目的地を設定できません: {name} / {position}");
                 return false;
             }
@@ -126,6 +149,12 @@ namespace InGame.Bot
         public void SetStopDistance(float distance)
         {
             _agent.stoppingDistance = distance;
+        }
+
+        public bool HasArrivedWithinDistance(float tolerance)
+        {
+            float arrivalDistance = _agent.stoppingDistance + Mathf.Max(0f, tolerance);
+            return !_isLaserBlocked && !_agent.pathPending && _agent.remainingDistance <= arrivalDistance;
         }
 
         public void StopMove()
