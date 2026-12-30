@@ -18,27 +18,43 @@ namespace InGame.Item
 
         public void Throw(ItemData item, Transform player)
         {
-            if (item == null || item.Prefab == null)
-            {
-                Debug.LogError($"[Item] 投げるアイテムのPrefabが未設定です。Item={item}", player);
+            if (!TryGetLaunch(item, player, out Vector3 release, out Vector3 velocity, out int layers, true))
                 return;
-            }
 
-            float radius = item.Prefab.Radius;
-            if (_shoulder == null || _aimCamera == null || _throwSpeed <= 0f || radius <= 0f)
-            {
-                Debug.LogError($"[Item] 投擲設定が不正です。肩={_shoulder}, カメラ={_aimCamera}, 速度={_throwSpeed}, 半径={radius}", player);
-                return;
-            }
-
-            int layers = Physics.DefaultRaycastLayers & ~(1 << player.gameObject.layer);
-            Vector3 release = GetReleasePosition(player, radius, layers);
-            Vector3 velocity = GetLaunchVelocity(release, layers);
             ItemBase instance = UnityEngine.Object.Instantiate(item.Prefab, release, player.rotation);
             if (instance is CameraItem cameraItem)
                 cameraItem.Initialize(_cameraSwitcher);
 
             instance.Throw(velocity, layers);
+        }
+
+        public bool TryGetLaunch(ItemData item, Transform player, out Vector3 release,
+            out Vector3 velocity, out int layers, bool logErrors = false)
+        {
+            release = default;
+            velocity = default;
+            layers = default;
+            if (item == null || item.Prefab == null || player == null)
+            {
+                if (logErrors)
+                    Debug.LogError($"[Item] 投擲対象が未設定です。Item={item}, Player={player}", player);
+
+                return false;
+            }
+
+            float radius = item.Prefab.Radius;
+            if (_shoulder == null || _aimCamera == null || _throwSpeed <= 0f || radius <= 0f)
+            {
+                if (logErrors)
+                    Debug.LogError($"[Item] 投擲設定が不正です。肩={_shoulder}, カメラ={_aimCamera}, 速度={_throwSpeed}, 半径={radius}", player);
+
+                return false;
+            }
+
+            layers = Physics.DefaultRaycastLayers & ~(1 << player.gameObject.layer);
+            release = GetReleasePosition(player, radius, layers);
+            velocity = GetLaunchVelocity(release, layers);
+            return true;
         }
 
         private Vector3 GetReleasePosition(Transform player, float radius, int layers)

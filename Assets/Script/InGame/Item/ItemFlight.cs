@@ -21,6 +21,7 @@ namespace InGame.Item
 
         public Vector3 Position { get; private set; }
         public bool HasLanded { get; private set; }
+        public Vector3 LandingNormal { get; private set; }
 
         public ItemFlight(Vector3 position, Vector3 velocity, float radius, int layers)
         {
@@ -58,6 +59,7 @@ namespace InGame.Item
             {
                 if (_hasBounced || -Vector3.Dot(_velocity, hit.normal) < MinBounceSpeed)
                 {
+                    LandingNormal = hit.normal;
                     HasLanded = true;
                     return;
                 }

@@ -10,17 +10,20 @@ namespace InGame.Item
     /// </summary>
     public class ItemController : MonoBehaviour
     {
+        private const float ListCloseDelay = 0.5f;
+        private const float PreviewHoldDelay = 0.2f;
+
         [SerializeField] private ItemList _itemList;
         [FormerlySerializedAs("_startSelectItem")]
         [SerializeField] private ItemData _initialItem;
-        [FormerlySerializedAs("_development")]
-        [SerializeField, Min(0f)] private float _holdDuration = 1f;
         [FormerlySerializedAs("_scollSpeed")]
         [FormerlySerializedAs("_scrollSpeed")]
         [SerializeField] private float _scrollSensitivity = 1f;
         [SerializeField] private ItemThrower _thrower = new();
 
+        private readonly ItemTrajectoryPreview _preview = new();
         private float? _pressedAt;
+        private float _lastScrollTime;
         private ItemSelection _selection;
 
         public event Action<ItemData> UseRequested;
@@ -40,41 +43,73 @@ namespace InGame.Item
 
         private void Update()
         {
-            var button = InputService.Player.Item;
-            if (button.Down)
+            float scroll = InputService.UI.ScrollWheel.Value.y * _scrollSensitivity;
+            if (scroll != 0f)
+            {
+                if (!_selection.IsOpen)
+                {
+                    _selection.Open();
+                    _itemList.Expand();
+                }
+
+                _lastScrollTime = Time.time;
+                if (_selection.TryMove(scroll))
+                    _itemList.Highlight(_selection.HighlightedItemIndex);
+            }
+
+            UpdateThrowInput();
+
+            if (_selection.IsOpen && Time.time - _lastScrollTime >= ListCloseDelay)
+                CloseList(true);
+        }
+
+        private void OnDisable()
+        {
+            _pressedAt = null;
+            _preview.Hide();
+            CancelInput();
+        }
+
+        private void OnDestroy()
+        {
+            _preview.Dispose();
+        }
+
+        private void UpdateThrowInput()
+        {
+            if (InputService.Player.Item.Down)
                 _pressedAt = Time.time;
 
             if (!_pressedAt.HasValue)
                 return;
 
-            if (button.Key && !_selection.IsOpen && Time.time - _pressedAt.Value >= _holdDuration)
+            if (InputService.Player.Item.Key && Time.time - _pressedAt.Value >= PreviewHoldDelay)
             {
-                _selection.Open();
-                _itemList.Expand();
+                if (_thrower.TryGetLaunch(_itemList.SelectedItem, transform,
+                    out Vector3 release, out Vector3 velocity, out int layers))
+                {
+                    _preview.Show(release, velocity, _itemList.SelectedItem.Prefab.Radius, layers);
+                }
+                else
+                {
+                    _preview.Hide();
+                }
             }
 
-            if (_selection.IsOpen && (button.Key || button.Up))
-            {
-                float scroll = InputService.UI.ScrollWheel.Value.y * _scrollSensitivity;
-                if (_selection.TryMove(scroll))
-                    _itemList.Highlight(_selection.HighlightedItemIndex);
-            }
-
-            if (button.Up)
+            if (InputService.Player.Item.Up)
             {
                 _pressedAt = null;
+                _preview.Hide();
                 if (_selection.IsOpen)
                     CloseList(true);
-                else
-                    UseSelectedItem();
-            }
-            else if (!button.Key)
-                CancelInput();
-        }
 
-        private void OnDisable()
-        {
-            CancelInput();
+                UseSelectedItem();
+            }
+            else if (!InputService.Player.Item.Key)
+            {
+                _pressedAt = null;
+                _preview.Hide();
+            }
         }
 
         private void UseSelectedItem()
@@ -86,7 +121,6 @@ namespace InGame.Item
 
         private void CancelInput()
         {
-            _pressedAt = null;
             if (_selection != null && _selection.IsOpen)
                 CloseList(false);
         }
@@ -143,7 +177,7 @@ namespace InGame.Item
                 return false;
 
             // ホイールの出力が大きい環境でも、1フレームに1項目まで移動する。
-            int next = Math.Clamp(_displayIndex + Math.Sign(_scrollAmount), 0, _count - 1);
+            int next = (_displayIndex + Math.Sign(_scrollAmount) + _count) % _count;
             _scrollAmount = 0f;
             if (next == _displayIndex)
                 return false;
