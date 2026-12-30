@@ -23,6 +23,7 @@ namespace PlayerInput
         public static Vector2 Move { get; private set; }
         public static Vector2 Look { get; private set; }
         public static float Dash { get; private set; }
+        public static bool IsMoveEnabled { get; private set; } = true;
         public static float LookSensitivity { get; private set; }
 
         private static ReactiveProperty<bool> _attack = new();
@@ -47,6 +48,7 @@ namespace PlayerInput
 
         private void Awake()
         {
+            IsMoveEnabled = true;
             Move = Vector2.zero;
             Look = Vector2.zero;
             _mouseLookDeltaX = 0f;
@@ -199,6 +201,7 @@ namespace PlayerInput
 
         public static void SetMoveEnabled(bool enabled)
         {
+            IsMoveEnabled = enabled;
             SetEnabled(_gameInput.Player.Move,enabled);
             SetEnabled(_gameInput.Player.Dash,enabled);
             SetEnabled(_gameInput.Player.Jump,enabled);

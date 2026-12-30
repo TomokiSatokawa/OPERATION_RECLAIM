@@ -1,5 +1,6 @@
 using System;
 using Common.Motion;
+using InGame.Player;
 using PlayerInput;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ public class PlayerMovement : MovementStateProvider
     private CapsuleCollider _capsuleCollider;
     private int _movementQueryMask;
     private bool _isCrouching = false;
+    private readonly ForwardDoubleTapDash _doubleTapDash = new();
     public Vector2 MoveAmount { get; private set; }
     public bool IsRun { get; private set; }
     public event Action OnCrouched;
@@ -33,8 +35,17 @@ public class PlayerMovement : MovementStateProvider
         _movementQueryMask = _groundMask & ~(1 << gameObject.layer);
     }
 
-    public void Update()
+    private void Update()
     {
+        if (IgnoreInput || !InputManager.IsMoveEnabled)
+        {
+            _doubleTapDash.Reset();
+        }
+        else
+        {
+            _doubleTapDash.Update(InputService.Player.Move.Value.y, Time.unscaledTimeAsDouble);
+        }
+
         if (InputService.Player.Crouching.Down)
         {
             _isCrouching = !_isCrouching;
@@ -44,6 +55,11 @@ public class PlayerMovement : MovementStateProvider
         }
     }
 
+    private void OnDisable()
+    {
+        _doubleTapDash.Reset();
+    }
+
     private void FixedUpdate()
     {
         Move();
@@ -51,12 +67,12 @@ public class PlayerMovement : MovementStateProvider
 
     private void Move()
     {
-        Vector2 moveInput = InputManager.Move;
+        Vector2 moveInput = InputManager.IsMoveEnabled ? InputService.Player.Move.Value : Vector2.zero;
 
         if (IgnoreInput)
-            moveInput = Vector3.zero;
+            moveInput = Vector2.zero;
 
-        float dashAmount = InputManager.Dash;
+        float dashAmount = _doubleTapDash.IsDashing ? 1f : InputManager.Dash;
 
         //æi‚Ì“ü—Í‚ª‚È‚¢A‰¡Ž²‚ÌˆÚ“®‚ª‹­‚·‚¬‚éê‡‘–‚ç‚È‚¢
         if (moveInput.y < 1f || Mathf.Abs(moveInput.x) > 0.9f)
