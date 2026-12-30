@@ -34,7 +34,12 @@ namespace InGame.Quest
 
         public void AddCount()
         {
-            _count = Math.Min(_count + 1, _requiredCount);
+            AddCount(1);
+        }
+
+        public void AddCount(int count)
+        {
+            _count = (int)Math.Min((long)_count + Math.Max(0, count), _requiredCount);
             Normalized = (float)_count / _requiredCount;
         }
     }

@@ -30,6 +30,7 @@ namespace InGame.Quest
         [SerializeField] private SecuritySwitch _securitySwitch;
 
         private readonly QuestProgress _progress = new();
+        private readonly QuestEventBuffer _eventBuffer = new();
         private readonly ReactiveProperty<QuestData> _onNextQuest = new(null);
         private MapPinBase _questPin;
         private int _currentIndex;
@@ -149,6 +150,7 @@ namespace InGame.Quest
 
                 _currentIndex = questIndex;
                 _progress.Reset(_completeInputDuration, quest.RequiredCount);
+                _progress.AddCount(_eventBuffer.Consume(quest.CompleteEvent, quest.RequiredCount));
                 _initialDistance = quest.CompleteEvent == QuestCompleteEvent.Distance
                     ? Vector3.Distance(_player.position, quest.Position)
                     : 0f;
@@ -204,8 +206,26 @@ namespace InGame.Quest
 
         private void RecordEvent(QuestCompleteEvent questEvent)
         {
-            if (_isRunning && _onNextQuest.Value.CompleteEvent == questEvent)
+            if (!_isRunning || _onNextQuest.Value == null) return;
+
+            if (_onNextQuest.Value.CompleteEvent == questEvent)
+            {
                 _progress.AddCount();
+                return;
+            }
+
+            if (HasFutureQuest(questEvent)) _eventBuffer.Record(questEvent);
+        }
+
+        private bool HasFutureQuest(QuestCompleteEvent questEvent)
+        {
+            for (int index = _currentIndex + 1; index < _questDatas.Length; index++)
+            {
+                QuestData quest = _questDatas[index];
+                if (quest != null && quest.CompleteEvent == questEvent) return true;
+            }
+
+            return false;
         }
 
         private void OnCrouched() => RecordEvent(QuestCompleteEvent.Crouch);
