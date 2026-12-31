@@ -494,6 +494,7 @@ MonoBehaviour:
       data:
         _stopDistance: 3
         _waypointGroup: {fileID: 0}
+        _patrolData: {fileID: 11400000, guid: 66a7eec346144ceba146add78c52becd, type: 2}
     - rid: 7286859407848636502
       type: {class: ChaseState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:

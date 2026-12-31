@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dfe5404a08b49aeb1fa5a9d2f4840f2, type: 3}
+  m_Name: PatrolData
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Enemy.StateMachine.PatrolData
+  _isCircular: 0
+  _isStationary: 0
+  _positions:
+  - {x: -11.62, y: 0.84072757, z: 20.65}
+  - {x: -12.26, y: 0.84072757, z: 6.15}
+  - {x: -12.95, y: 0.84072757, z: -7.77}
+  - {x: -30.58908, y: 2.8407266, z: -12.423035}
+  - {x: -35.43238, y: 0.84072757, z: 10.414496}
+  - {x: -28.401754, y: 0.84072876, z: 28.03114}
+
+
