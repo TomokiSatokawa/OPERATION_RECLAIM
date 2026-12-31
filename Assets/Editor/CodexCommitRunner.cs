@@ -16,6 +16,11 @@ namespace OperationReclaim.Editor
         private const string Prompt =
             "現在のGit作業ツリーの変更を機能ごとに分割し、現在のブランチにローカルコミットしてください。" +
             "ステージ済み・未ステージ・未追跡の差分を確認し、変更がなければ終了してください。" +
+            "Gitの状態はコマンドの終了コードで確認してください。" +
+            "マージ中は git rev-parse --verify --quiet MERGE_HEAD が終了コード0の場合です。" +
+            "git rev-parse --git-path はパスを返すだけなので、存在の証拠にしないでください。" +
+            "リベース中は rebase-merge または rebase-apply ディレクトリの存在で判定し、" +
+            "REBASE_HEAD 単独では判定しないでください。競合は git ls-files -u で確認してください。" +
             "マージ・リベース・競合中やブランチ未選択なら操作せず報告してください。" +
             "AGENTS.mdに従い、機能追加・修正・リファクタリングを依存順に整理し、同じファイルの別機能も必要に応じてハンク単位で分けてください。" +
             "Unityのアセットと対応する.meta、シーンやPrefabの参照は関連するコードとまとめてください。" +
@@ -28,6 +33,17 @@ namespace OperationReclaim.Editor
         private const string Command =
             "$ErrorActionPreference = 'Stop'; " +
             "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); " +
+            "$null = & git rev-parse --verify --quiet MERGE_HEAD; " +
+            "if ($LASTEXITCODE -eq 0) { throw 'Gitはマージ中です。' }; " +
+            "foreach ($state in @('rebase-merge', 'rebase-apply')) { " +
+            "$statePath = & git rev-parse --git-path $state; " +
+            "if ($LASTEXITCODE -ne 0) { throw 'Gitの状態を取得できません。' }; " +
+            "if (Test-Path -LiteralPath $statePath -PathType Container) { throw 'Gitはリベースまたは適用処理中です。' } }; " +
+            "$unmerged = & git ls-files -u; " +
+            "if ($LASTEXITCODE -ne 0) { throw 'Gitの競合状態を取得できません。' }; " +
+            "if ($unmerged) { throw '未解決の競合があります。' }; " +
+            "$branch = & git symbolic-ref --quiet HEAD; " +
+            "if ($LASTEXITCODE -ne 0) { throw 'ブランチが選択されていません。' }; " +
             "$package = Get-AppxPackage -Name OpenAI.Codex; " +
             "if (!$package) { throw 'Windows版Codexが見つかりません。' }; " +
             "$cli = Join-Path $package.InstallLocation 'app\\resources\\codex.exe'; " +
