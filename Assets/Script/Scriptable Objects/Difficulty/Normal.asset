@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1721d3c086f94c428519db422fe8002, type: 3}
+  m_Name: Normal
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Difficulty.DifficultyData
+  _enemies:
+  - _debugName: Center1
+    _patrolGroupID: Center
+    _isAnnular: 1
+    _isReverse: 0
+  - _debugName: Center2
+    _patrolGroupID: Center
+    _isAnnular: 1
+    _isReverse: 1
+  - _debugName: BackLeft1
+    _patrolGroupID: BackLeft
+    _isAnnular: 0
+    _isReverse: 0
+  - _debugName: BackLeft2
+    _patrolGroupID: BackLeft
+    _isAnnular: 0
+    _isReverse: 1
+  - _debugName: BackRight
+    _patrolGroupID: BackRight
+    _isAnnular: 0
+    _isReverse: 0
+  _allyCount: 3
+  _enemyPerception: {fileID: 11400000, guid: d84dbc18c28e43eda7434979b4236b35, type: 2}
+  _allyPerception: {fileID: 11400000, guid: 31b6d7e607bf4dabb5321aed2b02f0c1, type: 2}
