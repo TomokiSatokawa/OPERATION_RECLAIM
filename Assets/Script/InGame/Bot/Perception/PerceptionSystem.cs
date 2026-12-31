@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using InGame.Common;
+using InGame.Difficulty;
 using UnityEngine;
 
 namespace InGame.Bot.Perception
@@ -12,12 +13,11 @@ namespace InGame.Bot.Perception
     {
         [Header("基礎情報")]
         [SerializeField] private PerceptionBaseData _perceptionBaseData;
-        [Header("視認")]
-        [SerializeField] private VisionSensor _visionSensor;
-        [Header("予測")]
-        [SerializeField] private TargetTracker _targetTracker;
-        [Header("聴覚")]
-        [SerializeField] private SoundSensor _soundSensor;
+        [Header("プロパティ")]
+        [SerializeField] private PerceptionData _perceptionData;
+
+        private VisionSensor _visionSensor;
+        private SoundSensor _soundSensor;
 
         //外部API
         /// <summary> 敵を直視しているか </summary>
@@ -33,6 +33,9 @@ namespace InGame.Bot.Perception
 
         private void Start()
         {
+            _visionSensor = new VisionSensor(_perceptionData.VisionSensorData);
+            _soundSensor = new SoundSensor(_perceptionData.SoundSensorData);
+
             foreach (var target in TeamUnitDatabase.GetUnit(_perceptionBaseData.TargetTeam))
             {
                 if (target == null || target.HealthControl == null || target.HealthControl.IsDie)
@@ -48,7 +51,7 @@ namespace InGame.Bot.Perception
             {
                 if (target != null && !_targetTrackerDictionary.ContainsKey(target))
                 {
-                    _targetTrackerDictionary.Add(target, _targetTracker.Clone(target, _perceptionBaseData));
+                    _targetTrackerDictionary.Add(target, new(target, _perceptionBaseData, _perceptionData.TargetTrackerData));
                 }
             }
         }
@@ -74,7 +77,7 @@ namespace InGame.Bot.Perception
                 if (!_targetTrackerDictionary.TryGetValue(target, out var tracker))
                 {
                     // Also register targets that join after startup.
-                    tracker = _targetTracker.Clone(target, _perceptionBaseData);
+                    tracker = new(target, _perceptionBaseData, _perceptionData.TargetTrackerData);
                     _targetTrackerDictionary.Add(target, tracker);
                 }
 

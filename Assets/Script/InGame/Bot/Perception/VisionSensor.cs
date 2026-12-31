@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using InGame.Difficulty;
+using InGame.Item;
 using UnityEngine;
-using InGame.Common;
 
 namespace InGame.Bot.Perception
 {
@@ -17,15 +19,12 @@ namespace InGame.Bot.Perception
     [Serializable]
     public class VisionSensor : IReadOnlyVisionSensor
     {
-        [Header("éãîFäÓñ{èÓïÒ")]
-        [SerializeField] private float _visionDistance = 50;
-        [SerializeField, Range(0f, 180f)] private float _fieldOfView = 120f;
-        [SerializeField] private LayerMask _obstacleLayer;
-        [Header("îFéØéûä‘")]
-        [SerializeField] private float _detectionDuration = 0.5f;
-        [SerializeField,Min(0.0001f)] private float _detectionRecoveryRate = 0.5f;
-        [Header("ïîà ")]
-        [SerializeField] private float _headHeight;
+        private float _visionDistance = 50;
+        private float _fieldOfView = 120f;
+        private LayerMask _obstacleLayer;
+        private float _detectionDuration = 0.5f;
+        private float _detectionRecoveryRate = 0.5f;
+        private float _headHeight;
 
         private PerceptionBaseData _baseData;
         private IEnumerable<TrackingTarget> _targetUnit;
@@ -39,6 +38,16 @@ namespace InGame.Bot.Perception
 
         /// <summary> å©Ç¶ÇƒÇ¢ÇÈìG </summary>
         public IReadOnlyList<TrackingTarget> VisibleTargets => _visibleTargets;
+
+        public VisionSensor(VisionSensorData data)
+        {
+            _visionDistance = data.VisionDistance;
+            _fieldOfView = data.FieldOfView;
+            _obstacleLayer = data.ObstacleLayer;
+            _detectionDuration = data.DetectionDuration;
+            _detectionRecoveryRate = data.DetectionRecoveryRate;
+            _headHeight = data.HeadHeight;
+        }
 
         /// <summary>Returns the position of the highest-priority part currently visible.</summary>
         public bool TryGetAimPosition(TrackingTarget target, out Vector3 position)
@@ -303,7 +312,7 @@ namespace InGame.Bot.Perception
 
             bool isHit = Physics.Raycast(origin, direction.normalized, distance, _obstacleLayer, QueryTriggerInteraction.Ignore);
 
-            return isHit;
+            return isHit || SmokeOcclusion.IsOccluding(origin, targetPosition);
         }
     }
 }

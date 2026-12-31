@@ -474,29 +474,7 @@ MonoBehaviour:
     _targetTeam: 2
     _characterContext: {fileID: 261520171152820462}
     _botTransform: {fileID: 2743518810354485803}
-  _visionSensor:
-    _visionDistance: 50
-    _fieldOfView: 120
-    _obstacleLayer:
-      serializedVersion: 2
-      m_Bits: 1792
-    _detectionDuration: 0.5
-    _detectionRecoveryRate: 0.5
-    _headHeight: 1
-  _targetTracker:
-    _deleteDistance: 2
-    _settings:
-      _maxPredictTime: 5
-      _velocitySmoothing: 10
-      _turnSmoothing: 6
-      _speedDecay: 0
-      _turnDecay: 1.5
-      _maxYawRate: 270
-      _simulationStep: 0.1
-      _navMeshSampleDistance: 3
-  _soundSensor:
-    _validDuration: 5
-    _cancelDistance: 1
+  _perceptionData: {fileID: 11400000, guid: 31b6d7e607bf4dabb5321aed2b02f0c1, type: 2}
 --- !u!114 &1560749861909997656
 MonoBehaviour:
   m_ObjectHideFlags: 0

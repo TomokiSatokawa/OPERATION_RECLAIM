@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7257754252ccd041a33a90bc9b60ba5, type: 3}
+  m_Name: Perception_Player
+  m_EditorClassIdentifier: Assembly-CSharp::InGame.Difficulty.PerceptionData
+  _visionSensorData:
+    _visionDistance: 50
+    _fieldOfView: 120
+    _obstacleLayer:
+      serializedVersion: 2
+      m_Bits: 1792
+    _detectionDuration: 0
+    _detectionRecoveryRate: 0.0001
+    _headHeight: 0
+  _targetTrackerData:
+    _deleteDistance: 2
+    _settings:
+      _maxPredictTime: 5
+      _velocitySmoothing: 10
+      _turnSmoothing: 6
+      _speedDecay: 0
+      _turnDecay: 1.5
+      _maxYawRate: 270
+      _simulationStep: 0.01
+      _navMeshSampleDistance: 3
+  _soundSensorData:
+    _validDuration: 5
+    _cancelDistance: 1

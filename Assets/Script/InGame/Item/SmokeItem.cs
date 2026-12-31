@@ -19,6 +19,8 @@ namespace InGame.Item
             }
 
             var effect = Instantiate(_smokeEffectPrefab, transform.position, Quaternion.identity);
+            effect.gameObject.AddComponent<SmokeOcclusion>()
+                .Initialize(effect.GetComponentInChildren<SphereCollider>(true));
             var main = effect.main;
             main.startLifetime = _lifeTime;
 

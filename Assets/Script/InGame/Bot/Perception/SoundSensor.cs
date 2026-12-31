@@ -4,6 +4,7 @@ using InGame.UI;
 using UnityEngine;
 using InGame.Common;
 using InGame.Enemy;
+using InGame.Difficulty;
 
 namespace InGame.Bot.Perception
 {
@@ -24,6 +25,13 @@ namespace InGame.Bot.Perception
 
         public static event Action<SoundData> OnAddSound;
         public static event Action<int> OnRemoveSource;
+
+        public SoundSensor(SoundSensorData data)
+        {
+            _validDuration = data.ValidDuration;
+            _cancelDistance = data.CancelDistance;
+        }
+
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()

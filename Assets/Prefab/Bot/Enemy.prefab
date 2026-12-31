@@ -499,7 +499,8 @@ MonoBehaviour:
         _stopDistance: 3
         _waitSecond: 0
         _waypointGroup: {fileID: 0}
-        _isReverseDirection: 0
+        _isAnnular: 1
+        _isReverse: 0
     - rid: 7286859592749285770
       type: {class: ChaseState, ns: InGame.Enemy.StateMachine, asm: Assembly-CSharp}
       data:
@@ -654,29 +655,7 @@ MonoBehaviour:
     _targetTeam: 1
     _characterContext: {fileID: 5152441766605853890}
     _botTransform: {fileID: 6328415949865296972}
-  _visionSensor:
-    _visionDistance: 50
-    _fieldOfView: 120
-    _obstacleLayer:
-      serializedVersion: 2
-      m_Bits: 1792
-    _detectionDuration: 0.5
-    _detectionRecoveryRate: 0.5
-    _headHeight: 1
-  _targetTracker:
-    _deleteDistance: 2
-    _settings:
-      _maxPredictTime: 5
-      _velocitySmoothing: 10
-      _turnSmoothing: 6
-      _speedDecay: 0
-      _turnDecay: 1.5
-      _maxYawRate: 270
-      _simulationStep: 0.1
-      _navMeshSampleDistance: 3
-  _soundSensor:
-    _validDuration: 5
-    _cancelDistance: 1
+  _perceptionData: {fileID: 11400000, guid: 5477dfc2a75c4fcd9cef978af1b60df6, type: 2}
 --- !u!114 &5584719829867223167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -768,7 +747,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d647aebe47e0f404885618db4349586c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Bot.AimRandomizer
-  _randomAmount: 0.75
+  _randomAmount: 1
   _useDistanceScale: 1
   _baseDistance: 10
   _maxDistanceScale: 3

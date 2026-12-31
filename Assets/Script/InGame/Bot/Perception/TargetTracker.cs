@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using InGame.Difficulty;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -17,8 +18,8 @@ namespace InGame.Bot.Perception
     [System.Serializable]
     public class TargetTracker : IReadOnlyTargetTracker
     {
-        [SerializeField] private float _deleteDistance;
-        [SerializeField] private TargetPredictionSettings _settings;
+         private float _deleteDistance;
+         private TargetPredictionSettings _settings;
 
         private const float MinSlideRatio = 0.2f;
         private const float HeadOnSlideRatio = 0.7f;
@@ -47,17 +48,12 @@ namespace InGame.Bot.Perception
 
         public TrackingTarget Target => _target;
 
-        private TargetTracker(TrackingTarget target, TargetPredictionSettings settings, float deleteDistance, PerceptionBaseData baseData)
+        public TargetTracker(TrackingTarget target, PerceptionBaseData baseData,TargetTrackerData data)
         {
             _target = target;
-            _settings = settings;
+            _settings = data.Settings;
             _baseData = baseData;
-            _deleteDistance = deleteDistance;
-        }
-
-        public TargetTracker Clone(TrackingTarget target, PerceptionBaseData baseData)
-        {
-            return new(target, _settings, _deleteDistance, baseData);
+            _deleteDistance = data.DeleteDistance;
         }
 
         public void Track(Vector3 position, float deltaTime)
