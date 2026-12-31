@@ -105,6 +105,7 @@ namespace InGame.Bot.StateMachine
         private void OnDie()
         {
             _stateMachine?.StopState();
+            _controller.StopForDeath();
 
             CommandSession command = _currentCommand.Value;
             if (command == null)

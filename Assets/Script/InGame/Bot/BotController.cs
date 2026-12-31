@@ -42,6 +42,7 @@ namespace InGame.Bot
         private bool _isAlly;
         private bool _isLaserBlocked;
         private bool _isMovePaused;
+        private bool _isDead;
         private bool _allowRun;
         private bool _isRunning;
         private float _runRate;
@@ -54,6 +55,7 @@ namespace InGame.Bot
 
         public RifleData RifleData => _rifleControl.CurrentRifle;
         public bool HasArrived => !_isLaserBlocked && !_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance;
+        public bool IsMoveBlocked => _isLaserBlocked;
         public Vector3 Velocity => _agent.velocity;
         public PerceptionSystem Perception => _perceptionSystem;
 
@@ -80,6 +82,9 @@ namespace InGame.Bot
 
         private void Update()
         {
+            if (_isDead)
+                return;
+
             if (_isAlly && _agent.isOnNavMesh && _agent.hasPath &&
                 AllyLaserPathGuard.IsSegmentBlocked(transform.position, _agent.steeringTarget, _agent.radius))
             {
@@ -110,6 +115,9 @@ namespace InGame.Bot
         /// <param name="lookTarget">移動中に向き続ける対象。null なら通常の移動方向を向く</param>
         public bool SetMoveTarget(Vector3 position, bool allowRun = false, Transform lookTarget = null)
         {
+            if (_isDead)
+                return false;
+
             if (!_agent.isOnNavMesh)
             {
                 Debug.LogError($"[BotController] NavMesh上にいません: {name} / {transform.position}");
@@ -157,6 +165,19 @@ namespace InGame.Bot
             return !_isLaserBlocked && !_agent.pathPending && _agent.remainingDistance <= arrivalDistance;
         }
 
+        /// <summary>Stops navigation permanently when the bot dies.</summary>
+        public void StopForDeath()
+        {
+            _isDead = true;
+            _hasFacingTarget = false;
+            _hasMoveTarget = false;
+            if (_agent != null && _agent.isActiveAndEnabled && _agent.isOnNavMesh)
+            {
+                _agent.velocity = Vector3.zero;
+                StopMove();
+            }
+        }
+
         public void StopMove()
         {
             if (!_agent.isOnNavMesh)
@@ -187,6 +208,9 @@ namespace InGame.Bot
         /// </summary>
         public void ResumeMove()
         {
+            if (_isDead)
+                return;
+
             _isMovePaused = false;
 
             if (_agent != null && _agent.isOnNavMesh)
