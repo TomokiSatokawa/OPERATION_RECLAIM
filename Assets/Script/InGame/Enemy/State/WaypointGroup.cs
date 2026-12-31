@@ -15,12 +15,27 @@ namespace InGame.Enemy.StateMachine
         private const float RaycastOriginHeight = 5f;
         private const float RaycastDistance = 10f;
         private const float PathGizmoHeightOffset = 0.15f;
-        private const float PathGizmoLineWidth = 3f;
+        private const float PathGizmoLineWidth = 6f;
 
+        [SerializeField] private string _patrolPosId;
         [SerializeField] private List<Transform> _points = new List<Transform>();
         [SerializeField] private LayerMask _groundLayerMask = Physics.DefaultRaycastLayers;
 
+        private static Dictionary<string, WaypointGroup> _waypointGroupDataBase = new();
+        public static IReadOnlyDictionary<string, WaypointGroup> WaypointGroupDataBase => _waypointGroupDataBase;
+
         public IReadOnlyList<Transform> Points => _points;
+
+        private void Awake()
+        {
+            if (_waypointGroupDataBase.ContainsKey(_patrolPosId))
+            {
+                Debug.LogError("IDÇ™èdï°ÇµÇƒÇ¢Ç‹Ç∑");
+                return;
+            }
+
+            _waypointGroupDataBase.Add(_patrolPosId, this);
+        }
 
         public int GetNearestIndex(Vector3 position)
         {
@@ -53,7 +68,7 @@ namespace InGame.Enemy.StateMachine
 
                 Vector3 pos = _points[i].position;
                 Gizmos.color = Color.red;
-                Gizmos.DrawSphere(pos, 0.3f);
+                Gizmos.DrawSphere(pos, 0.6f);
 
                 if (i + 1 < _points.Count && _points[i + 1] != null)
                 {
@@ -112,6 +127,16 @@ namespace InGame.Enemy.StateMachine
             for (int i = 0; i + 1 < points.Length; i++)
                 Gizmos.DrawLine(points[i], points[i + 1]);
 #endif
+        }
+
+        [ContextMenu("SetChild")]
+        private void SetChild()
+        {
+            _points.Clear();
+            foreach(Transform tr in this.transform)
+            {
+                _points.Add(tr);
+            }
         }
 
         [ContextMenu("Snap Waypoints To Ground")]

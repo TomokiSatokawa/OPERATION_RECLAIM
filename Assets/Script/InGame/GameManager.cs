@@ -2,6 +2,7 @@ using System;
 using Common.UI;
 using CoreKit.SceneLoading;
 using Cysharp.Threading.Tasks;
+using InGame.UI.KeyPrompt;
 using InGame.UI.Map;
 using UnityEngine;
 
