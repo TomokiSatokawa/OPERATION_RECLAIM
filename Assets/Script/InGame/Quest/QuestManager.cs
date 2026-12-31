@@ -1,4 +1,5 @@
 using CoreKit.UI;
+using InGame.Stage;
 using InGame.Stage.SurveillanceCamera;
 using InGame.UI;
 using InGame.UI.Map;
@@ -14,6 +15,8 @@ namespace InGame.Quest
     /// </summary>
     public class QuestManager : MonoBehaviour
     {
+        private const string StartIndexKey = "QuestIndex";
+
         [SerializeField] private QuestData[] _questDatas;
         [SerializeField] private Transform _player;
         [SerializeField] private PlayerMovement _movement;
@@ -28,6 +31,7 @@ namespace InGame.Quest
         [SerializeField] private CommandSelector _commandSelector;
         [SerializeField] private SurveillanceCameraControl _surveillanceCameraControl;
         [SerializeField] private SecuritySwitch _securitySwitch;
+        [SerializeField] private LaserDeactivationZone _laserDeactivationZone;
 
         private readonly QuestProgress _progress = new();
         private readonly QuestEventBuffer _eventBuffer = new();
@@ -61,10 +65,11 @@ namespace InGame.Quest
             _moveCommandButton.onClick.AddListener(OnCommandSelected);
             _commandSelector.OnPositionSelect += OnDestinationSelected;
             _surveillanceCameraControl.OnBreak += OnSecurityCameraBraked;
-            _securitySwitch.OnInteract += OnSecuritySwitchOff;
+            if (_securitySwitch != null) _securitySwitch.OnInteract += OnSecuritySwitchOff;
+            if (_laserDeactivationZone != null) _laserDeactivationZone.OnDeactivated += OnLaserZoneDeactivated;
 
             _isRunning = true;
-            StartQuest(0);
+            StartQuest(PlayerPrefs.GetInt(StartIndexKey, 0));
         }
 
         private void Update()
@@ -111,6 +116,7 @@ namespace InGame.Quest
                 case QuestCompleteEvent.DestinationSelected:
                 case QuestCompleteEvent.BrakedSecurityCamera:
                 case QuestCompleteEvent.SecuritySwitchOff:
+                case QuestCompleteEvent.LaserZoneDeactivated:
                     break;
                 case QuestCompleteEvent.Attack:
                     if (InputService.Player.Attack.Down) _progress.AddCount();
@@ -134,6 +140,11 @@ namespace InGame.Quest
 
             if (_progress.IsComplete) StartQuest(_currentIndex + 1);
 
+        }
+
+        private void OnDisable()
+        {
+            PlayerPrefs.SetInt(StartIndexKey, _currentIndex);
         }
 
         private void StartQuest(int index)
@@ -234,6 +245,7 @@ namespace InGame.Quest
         private void OnDestinationSelected() => RecordEvent(QuestCompleteEvent.DestinationSelected);
         private void OnSecurityCameraBraked() => RecordEvent(QuestCompleteEvent.BrakedSecurityCamera);
         private void OnSecuritySwitchOff() => RecordEvent(QuestCompleteEvent.SecuritySwitchOff);
+        private void OnLaserZoneDeactivated() => RecordEvent(QuestCompleteEvent.LaserZoneDeactivated);
 
         private void OnDestroy()
         {
@@ -244,6 +256,7 @@ namespace InGame.Quest
             if (_commandSelector != null) _commandSelector.OnPositionSelect -= OnDestinationSelected;
             if (_surveillanceCameraControl != null) _surveillanceCameraControl.OnBreak -= OnSecurityCameraBraked;
             if (_securitySwitch != null) _securitySwitch.OnInteract -= OnSecuritySwitchOff;
+            if (_laserDeactivationZone != null) _laserDeactivationZone.OnDeactivated -= OnLaserZoneDeactivated;
             _onNextQuest.Dispose();
         }
 

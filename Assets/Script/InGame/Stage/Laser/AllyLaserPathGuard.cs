@@ -49,7 +49,8 @@ namespace InGame.Stage
         {
             foreach (SecurityLaser laser in _lasers)
             {
-                if (laser != null && Intersects(start, end, laser.BeamStart, laser.BeamEnd, agentRadius))
+                if (laser != null && laser.IsLaserEnabled &&
+                    Intersects(start, end, laser.BeamStart, laser.BeamEnd, agentRadius))
                     return true;
             }
 

@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using InGame.Bot;
 using InGame.Common;
 using UnityEngine;
 
@@ -14,10 +16,13 @@ namespace InGame.Stage
         [SerializeField] private LaserBase[] _targetLasers;
         [Tooltip("エリアに入ってからレーザーを一斉に解除するまでの秒数")]
         [SerializeField, Min(0f)] private float _deactivationDelay = 3f;
+        [SerializeField] private bool _requireAlly;
 
         private readonly HashSet<Collider> _collidersInZone = new();
         private Coroutine _deactivationCoroutine;
         private bool _isDeactivated;
+
+        public event Action OnDeactivated;
 
         private void Awake()
         {
@@ -47,7 +52,12 @@ namespace InGame.Stage
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.GetComponentInParent<CharacterContext>() == null)
+            CharacterContext character = other.GetComponentInParent<CharacterContext>();
+            if (character == null)
+                return;
+
+            if (_requireAlly && (character.TeamType != TeamType.Player ||
+                !character.TryGetComponent<BotController>(out _)))
                 return;
 
             if (_collidersInZone.Add(other) && _collidersInZone.Count == 1)
@@ -66,6 +76,7 @@ namespace InGame.Stage
             {
                 _isDeactivated = true;
                 SetDeactivation(true);
+                OnDeactivated?.Invoke();
                 return;
             }
 
@@ -94,6 +105,7 @@ namespace InGame.Stage
             _deactivationCoroutine = null;
             _isDeactivated = true;
             SetDeactivation(true);
+            OnDeactivated?.Invoke();
         }
 
         private void SetDeactivation(bool isDeactivated)

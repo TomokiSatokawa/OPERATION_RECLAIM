@@ -19,5 +19,6 @@ namespace InGame.Quest
         DestinationSelected = 11,
         SecuritySwitchOff = 12,
         BrakedSecurityCamera = 13,
+        LaserZoneDeactivated = 14,
     }
 }
