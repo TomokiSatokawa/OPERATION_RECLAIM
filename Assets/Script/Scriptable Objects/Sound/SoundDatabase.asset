@@ -16,7 +16,6 @@ MonoBehaviour:
   - rid: 1176120522091266339
   - rid: 1176120522091266337
   - rid: 1176120522091266340
-  - rid: 1176120522091266342
   references:
     version: 2
     RefIds:
@@ -86,11 +85,3 @@ MonoBehaviour:
         - _clip: {fileID: 8300000, guid: cc271ee1cbcd2754ca03a0a7ac260d1c, type: 3}
           _volume: 1
           _weight: 1
-    - rid: 1176120522091266342
-      type: {class: SoundDatabase/SingleClipData, ns: CoreKit.Sound, asm: CoreKit.Base}
-      data:
-        _type:
-          _definition: {fileID: 11400000, guid: 121d87b9277ee1547861505a2d9f0664, type: 2}
-          _guid: e06f6bf9bd50434da7824dd21b91a431
-        _volume: 1
-        _clip: {fileID: 8300000, guid: 667ad4d6e304b4a41974138a32d10805, type: 3}
