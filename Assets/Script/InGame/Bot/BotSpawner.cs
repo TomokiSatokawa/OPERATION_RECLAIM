@@ -51,7 +51,7 @@ namespace InGame.Bot
                     Debug.LogError($"[BotSpawner] クイック指示の登録先またはBotControllerが未設定です: {name}", this);
 
                 if (_allyMapPins != null)
-                    _allyMapPins.RegisterTrackingTarget(ally.transform);
+                    _allyMapPins.RegisterTrackingTarget(ally.transform, name);
                 else
                     Debug.LogError($"[BotSpawner] 味方ピンの登録先が未設定です: {name}", this);
             }

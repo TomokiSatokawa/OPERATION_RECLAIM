@@ -12,4 +12,10 @@ public class PinData
     [System.NonSerialized] public bool ClampCenterOnly;
     [System.NonSerialized] public float ZoomWeightMultiplier = 1f;
 
+    public PinData CopyWithInfo(string pinInfo)
+    {
+        var copy = (PinData)MemberwiseClone();
+        copy.PinInfo = pinInfo;
+        return copy;
+    }
 }

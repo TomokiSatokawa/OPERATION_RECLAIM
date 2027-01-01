@@ -62,12 +62,13 @@ namespace InGame.UI.Map
             _poolDic.Clear();
         }
 
-        public void RegisterTrackingTarget(Transform target)
+        public void RegisterTrackingTarget(Transform target, string pinInfo = null)
         {
             if (target == null)
                 return;
 
-            MapPinBase tracking = MapPinRegistry.RegisterPin(_pinData, target);
+            PinData data = pinInfo == null ? _pinData : _pinData.CopyWithInfo(pinInfo);
+            MapPinBase tracking = MapPinRegistry.RegisterPin(data, target);
             HealthControl healthControl = target.GetComponentInParent<HealthControl>();
             if (healthControl == null)
                 return;

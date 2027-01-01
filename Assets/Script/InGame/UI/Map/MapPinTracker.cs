@@ -13,6 +13,8 @@ namespace InGame.UI.Map
     /// </summary>
     public class MapPinTracker : MonoBehaviour
     {
+        private const float LabelGap = 4f;
+
         [SerializeField] private float _pinZoomWeight = 0.85f;
 
         [SerializeField] private RectTransform _rect;
@@ -107,7 +109,10 @@ namespace InGame.UI.Map
                 _rect = transform as RectTransform;
 
             if (_infoText != null)
+            {
                 _infoText.text = pinData.PinInfo;
+                _infoText.raycastTarget = false;
+            }
 
             _appearTween?.Kill();
             _image.rectTransform.localScale = _imageScale;
@@ -145,10 +150,26 @@ namespace InGame.UI.Map
             }
 
             // 指示ピンはズームや出現演出でサイズが変わっても中心を指定地点に保つ。
+            Vector2 displaySize = Vector2.Scale(icon.rect.size, icon.localScale);
             Vector2 iconSize = _target.PinData.ClampCenterOnly
                 ? Vector2.zero
-                : Vector2.Scale(icon.rect.size, icon.localScale);
+                : displaySize;
             _rect.anchoredPosition = MapPinBounds.ClampToRectangle(position, size, iconSize);
+
+            if (_infoText != null && _infoText.gameObject.activeSelf)
+                UpdateLabelPosition(size, displaySize.y);
+        }
+
+        private void UpdateLabelPosition(Vector2 mapSize, float iconHeight)
+        {
+            RectTransform label = _infoText.rectTransform;
+            Vector2 pin = _rect.anchoredPosition;
+            float halfHeight = Mathf.Max(label.rect.height, _infoText.preferredHeight) * 0.5f;
+            float offset = iconHeight * 0.5f + LabelGap + halfHeight;
+            float limitX = Mathf.Max(0f, (mapSize.x - label.rect.width) * 0.5f);
+            float x = Mathf.Clamp(pin.x, -limitX, limitX) - pin.x;
+            float y = pin.y + offset + halfHeight <= mapSize.y * 0.5f ? offset : -offset;
+            label.anchoredPosition = new Vector2(x, y);
         }
 
         private void ReturnToPool()
