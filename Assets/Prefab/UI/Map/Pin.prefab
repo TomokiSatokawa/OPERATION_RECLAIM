@@ -298,9 +298,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 184f4975b869135409c103b75f5e999a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.Map.MapPinTracker
+  _pinZoomWeight: 0.1
   _rect: {fileID: 6625326426497901470}
   _image: {fileID: 4321556072651601012}
   _hoverChecker: {fileID: 521566541791543387}
   _infoText: {fileID: 1630769510977310029}
   _range: 170
+  _useRectangularBounds: 0
   _ignorePinDataSize: 0
+  _appearDuration: 0.2
+  _appearScale: 0.65

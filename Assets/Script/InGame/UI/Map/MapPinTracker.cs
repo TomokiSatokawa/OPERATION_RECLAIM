@@ -13,6 +13,8 @@ namespace InGame.UI.Map
     /// </summary>
     public class MapPinTracker : MonoBehaviour
     {
+        [SerializeField] private float _pinZoomWeight = 0.85f;
+
         [SerializeField] private RectTransform _rect;
         [SerializeField] private Image _image;
         [SerializeField] private HoverChecker _hoverChecker;
@@ -135,7 +137,8 @@ namespace InGame.UI.Map
             // 出現演出の localScale と独立して、元のサイズからズーム倍率を反映する。
             if (_commandCamera != null)
             {
-                Vector2 zoomedSize = _baseIconSize * _commandCamera.ZoomFactor;
+                float pinScale = Mathf.Lerp(1f, _commandCamera.ZoomFactor, _pinZoomWeight);
+                Vector2 zoomedSize = _baseIconSize * pinScale;
                 if (icon.sizeDelta != zoomedSize)
                     icon.sizeDelta = zoomedSize;
             }
