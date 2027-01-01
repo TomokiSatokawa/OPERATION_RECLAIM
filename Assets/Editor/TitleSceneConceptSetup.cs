@@ -1,169 +1,75 @@
-using Common.UI;
-using Title;
+using System;
 using UnityEditor;
-using UnityEditor.SceneManagement;
-using UnityEngine.EventSystems;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
-namespace Title.Editor
+namespace OperationReclaim.Editor
 {
     /// <summary>
-    /// 承認済みのタイトル画像をTitleシーンへ反映するEditor拡張クラス
+    /// タイトルのデザイン資料から、UIで個別に参照するスプライトの範囲を登録する。
     /// </summary>
     internal static class TitleSceneConceptSetup
     {
-        private const string ScenePath = "Assets/Scenes/Title.unity";
-        private const string BackgroundPath = "Assets/Art/Title/TitleScreenBackground.png";
-        private const float ReferenceWidth = 1920f;
-        private const float ReferenceHeight = 1080f;
-        private const float PlayButtonWidth = 580f;
-        private const float PlayButtonHeight = 120f;
-        private const float PlayButtonY = 0.27f;
+        private const string Folder = "Assets/Art/Title/";
+        private const float ReferenceHeight = 941f;
+        private const float ReferenceWidth = 1672f;
+        private const float LoadoutWidth = 1670f;
+        private const float PixelsPerUnit = 100f;
+        private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
-        [MenuItem("Tools/Title/Apply Approved Concept")]
-        public static void ApplyApprovedConcept()
+        [MenuItem("Tools/Title/Import UI Sprites")]
+        private static void ImportIcons()
         {
-            Scene titleScene = SceneManager.GetSceneByName("Title");
-            if (!titleScene.IsValid() || !titleScene.isLoaded)
+            try
             {
-                titleScene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+                ImportBackground();
+                Register("TitleScreenBackground", "Emblem", 53, 156, 56, 49);
+                Register("TitleScreenBackground", "PlayIcon", 105, 421, 45, 49);
+                Register("TitleScreenBackground", "SettingsIcon", 95, 575, 62, 62);
+                Register("AllyNames", "AllyPortrait", 516, 266, 103, 107);
+                Register("AllyNames", "RankIcon", 654, 292, 52, 53);
+                Register("AllyNames", "EditIcon", 1240, 294, 46, 44);
+                Register("Loadout", "DeployIcon", 1274, 842, 56, 53);
+                Register("Loadout", "BackIcon", 72, 847, 46, 43);
+                AssetDatabase.SaveAssets();
             }
-
-            AssetDatabase.ImportAsset(BackgroundPath, ImportAssetOptions.ForceSynchronousImport);
-            Texture2D backgroundTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(BackgroundPath);
-            if (backgroundTexture == null)
+            catch (Exception exception)
             {
-                Debug.LogError($"[Title] 背景画像を読み込めません: {BackgroundPath}");
+                Debug.LogError($"[Title] アイコンの登録に失敗しました: {exception}");
+            }
+        }
+
+        private static void ImportBackground()
+        {
+            const string path = Folder + "MenuBackground.png";
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null)
+                throw new InvalidOperationException($"背景画像が見つかりません: {path}");
+
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.mipmapEnabled = false;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+        }
+
+        private static void Register(string source, string icon, int x, int y, int width, int height)
+        {
+            string path = Folder + icon + ".asset";
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(path) != null)
                 return;
-            }
 
-            SceneManager.SetActiveScene(titleScene);
-            RemoveExistingTitleObjects(titleScene);
+            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + source + ".png");
+            if (texture == null)
+                throw new InvalidOperationException($"画像が見つかりません: {source}");
 
-            Canvas canvas = CreateTitleCanvas(titleScene);
-            CreateBackground(canvas, backgroundTexture);
-            Button playButton = CreatePlayButton(canvas);
-            FadeImageControl fade = CreateFadeOverlay(canvas);
-            CreateSceneController(titleScene, playButton, fade);
-
-            EditorSceneManager.MarkSceneDirty(titleScene);
-            if (!EditorSceneManager.SaveScene(titleScene, ScenePath))
-            {
-                Debug.LogError("[Title] Titleシーンを保存できませんでした。");
-                return;
-            }
-
-        }
-
-        private static void RemoveExistingTitleObjects(Scene scene)
-        {
-            GameObject[] rootObjects = scene.GetRootGameObjects();
-            foreach (GameObject rootObject in rootObjects)
-            {
-                if (rootObject.GetComponent<Camera>() != null || rootObject.GetComponent<EventSystem>() != null)
-                    continue;
-
-                Object.DestroyImmediate(rootObject);
-            }
-        }
-
-        private static Canvas CreateTitleCanvas(Scene scene)
-        {
-            GameObject canvasObject = new GameObject(
-                "Title Canvas",
-                typeof(RectTransform),
-                typeof(Canvas),
-                typeof(CanvasScaler),
-                typeof(GraphicRaycaster));
-            SceneManager.MoveGameObjectToScene(canvasObject, scene);
-
-            Canvas canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 10;
-
-            CanvasScaler canvasScaler = canvasObject.GetComponent<CanvasScaler>();
-            canvasScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            canvasScaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
-            canvasScaler.matchWidthOrHeight = 0.5f;
-            return canvas;
-        }
-
-        private static void CreateBackground(Canvas canvas, Texture2D backgroundTexture)
-        {
-            GameObject backgroundObject = new GameObject("Background", typeof(RectTransform), typeof(RawImage));
-            backgroundObject.transform.SetParent(canvas.transform, false);
-            SetFullScreen(backgroundObject.GetComponent<RectTransform>());
-
-            RawImage backgroundImage = backgroundObject.GetComponent<RawImage>();
-            backgroundImage.texture = backgroundTexture;
-            backgroundImage.color = Color.white;
-            backgroundImage.raycastTarget = false;
-        }
-
-        private static Button CreatePlayButton(Canvas canvas)
-        {
-            GameObject buttonObject = new GameObject("Play Button", typeof(RectTransform), typeof(Image), typeof(Button));
-            buttonObject.transform.SetParent(canvas.transform, false);
-
-            RectTransform buttonTransform = buttonObject.GetComponent<RectTransform>();
-            buttonTransform.anchorMin = new Vector2(0.5f, PlayButtonY);
-            buttonTransform.anchorMax = new Vector2(0.5f, PlayButtonY);
-            buttonTransform.sizeDelta = new Vector2(PlayButtonWidth, PlayButtonHeight);
-            buttonTransform.anchoredPosition = Vector2.zero;
-
-            Image buttonImage = buttonObject.GetComponent<Image>();
-            buttonImage.color = new Color(1f, 1f, 1f, 0f);
-            buttonImage.raycastTarget = true;
-
-            Button button = buttonObject.GetComponent<Button>();
-            button.targetGraphic = buttonImage;
-            button.transition = Selectable.Transition.None;
-            Navigation navigation = button.navigation;
-            navigation.mode = Navigation.Mode.None;
-            button.navigation = navigation;
-            return button;
-        }
-
-        private static FadeImageControl CreateFadeOverlay(Canvas canvas)
-        {
-            GameObject fadeObject = new GameObject("Fade", typeof(RectTransform), typeof(Image));
-            fadeObject.transform.SetParent(canvas.transform, false);
-            SetFullScreen(fadeObject.GetComponent<RectTransform>());
-
-            Image fadeImage = fadeObject.GetComponent<Image>();
-            fadeImage.color = Color.black;
-            fadeImage.raycastTarget = false;
-
-            FadeImageControl fade = fadeObject.AddComponent<FadeImageControl>();
-            SerializedObject serializedFade = new SerializedObject(fade);
-            serializedFade.FindProperty("_image").objectReferenceValue = fadeImage;
-            serializedFade.FindProperty("_duration").floatValue = 1f;
-            serializedFade.FindProperty("_isStartFadeIn").boolValue = true;
-            serializedFade.ApplyModifiedPropertiesWithoutUndo();
-            return fade;
-        }
-
-        private static void CreateSceneController(Scene scene, Button playButton, FadeImageControl fade)
-        {
-            GameObject controllerObject = new GameObject("Title Scene Controller");
-            SceneManager.MoveGameObjectToScene(controllerObject, scene);
-            TitleSceneController controller = controllerObject.AddComponent<TitleSceneController>();
-
-            SerializedObject serializedController = new SerializedObject(controller);
-            serializedController.FindProperty("_playButton").objectReferenceValue = playButton;
-            serializedController.FindProperty("_fade").objectReferenceValue = fade;
-            serializedController.FindProperty("_inGameSceneName").stringValue = "InGame";
-            serializedController.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetFullScreen(RectTransform rectTransform)
-        {
-            rectTransform.anchorMin = Vector2.zero;
-            rectTransform.anchorMax = Vector2.one;
-            rectTransform.offsetMin = Vector2.zero;
-            rectTransform.offsetMax = Vector2.zero;
+            float scaleX = texture.width / (source == "Loadout" ? LoadoutWidth : ReferenceWidth);
+            float scaleY = texture.height / ReferenceHeight;
+            var rect = new Rect(x * scaleX, (ReferenceHeight - y - height) * scaleY,
+                width * scaleX, height * scaleY);
+            Sprite sprite = Sprite.Create(texture, rect, Center, PixelsPerUnit, 0, SpriteMeshType.FullRect);
+            sprite.name = icon;
+            AssetDatabase.CreateAsset(sprite, path);
         }
     }
 }
