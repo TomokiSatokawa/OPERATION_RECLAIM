@@ -1,6 +1,7 @@
 using CoreKit.ObjectPool;
 using CoreKit.UI;
 using DG.Tweening;
+using InGame.Command;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,6 +18,7 @@ namespace InGame.UI.Map
         [SerializeField] private HoverChecker _hoverChecker;
         [SerializeField] private TextMeshProUGUI _infoText;
         [SerializeField] private float _range;
+        [SerializeField] private bool _useRectangularBounds;
         [SerializeField] private bool _ignorePinDataSize;
         [Header("Pin出現演出")]
         [SerializeField, Min(0f), Tooltip("Pinが元の大きさになるまでの時間（秒）")]
@@ -29,11 +31,17 @@ namespace InGame.UI.Map
         private PoolObject _poolObject;
         private Tween _appearTween;
         private Vector3 _imageScale;
+        private Vector2 _baseIconSize;
+        private CommandCameraControl _commandCamera;
 
         private void Awake()
         {
             _poolObject = GetComponent<PoolObject>();
-            if (_image != null) _imageScale = _image.rectTransform.localScale;
+            if (_image != null)
+            {
+                _imageScale = _image.rectTransform.localScale;
+                _baseIconSize = _image.rectTransform.sizeDelta;
+            }
         }
 
         private void OnEnable()
@@ -47,7 +55,7 @@ namespace InGame.UI.Map
             HideInfo();
         }
 
-        private void FixedUpdate()
+        private void LateUpdate()
         {
             if (_mapCamera == null || _mapRect == null || _rect == null || _target == null)
             {
@@ -85,8 +93,13 @@ namespace InGame.UI.Map
             _image.sprite = pinData.Image;
             _image.color = pinData.Color;
 
+            _commandCamera = null;
+            if (_useRectangularBounds && _mapCamera != null)
+                _mapCamera.TryGetComponent(out _commandCamera);
+
             if (!_ignorePinDataSize)
-                _image.rectTransform.sizeDelta = Vector2.one * pinData.Size;
+                _baseIconSize = Vector2.one * pinData.Size;
+            _image.rectTransform.sizeDelta = _baseIconSize;
 
             if (_rect == null)
                 _rect = transform as RectTransform;
@@ -96,12 +109,11 @@ namespace InGame.UI.Map
 
             _appearTween?.Kill();
             _image.rectTransform.localScale = _imageScale;
+            if (_mapCamera != null && _mapRect != null && _rect != null && _target != null)
+                UpdatePosition();
+
             if (pinData.PlayAppearAnimation)
             {
-                // プール再利用時も最初の描画から指示地点で演出を開始する。
-                if (_mapCamera != null && _mapRect != null && _rect != null && _target != null)
-                    UpdatePosition();
-
                 _image.rectTransform.localScale = _imageScale * _appearScale;
                 _appearTween = _image.rectTransform.DOScale(_imageScale, _appearDuration)
                     .SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
@@ -113,7 +125,23 @@ namespace InGame.UI.Map
             Vector3 viewport = _mapCamera.WorldToViewportPoint(_target.GetPosition());
             Vector2 size = _mapRect.rect.size;
             var position = new Vector2((viewport.x - 0.5f) * size.x, (viewport.y - 0.5f) * size.y);
-            _rect.anchoredPosition = ClampToCircle(position, Vector2.zero, _range);
+            if (!_useRectangularBounds)
+            {
+                _rect.anchoredPosition = ClampToCircle(position, Vector2.zero, _range);
+                return;
+            }
+
+            RectTransform icon = _image.rectTransform;
+            // 出現演出の localScale と独立して、元のサイズからズーム倍率を反映する。
+            if (_commandCamera != null)
+            {
+                Vector2 zoomedSize = _baseIconSize * _commandCamera.ZoomFactor;
+                if (icon.sizeDelta != zoomedSize)
+                    icon.sizeDelta = zoomedSize;
+            }
+
+            Vector2 iconSize = Vector2.Scale(icon.rect.size, icon.localScale);
+            _rect.anchoredPosition = MapPinBounds.ClampToRectangle(position, size, iconSize);
         }
 
         private void ReturnToPool()
@@ -144,6 +172,22 @@ namespace InGame.UI.Map
         {
             if (_infoText != null)
                 _infoText.gameObject.SetActive(false);
+        }
+    }
+
+    /// <summary>
+    /// マップ中心から対象への方向を保ち、ピン全体が矩形内に収まる表示位置を求める。
+    /// </summary>
+    internal static class MapPinBounds
+    {
+        public static Vector2 ClampToRectangle(Vector2 position, Vector2 mapSize, Vector2 iconSize)
+        {
+            Vector2 halfExtent = (mapSize - iconSize) * 0.5f;
+            if (halfExtent.x <= 0f || halfExtent.y <= 0f)
+                return Vector2.zero;
+
+            float ratio = Mathf.Max(Mathf.Abs(position.x) / halfExtent.x, Mathf.Abs(position.y) / halfExtent.y);
+            return ratio > 1f ? position / ratio : position;
         }
     }
 }

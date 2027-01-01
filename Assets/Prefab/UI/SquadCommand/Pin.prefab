@@ -303,4 +303,5 @@ MonoBehaviour:
   _hoverChecker: {fileID: 1344026879978730391}
   _infoText: {fileID: 1766948291341256426}
   _range: 1e+27
+  _useRectangularBounds: 1
   _ignorePinDataSize: 0

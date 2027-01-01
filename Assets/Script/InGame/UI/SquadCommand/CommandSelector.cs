@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using CoreKit.UI;
 using DG.Tweening;
@@ -90,6 +90,21 @@ namespace InGame.UI.SquadCommand
                 RefreshButtons();
         }
 
+        public bool TryGetMapViewport(Vector2 screenPoint, out Vector2 viewport)
+        {
+            viewport = default;
+            if (_rect == null || _mapRect == null)
+                return false;
+
+            if (!RectTransformUtility.RectangleContainsScreenPoint(_rect, screenPoint, _uiCamera) ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(_mapRect, screenPoint, _uiCamera, out Vector2 localPoint) ||
+                !_mapRect.rect.Contains(localPoint))
+                return false;
+
+            viewport = Rect.PointToNormalized(_mapRect.rect, localPoint);
+            return true;
+        }
+
         public void MoveCommand()
         {
             BeginPosition(_moveButton);
@@ -149,12 +164,9 @@ namespace InGame.UI.SquadCommand
             if (!InputService.UI.Click.Down || !_hoverChecker.IsHovering)
                 return false;
 
-            if (!RectTransformUtility.RectangleContainsScreenPoint(_rect, screenPoint, _uiCamera) ||
-                !RectTransformUtility.ScreenPointToLocalPointInRectangle(_mapRect, screenPoint, _uiCamera, out Vector2 localPoint) ||
-                !_mapRect.rect.Contains(localPoint))
+            if (!TryGetMapViewport(screenPoint, out Vector2 viewport))
                 return false;
 
-            Vector2 viewport = Rect.PointToNormalized(_mapRect.rect, localPoint);
             Ray ray = _mapCamera.ViewportPointToRay(viewport);
             var plane = new Plane(Vector3.up, Vector3.up * _depth);
             if (!plane.Raycast(ray, out float distance))
