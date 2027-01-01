@@ -137,7 +137,8 @@ namespace InGame.UI.Map
             // 出現演出の localScale と独立して、元のサイズからズーム倍率を反映する。
             if (_commandCamera != null)
             {
-                float pinScale = Mathf.Lerp(1f, _commandCamera.ZoomFactor, _pinZoomWeight);
+                float zoomWeight = _pinZoomWeight * _target.PinData.ZoomWeightMultiplier;
+                float pinScale = Mathf.Lerp(1f, _commandCamera.ZoomFactor, zoomWeight);
                 Vector2 zoomedSize = _baseIconSize * pinScale;
                 if (icon.sizeDelta != zoomedSize)
                     icon.sizeDelta = zoomedSize;

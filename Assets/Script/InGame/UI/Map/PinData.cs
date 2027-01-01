@@ -10,4 +10,6 @@ public class PinData
     [HideInInspector] public string PinInfo = "";
     [HideInInspector] public bool PlayAppearAnimation;
     [System.NonSerialized] public bool ClampCenterOnly;
+    [System.NonSerialized] public float ZoomWeightMultiplier = 1f;
+
 }

@@ -14,6 +14,8 @@ namespace InGame.UI.SquadCommand
     /// </summary>
     public class CommandSelector : MonoBehaviour
     {
+        private const float CommandPinZoomMultiplier = 0.1f;
+
         [SerializeField] private PanelControl _panel;
         [SerializeField] private Button _moveButton;
         [SerializeField] private Button _followButton;
@@ -209,6 +211,7 @@ namespace InGame.UI.SquadCommand
                     Size = _pinData.Size,
                     PlayAppearAnimation = true,
                     ClampCenterOnly = true,
+                    ZoomWeightMultiplier = CommandPinZoomMultiplier,
                     PinInfo = $"{string.Join(",", names)}-{commandName}"
                 };
                 MapPinBase pin = MapPinRegistry.RegisterPin(data, position);
