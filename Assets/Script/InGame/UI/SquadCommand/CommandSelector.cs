@@ -208,6 +208,7 @@ namespace InGame.UI.SquadCommand
                     Color = _pinData.Color,
                     Size = _pinData.Size,
                     PlayAppearAnimation = true,
+                    ClampCenterOnly = true,
                     PinInfo = $"{string.Join(",", names)}-{commandName}"
                 };
                 MapPinBase pin = MapPinRegistry.RegisterPin(data, position);

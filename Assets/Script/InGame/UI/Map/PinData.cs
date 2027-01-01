@@ -9,4 +9,5 @@ public class PinData
 
     [HideInInspector] public string PinInfo = "";
     [HideInInspector] public bool PlayAppearAnimation;
+    [System.NonSerialized] public bool ClampCenterOnly;
 }

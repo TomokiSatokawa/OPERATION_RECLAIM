@@ -143,7 +143,10 @@ namespace InGame.UI.Map
                     icon.sizeDelta = zoomedSize;
             }
 
-            Vector2 iconSize = Vector2.Scale(icon.rect.size, icon.localScale);
+            // 指示ピンはズームや出現演出でサイズが変わっても中心を指定地点に保つ。
+            Vector2 iconSize = _target.PinData.ClampCenterOnly
+                ? Vector2.zero
+                : Vector2.Scale(icon.rect.size, icon.localScale);
             _rect.anchoredPosition = MapPinBounds.ClampToRectangle(position, size, iconSize);
         }
 
