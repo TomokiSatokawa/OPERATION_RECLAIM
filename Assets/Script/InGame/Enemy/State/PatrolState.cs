@@ -16,6 +16,11 @@ namespace InGame.Enemy.StateMachine
         private int _currentIndex;
         private int _nextIndexAddAmount;
 
+        public void SetWaypoint(WaypointGroup waypointGroup)
+        {
+            _waypointGroup = waypointGroup;
+        }
+
         public override bool CanTransition(StateContext context)
         {
             return HasWayPoint();

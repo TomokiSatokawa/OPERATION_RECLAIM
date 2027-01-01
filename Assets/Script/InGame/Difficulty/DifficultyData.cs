@@ -9,5 +9,10 @@ namespace InGame.Difficulty
         [SerializeField] private int _allyCount;
         [SerializeField] private PerceptionData _enemyPerception;
         [SerializeField] private PerceptionData _allyPerception;
+
+        public EnemyData[] Enemies => _enemies;
+        public int AllyCount => _allyCount;
+        public PerceptionData EnemyPerception => _enemyPerception;
+        public PerceptionData AllyPerception => _allyPerception;
     }
 }

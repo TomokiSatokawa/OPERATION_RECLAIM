@@ -31,6 +31,11 @@ namespace InGame.Bot.Perception
         private readonly Dictionary<CharacterContext, TrackingTarget> _trackingDictionary = new();
         private readonly List<CharacterContext> _destroyedTargets = new();
 
+        public void Initialize(PerceptionData data)
+        {
+            _perceptionData = data;
+        }
+
         private void Start()
         {
             _visionSensor = new VisionSensor(_perceptionData.VisionSensorData);

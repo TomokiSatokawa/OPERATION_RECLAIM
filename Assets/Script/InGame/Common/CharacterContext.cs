@@ -43,6 +43,11 @@ namespace InGame.Common
             //Ž‹”F“x‚Ì‚‚¢•”ˆÊ‚©‚ç”»’è‚·‚é
             Array.Sort(_visionPartDatas, (a, b) => b.Visibility.CompareTo(a.Visibility));
         }
+        
+        public void SetCharacterName(string name)
+        {
+            _name = name;
+        }
 
 #if UNITY_EDITOR
         /// <summary>

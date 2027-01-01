@@ -32,6 +32,20 @@ namespace InGame.Bot.StateMachine
         public ReadOnlyReactiveProperty<CommandSession> CurrentCommand => _currentCommand;
         public bool HasRandomizedStartPosition { get; private set; }
 
+        public void SetWaypoint(WaypointGroup waypoint)
+        {
+            foreach(var state in _enemyState)
+            {
+                if(state.GetType() != typeof(PatrolState))
+                    continue;
+
+                var patrolState = (PatrolState)state;
+                patrolState.SetWaypoint(waypoint);
+                return;
+            }
+
+            Debug.LogError("ウェイポイントを設定出来ませんでした");
+        }
 
         private void Start()
         {

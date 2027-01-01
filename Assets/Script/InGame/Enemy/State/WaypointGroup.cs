@@ -26,11 +26,17 @@ namespace InGame.Enemy.StateMachine
 
         public IReadOnlyList<Transform> Points => _points;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _waypointGroupDataBase.Clear();
+        }
+
         private void Awake()
         {
             if (_waypointGroupDataBase.ContainsKey(_patrolPosId))
             {
-                Debug.LogError("IDÇ™èdï°ÇµÇƒÇ¢Ç‹Ç∑");
+                Debug.LogError("IDÇ™èdï°ÇµÇƒÇ¢Ç‹Ç∑",this);
                 return;
             }
 
