@@ -11279,7 +11279,8 @@ MonoBehaviour:
   _targetLasers:
   - {fileID: 1026068860}
   - {fileID: 795362647}
-  _deactivationDelay: 3
+  _reactivationDelay: 3
+  _allowPlayer: 1
   _requireAlly: 1
 --- !u!65 &211208354
 BoxCollider:
@@ -28381,7 +28382,7 @@ MonoBehaviour:
   - {fileID: 2009617451}
   - {fileID: 1026068860}
   - {fileID: 795362647}
-  _deactivationDelay: 3
+  _reactivationDelay: 3
   _requireAlly: 1
 --- !u!65 &678130571
 BoxCollider:
@@ -49946,7 +49947,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InGame.Stage.LaserDeactivationZone
   _targetLasers:
   - {fileID: 2009617451}
-  _deactivationDelay: 3
+  _reactivationDelay: 3
   _requireAlly: 1
 --- !u!65 &1649131417
 BoxCollider:

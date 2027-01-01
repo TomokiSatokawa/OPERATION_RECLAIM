@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using InGame.Bot;
 using InGame.Common;
@@ -8,18 +7,19 @@ using UnityEngine;
 namespace InGame.Stage
 {
     /// <summary>
-    /// キャラクターがエリアに入ってから一定時間後に指定されたレーザーを一斉に解除します。
+    /// 入場時にレーザーを解除し、対象者全員の退場から一定時間後に再起動します。
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class LaserDeactivationZone : MonoBehaviour
     {
         [SerializeField] private LaserBase[] _targetLasers;
-        [Tooltip("エリアに入ってからレーザーを一斉に解除するまでの秒数")]
-        [SerializeField, Min(0f)] private float _deactivationDelay = 3f;
+        [Tooltip("対象者全員が退場してからレーザーを再起動するまでの秒数")]
+        [SerializeField, Min(0f)] private float _reactivationDelay = 3f;
         [SerializeField] private bool _requireAlly;
+        [Tooltip("味方Bot限定のエリアでプレイヤー本人の解除も許可する")]
+        [SerializeField] private bool _allowPlayer;
 
         private readonly HashSet<Collider> _collidersInZone = new();
-        private Coroutine _deactivationCoroutine;
         private bool _isDeactivated;
 
         public event Action OnDeactivated;
@@ -41,13 +41,14 @@ namespace InGame.Stage
 
             _collidersInZone.RemoveWhere(IsInactiveCollider);
             if (_collidersInZone.Count == 0)
-                EndDeactivation();
+                ScheduleReactivation();
         }
 
         private void OnDisable()
         {
+            CancelInvoke(nameof(Reactivate));
             _collidersInZone.Clear();
-            EndDeactivation();
+            Reactivate();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -57,7 +58,7 @@ namespace InGame.Stage
                 return;
 
             if (_requireAlly && (character.TeamType != TeamType.Player ||
-                !character.TryGetComponent<BotController>(out _)))
+                (!_allowPlayer && !character.TryGetComponent<BotController>(out _))))
                 return;
 
             if (_collidersInZone.Add(other) && _collidersInZone.Count == 1)
@@ -67,45 +68,35 @@ namespace InGame.Stage
         private void OnTriggerExit(Collider other)
         {
             if (_collidersInZone.Remove(other) && _collidersInZone.Count == 0)
-                EndDeactivation();
+                ScheduleReactivation();
         }
 
         private void BeginDeactivation()
         {
-            if (_deactivationDelay <= 0f)
-            {
-                _isDeactivated = true;
-                SetDeactivation(true);
-                OnDeactivated?.Invoke();
+            CancelInvoke(nameof(Reactivate));
+            if (_isDeactivated)
                 return;
-            }
 
-            _deactivationCoroutine = StartCoroutine(DeactivateAfterDelay());
+            _isDeactivated = true;
+            SetDeactivation(true);
+            OnDeactivated?.Invoke();
         }
 
-        private void EndDeactivation()
+        private void ScheduleReactivation()
         {
-            if (_deactivationCoroutine != null)
-            {
-                StopCoroutine(_deactivationCoroutine);
-                _deactivationCoroutine = null;
-            }
+            if (_reactivationDelay <= 0f)
+                Reactivate();
+            else
+                Invoke(nameof(Reactivate), _reactivationDelay);
+        }
 
-            if (!_isDeactivated)
+        private void Reactivate()
+        {
+            if (!_isDeactivated || _collidersInZone.Count > 0)
                 return;
 
             _isDeactivated = false;
             SetDeactivation(false);
-        }
-
-        private IEnumerator DeactivateAfterDelay()
-        {
-            yield return new WaitForSeconds(_deactivationDelay);
-
-            _deactivationCoroutine = null;
-            _isDeactivated = true;
-            SetDeactivation(true);
-            OnDeactivated?.Invoke();
         }
 
         private void SetDeactivation(bool isDeactivated)
