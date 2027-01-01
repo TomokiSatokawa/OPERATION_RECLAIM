@@ -26,6 +26,9 @@ namespace InGame.UI.Map
             MapPinRegistry.OnCreate += CreatePin;
             MapPinRegistry.OnDelete += DeletePin;
 
+            foreach (MapPinBase pin in MapPinRegistry.Pins)
+                CreatePin(pin);
+
             if (_trackingDatas == null)
                 return;
 
@@ -59,7 +62,7 @@ namespace InGame.UI.Map
             _poolDic.Clear();
         }
 
-        private void RegisterTrackingTarget(Transform target)
+        public void RegisterTrackingTarget(Transform target)
         {
             if (target == null)
                 return;
@@ -96,9 +99,12 @@ namespace InGame.UI.Map
 
         private void CreatePin(MapPinBase data)
         {
+            if (_poolDic.ContainsKey(data))
+                return;
+
             var poolObject = _poolManager.Get(_pinPrefab);
             var pin = poolObject.GetCustomComponent<MapPinTracker>();
-            pin.transform.parent = _mapRect;
+            pin.transform.SetParent(_mapRect, false);
             pin.Initialize(_camera, data, _mapRect, data.PinData);
 
             _poolDic.Add(data, poolObject);

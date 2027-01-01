@@ -29,45 +29,47 @@ namespace InGame.Player
             }
 
             foreach (BotController ally in _allies)
-            {
-                if (ally == null || _stateMachines.ContainsKey(ally))
-                {
-                    continue;
-                }
-
-                BotStateMachine stateMachine = ally.GetComponent<BotStateMachine>();
-                if (stateMachine == null)
-                {
-                    Debug.LogError($"[QuickAllyCommand] BotStateMachineが見つかりません: {ally.name}", ally);
-                    continue;
-                }
-
-                _stateMachines.Add(ally, stateMachine);
-            }
+                RegisterAlly(ally);
         }
 
         private void Update()
         {
-            if(InputService.Player.Command1.Down)
+            if (InputService.Player.Command1.Down)
                 PauseAllyMovement();
 
-            if(InputService.Player.Command2.Down)
+            if (InputService.Player.Command2.Down)
                 ResumeAllyMovement();
 
-            if(InputService.Player.Command3.Down)
+            if (InputService.Player.Command3.Down)
                 SetNearbyAlliesToFollow();
+        }
+
+        public void RegisterAlly(BotController ally)
+        {
+            if (ally == null || _stateMachines.ContainsKey(ally))
+                return;
+
+            if (!ally.TryGetComponent(out BotStateMachine stateMachine))
+            {
+                Debug.LogError($"[QuickAllyCommand] BotStateMachineが見つかりません: {ally.name}", ally);
+                return;
+            }
+
+            _stateMachines.Add(ally, stateMachine);
+            if (IsPaused)
+                ally.PauseMove();
         }
 
         public void PauseAllyMovement()
         {
-            if (IsPaused || _allies == null)
+            if (IsPaused)
             {
                 return;
             }
 
             IsPaused = true;
 
-            foreach (BotController ally in _allies)
+            foreach (BotController ally in _stateMachines.Keys)
             {
                 if (ally == null)
                 {
@@ -80,14 +82,14 @@ namespace InGame.Player
 
         public void ResumeAllyMovement()
         {
-            if (!IsPaused || _allies == null)
+            if (!IsPaused)
             {
                 return;
             }
 
             IsPaused = false;
 
-            foreach (BotController ally in _allies)
+            foreach (BotController ally in _stateMachines.Keys)
             {
                 if (ally == null)
                 {
@@ -106,17 +108,11 @@ namespace InGame.Player
                 return;
             }
 
-            if (_allies == null)
-            {
-                Debug.LogError("[QuickAllyCommand] 味方のBotControllerが設定されていません。", this);
-                return;
-            }
-
             float followRange = Mathf.Max(0f, _followRange);
             float followRangeSquared = followRange * followRange;
             CommandSession command = new(Vector3.one * float.MaxValue, FollowCommandName);
 
-            foreach (BotController ally in _allies)
+            foreach (BotController ally in _stateMachines.Keys)
             {
                 if (ally == null)
                 {
