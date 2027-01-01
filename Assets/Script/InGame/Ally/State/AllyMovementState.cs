@@ -1,6 +1,5 @@
 using InGame.Bot.StateMachine;
 using UnityEngine;
-using UnityEngine.AI;
 
 /// <summary>
 /// 移動指示を受けた味方の移動と到着を管理するクラス。
@@ -10,8 +9,6 @@ public class AllyMovementState : AllyCommandStateBase
 {
     private const float ArrivalTolerance = 0.1f;
     private const float MoveStopDistance = 0f;
-    private const float NavMeshSearchDistance = 5f;
-    private const float MaxHorizontalCorrection = 0.75f;
 
     private bool _hasMoveTarget;
 
@@ -28,13 +25,7 @@ public class AllyMovementState : AllyCommandStateBase
             return;
 
         Vector3 target = _command.GetTargetPosition(context.Bot);
-        if (NavMesh.SamplePosition(target, out NavMeshHit hit, NavMeshSearchDistance, NavMesh.AllAreas))
-        {
-            Vector3 offset = hit.position - target;
-            offset.y = 0f;
-            if (offset.sqrMagnitude <= MaxHorizontalCorrection * MaxHorizontalCorrection)
-                _hasMoveTarget = context.BotController.SetMoveTarget(hit.position, true);
-        }
+        _hasMoveTarget = StartCommandMove(context, target);
         if (!_hasMoveTarget)
         {
             context.BotController.StopMove();
@@ -50,7 +41,7 @@ public class AllyMovementState : AllyCommandStateBase
     protected override void OnUpdate(StateContext context)
     {
         if (_hasMoveTarget && !context.BotController.IsMoveBlocked &&
-            !context.BotController.HasArrivedWithinDistance(ArrivalTolerance))
+            (!context.BotController.HasArrivedWithinDistance(ArrivalTolerance) || TryContinueCommandMove(context)))
             return;
 
         _command?.RemoveAlly(context.Bot);

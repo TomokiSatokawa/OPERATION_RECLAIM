@@ -12,6 +12,9 @@ namespace InGame.Stage
         private const float LaserHalfWidth = 0.625f;
         private const float LaserHeight = 3f;
         private const float GroundTolerance = 0.5f;
+        private const float DetourStep = 8f;
+        private const float MaxDetourOffset = 40f;
+        private const float SampleRadius = 3f;
 
         private static readonly HashSet<SecurityLaser> _lasers = new();
 
@@ -43,6 +46,42 @@ namespace InGame.Stage
 
             StopAgent(agent);
             return false;
+        }
+
+        /// <summary>直行経路の左右から、前後ともレーザーに触れない経由点を探す。</summary>
+        public static bool TryFindDetour(NavMeshAgent agent, Vector3 destination, out Vector3 waypoint)
+        {
+            waypoint = default;
+            if (agent == null || !agent.isOnNavMesh)
+                return false;
+
+            Vector3 start = agent.nextPosition;
+            Vector3 side = Vector3.Cross(Vector3.up, destination - start).normalized;
+            var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+            NavMeshPath path = new();
+            for (float offset = DetourStep; offset <= MaxDetourOffset; offset += DetourStep)
+            {
+                if (TryWaypoint(destination + side * offset, out waypoint) ||
+                    TryWaypoint(destination - side * offset, out waypoint) ||
+                    TryWaypoint(start + side * offset, out waypoint) ||
+                    TryWaypoint(start - side * offset, out waypoint))
+                    return true;
+            }
+
+            return false;
+
+            bool TryWaypoint(Vector3 point, out Vector3 result)
+            {
+                result = default;
+                if (!NavMesh.SamplePosition(point, out NavMeshHit hit, SampleRadius, filter))
+                    return false;
+
+                result = hit.position;
+                return agent.CalculatePath(result, path) && path.status == NavMeshPathStatus.PathComplete &&
+                    !IsPathBlocked(path, agent.radius) &&
+                    NavMesh.CalculatePath(result, destination, filter, path) &&
+                    path.status == NavMeshPathStatus.PathComplete && !IsPathBlocked(path, agent.radius);
+            }
         }
 
         public static bool IsSegmentBlocked(Vector3 start, Vector3 end, float agentRadius)

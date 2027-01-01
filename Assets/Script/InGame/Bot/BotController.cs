@@ -148,6 +148,11 @@ namespace InGame.Bot
             return true;
         }
 
+        public bool TryFindDetour(Vector3 destination, out Vector3 waypoint)
+        {
+            return AllyLaserPathGuard.TryFindDetour(_agent, destination, out waypoint);
+        }
+
         public bool ApproachTarget(Vector3 position, Transform lookTarget = null)
         {
             return NavMesh.SamplePosition(position, out var hit, NavMeshSampleDistance, NavMesh.AllAreas)
