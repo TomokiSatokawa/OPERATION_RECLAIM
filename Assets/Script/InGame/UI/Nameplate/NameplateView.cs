@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using InGame.Bot.StateMachine;
 using InGame.Common;
+using InGame.UI.SquadCommand;
 using R3;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace InGame.UI
     public class NameplateView : MonoBehaviour
     {
         [SerializeField] private NameplateControl _prefab;
+        [SerializeField] private AllySelector _allySelector;
         [SerializeField] private CharacterContext[] _alleys;
         [SerializeField] private RectTransform _parent;
         [SerializeField] private WorldUITracker _worldUITracker;
@@ -23,12 +25,22 @@ namespace InGame.UI
         private void Start()
         {
             if (_prefab == null || _parent == null || _worldUITracker == null ||
-                _worldUITracker.WorldCamera == null || _alleys == null)
+                _worldUITracker.WorldCamera == null)
             {
                 Debug.LogError("[Nameplate] ネームプレートの生成または追従に必要な参照が未設定です。", this);
                 enabled = false;
                 return;
             }
+
+            if (_allySelector != null)
+            {
+                _allySelector.OnAllyAdded += Add;
+                foreach (BotStateMachine ally in _allySelector.Allies)
+                    Add(ally);
+            }
+
+            if (_alleys == null)
+                return;
 
             foreach (CharacterContext ally in _alleys)
             {
@@ -41,10 +53,7 @@ namespace InGame.UI
                     continue;
                 }
 
-                NameplateControl plate = Instantiate(_prefab, _parent);
-                plate.Initialize(ally.name);
-                stateMachine.CurrentCommand.Subscribe(plate.SetCommand).RegisterTo(plate.destroyCancellationToken);
-                _plates.Add(ally, plate);
+                Add(stateMachine);
             }
         }
 
@@ -70,6 +79,31 @@ namespace InGame.UI
         private void OnDisable()
         {
             SetFocus(null);
+        }
+
+        private void OnDestroy()
+        {
+            if (_allySelector != null)
+                _allySelector.OnAllyAdded -= Add;
+        }
+
+        /// <summary>追加された味方のネームプレートを生成し、指示の変更を反映する。</summary>
+        public void Add(BotStateMachine stateMachine)
+        {
+            if (stateMachine == null || stateMachine.CharacterContext == null)
+            {
+                Debug.LogError($"[Nameplate] 味方の参照が不正です: {stateMachine}", this);
+                return;
+            }
+
+            CharacterContext ally = stateMachine.CharacterContext;
+            if (_plates.ContainsKey(ally))
+                return;
+
+            NameplateControl plate = Instantiate(_prefab, _parent);
+            plate.Initialize(ally.name);
+            stateMachine.CurrentCommand.Subscribe(plate.SetCommand).RegisterTo(plate.destroyCancellationToken);
+            _plates.Add(ally, plate);
         }
 
         private void SetFocus(NameplateControl target)

@@ -26,7 +26,10 @@ namespace InGame.UI.SquadCommand
         private MultiSelectionController<AllyInfoView> _selectionController;
         private bool _initialized;
 
+        public IReadOnlyList<BotStateMachine> Allies => _allies;
+
         public event Action OnSelect;
+        public event Action<BotStateMachine> OnAllyAdded;
 
         /// <summary>クエストの表示に合わせて一覧の縦方向の表示範囲を変更する。</summary>
         public void SetQuestVisible(bool visible)
@@ -108,6 +111,7 @@ namespace InGame.UI.SquadCommand
             _allies.Add(ally);
             _views.Add(view);
             RebuildSelection();
+            OnAllyAdded?.Invoke(ally);
         }
 
         private void RebuildSelection()

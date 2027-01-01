@@ -13344,10 +13344,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGame.UI.NameplateView
   _prefab: {fileID: 8429229469847249858, guid: 0863c632bd97493408979f83d0cb918f, type: 3}
-  _alleys:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  _allySelector: {fileID: 4272559629540976608}
+  _alleys: []
   _parent: {fileID: 4268444027913830736}
   _worldUITracker: {fileID: 9068605169406707536}
   _yOffset: 0.3

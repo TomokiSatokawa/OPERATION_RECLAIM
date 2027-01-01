@@ -60048,6 +60048,10 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 7824717277194755499, guid: 6625592922c649a46a42ea28496fe570, type: 3}
+      propertyPath: _alleys.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7824717277194755499, guid: 6625592922c649a46a42ea28496fe570, type: 3}
       propertyPath: '_alleys.Array.data[0]'
       value: 
       objectReference: {fileID: 0}
