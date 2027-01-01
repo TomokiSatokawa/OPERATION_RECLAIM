@@ -11280,8 +11280,8 @@ MonoBehaviour:
   - {fileID: 1026068860}
   - {fileID: 795362647}
   _reactivationDelay: 3
-  _allowPlayer: 1
   _requireAlly: 1
+  _allowPlayer: 1
 --- !u!65 &211208354
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28384,6 +28384,7 @@ MonoBehaviour:
   - {fileID: 795362647}
   _reactivationDelay: 3
   _requireAlly: 1
+  _allowPlayer: 0
 --- !u!65 &678130571
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49949,6 +49950,7 @@ MonoBehaviour:
   - {fileID: 2009617451}
   _reactivationDelay: 3
   _requireAlly: 1
+  _allowPlayer: 0
 --- !u!65 &1649131417
 BoxCollider:
   m_ObjectHideFlags: 0
