@@ -127,6 +127,14 @@ namespace InGame.UI.SquadCommand
                 OnSelect?.Invoke(typeof(AllyRetreatState), new CommandSession(Vector3.one * float.MaxValue, _retreatCommandName));
         }
 
+        public void CancelPositionSelection()
+        {
+            if (_pendingButton == null)
+                return;
+
+            CancelPosition();
+        }
+
         private void RefreshButtons()
         {
             bool visible = isActiveAndEnabled && _panel.IsActive;

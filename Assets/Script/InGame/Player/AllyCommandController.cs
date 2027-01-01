@@ -9,12 +9,11 @@ using UnityEngine;
 namespace InGame.Player
 {
     /// <summary>
-    /// ƒvƒŒƒCƒ„[‚©‚ç–¡•ûBot‚Ö‚ÌƒRƒ}ƒ“ƒhw¦(UI•\¦Ø‘ÖAƒRƒ}ƒ“ƒhŠ„‚è“–‚ÄAI—¹‚Ì•œ‹A)‚ğŠÇ—‚·‚é
+    /// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‹ã‚‰å‘³æ–¹ã¸ã®æŒ‡ç¤ºå…¥åŠ›ã¨ã‚³ãƒãƒ³ãƒ‰ã®å‰²ã‚Šå½“ã¦ã‚’ç®¡ç†ã™ã‚‹ã€‚
     /// </summary>
     public class AllyCommandController : MonoBehaviour
     {
         [SerializeField] private BotStateMachine[] _state;
-
         [SerializeField] private PanelControl _commandSelectPanel;
         [SerializeField] private CommandSelector _commandSelector;
         [SerializeField] private AllySelector _allySelector;
@@ -24,12 +23,13 @@ namespace InGame.Player
 
         private void Awake()
         {
-            foreach (var state in _state)
+            if (_state != null)
             {
-                if (state == null)
-                    continue;
-
-                _stateMap[state.transform] = state;
+                foreach (BotStateMachine state in _state)
+                {
+                    if (state != null)
+                        _stateMap[state.transform] = state;
+                }
             }
 
             _commandSelector.OnSelect += OnSelectCommand;
@@ -37,52 +37,54 @@ namespace InGame.Player
 
         private void Update()
         {
-            if (InputService.Player.Interact.Down)
-            {
+            bool toggleRequested = InputService.Player.Interact.Down;
+
+            if (toggleRequested)
                 ToggleCommandPanel();
-            }
         }
 
         private void ToggleCommandPanel()
         {
             if (_commandSelectPanel.IsActive)
             {
+                _commandSelector.CancelPositionSelection();
                 PlayerManager.Instance.SetPlayerStatus(PlayerManager.PlayerStatus.Normal);
                 MousePointerControl.Locked();
                 _commandSelectPanel.OnHidden();
                 GameTimer.TimeScale = 1f;
+                return;
             }
-            else
-            {
-                MousePointerControl.Free();
-                PlayerManager.Instance.SetPlayerStatus(PlayerManager.PlayerStatus.UIOperation| PlayerManager.PlayerStatus.Move);
-                _commandSelectPanel.OnActive();
-                GameTimer.TimeScale = 0.2f;
-            }
+
+            MousePointerControl.Free();
+            PlayerManager.Instance.SetPlayerStatus(
+                PlayerManager.PlayerStatus.UIOperation | PlayerManager.PlayerStatus.Interact);
+            _commandSelectPanel.OnActive();
+            GameTimer.TimeScale = 0.2f;
         }
 
         private void OnSelectCommand(Type commandType, CommandSession command)
         {
             var targetStates = new List<BotStateMachine>();
-
-            var allies = _allySelector.GetCurrentSelectAlly();
-
-            if(allies.Count == 0)
+            IReadOnlyList<Transform> allies = _allySelector.GetCurrentSelectAlly();
+            if (allies.Count == 0)
             {
                 command.Cancel();
                 return;
             }
 
-            foreach (var ally in allies)
+            foreach (Transform ally in allies)
             {
-                if (!_stateMap.TryGetValue(ally.transform, out var state) || state == null)
-                    continue;
-
-                // Šù‘¶ƒRƒ}ƒ“ƒh‚©‚çŠO‚µ‚Ä‚©‚çV‚µ‚¢ƒRƒ}ƒ“ƒh‚É’Ç‰Á‚·‚é
-                for (var i = _activeCommand.Count - 1; i >= 0; i--)
+                if (!_stateMap.TryGetValue(ally, out BotStateMachine state) || state == null)
                 {
-                    _activeCommand[i].RemoveAlly(ally);
+                    if (!ally.TryGetComponent(out state))
+                        continue;
+
+                    _stateMap[ally] = state;
                 }
+
+                // å‘³æ–¹ã®å®Ÿè¡Œä¸­ã‚³ãƒãƒ³ãƒ‰ã‚’æ–°ã—ã„æŒ‡ç¤ºã¸å¼•ãç¶™ãã€‚
+                for (int i = _activeCommand.Count - 1; i >= 0; i--)
+                    _activeCommand[i].RemoveAlly(ally);
 
                 state.RequestChangeState(commandType, command);
                 command.AddAlly(ally);
@@ -96,16 +98,15 @@ namespace InGame.Player
             }
 
             _activeCommand.Add(command);
-
-            // w“Ç‚ÍƒRƒ}ƒ“ƒh‚É‚Â‚«1‰ñ‚¾‚¯
+            _allySelector.Clear();
             command.OnFinish += () =>
             {
-                foreach (var state in targetStates)
+                // åˆ¥ã®æŒ‡ç¤ºã¸ç§»ã£ãŸå‘³æ–¹ã®çŠ¶æ…‹ã‚’ã€å¤ã„ã‚³ãƒãƒ³ãƒ‰ã§ä¸Šæ›¸ãã—ãªã„ã€‚
+                foreach (BotStateMachine state in targetStates)
                 {
                     if (state == null)
                         continue;
 
-                    // ˆê•”‚Ì–¡•û‚¾‚¯•Ê‚Ìw¦‚ÉØ‚è‘Ö‚í‚Á‚½ê‡‚ÍAV‚µ‚¢ˆÚ“®‚ğ~‚ß‚È‚¢B
                     CommandSession current = state.CurrentCommand.CurrentValue;
                     if (current != null && current != command)
                         continue;
@@ -115,8 +116,6 @@ namespace InGame.Player
 
                 _activeCommand.Remove(command);
             };
-
-            _allySelector.Clear();
         }
     }
 }
