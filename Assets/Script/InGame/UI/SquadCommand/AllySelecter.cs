@@ -14,31 +14,114 @@ namespace InGame.UI.SquadCommand
     {
         [SerializeField] private AllyInfoView _prefab;
         [SerializeField] private BotStateMachine[] _allyls;
+        [SerializeField] private RectTransform _scrollArea;
+        [SerializeField] private RectTransform _heading;
+        [SerializeField] private float _questTopInset = 318f;
+        [SerializeField] private float _defaultInset = 48f;
+        [SerializeField] private float _bottomInset = 96f;
+        [SerializeField] private float _headingGap = 16f;
 
+        private readonly List<BotStateMachine> _allies = new();
+        private readonly List<AllyInfoView> _views = new();
         private MultiSelectionController<AllyInfoView> _selectionController;
+        private bool _initialized;
 
         public event Action OnSelect;
 
-        private void Start()
+        /// <summary>クエストの表示に合わせて一覧の縦方向の表示範囲を変更する。</summary>
+        public void SetQuestVisible(bool visible)
         {
-            DeleteChildren();
-            var views = new AllyInfoView[_allyls.Length];
-            for (int i = 0; i < views.Length; i++)
+            if (_scrollArea == null || _heading == null)
             {
-                int index = i;
-                views[i] = InstantiateContent(_prefab);
-                views[i].Initialize(_allyls[i]);
-                views[i].OnUnavailable += () => _selectionController.SetSelect(index, false);
+                Debug.LogError("[AllySelector] スクロール領域が設定されていません。", this);
+                return;
             }
 
-            _selectionController = new MultiSelectionController<AllyInfoView>(views);
-            foreach (AllyInfoView view in views)
-                view.OnClick += OnAllyClicked;
+            float topInset = visible ? _questTopInset : _defaultInset;
+            float headingHeight = _heading.rect.height;
+            _heading.anchoredPosition = new Vector2(_heading.anchoredPosition.x, -topInset - headingHeight / 2f);
+            _scrollArea.offsetMin = new Vector2(_scrollArea.offsetMin.x, _bottomInset);
+            _scrollArea.offsetMax = new Vector2(_scrollArea.offsetMax.x, -topInset - headingHeight - _headingGap);
+        }
+
+        private void Start()
+        {
+            Initialize();
         }
 
         private void OnDestroy()
         {
             _selectionController?.Dispose();
+            foreach (AllyInfoView view in _views)
+            {
+                if (view != null)
+                    view.OnClick -= OnAllyClicked;
+            }
+        }
+
+        /// <summary>生成済みの味方を一覧に追加する。</summary>
+        public void Add(BotStateMachine ally)
+        {
+            Initialize();
+            AddAlly(ally);
+        }
+
+        private void Initialize()
+        {
+            if (_initialized)
+                return;
+
+            _initialized = true;
+            _prefab.gameObject.SetActive(false);
+            for (int i = Content.childCount - 1; i >= 0; i--)
+            {
+                Transform child = Content.GetChild(i);
+                if (child != _prefab.transform)
+                    Destroy(child.gameObject);
+            }
+            if (_allyls == null)
+                return;
+
+            foreach (BotStateMachine ally in _allyls)
+            {
+                if (ally != null)
+                    AddAlly(ally);
+            }
+        }
+
+        private void AddAlly(BotStateMachine ally)
+        {
+            if (ally == null || ally.CharacterContext == null)
+            {
+                Debug.LogError($"[AllySelector] 味方の参照が不正です: {ally}", this);
+                return;
+            }
+
+            if (_allies.Contains(ally))
+                return;
+
+            int index = _allies.Count;
+            AllyInfoView view = InstantiateContent(_prefab);
+            view.gameObject.SetActive(true);
+            view.Initialize(ally);
+            view.OnUnavailable += () => _selectionController?.SetSelect(index, false);
+            _allies.Add(ally);
+            _views.Add(view);
+            RebuildSelection();
+        }
+
+        private void RebuildSelection()
+        {
+            int[] selected = _selectionController == null
+                ? Array.Empty<int>()
+                : new List<int>(_selectionController.GetSelectIndex()).ToArray();
+            _selectionController?.Dispose();
+            foreach (AllyInfoView view in _views)
+                view.OnClick -= OnAllyClicked;
+
+            _selectionController = new MultiSelectionController<AllyInfoView>(_views.ToArray(), selected);
+            foreach (AllyInfoView view in _views)
+                view.OnClick += OnAllyClicked;
         }
 
         public static bool CanSelect(BotStateMachine ally)
@@ -55,9 +138,9 @@ namespace InGame.UI.SquadCommand
             if (_selectionController == null)
                 return false;
 
-            for (int i = 0; i < _allyls.Length; i++)
+            for (int i = 0; i < _allies.Count; i++)
             {
-                if (_selectionController.SelectStates[i] && CanSelect(_allyls[i]))
+                if (_selectionController.SelectStates[i] && CanSelect(_allies[i]))
                     return true;
             }
 
@@ -72,7 +155,7 @@ namespace InGame.UI.SquadCommand
 
             foreach (int index in _selectionController.GetSelectIndex())
             {
-                BotStateMachine ally = _allyls[index];
+                BotStateMachine ally = _allies[index];
                 if (CanSelect(ally))
                     allies.Add(ally.transform);
             }

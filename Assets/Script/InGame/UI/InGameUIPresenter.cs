@@ -2,6 +2,7 @@ using System;
 using InGame.Player.Rifle;
 using InGame.Quest;
 using InGame.Quest.UI;
+using InGame.UI.SquadCommand;
 using R3;
 using UnityEngine;
 
@@ -18,6 +19,7 @@ namespace InGame.UI
         [SerializeField] private ReloadGageView _reloadGageView;
         [SerializeField] private QuestUIView _questUI;
         [SerializeField] private QuestManager _questManager;
+        [SerializeField] private AllySelector _allySelector;
 
         private IDisposable _bulletCountDisposable;
         private IDisposable _reloadDisposable;
@@ -38,7 +40,7 @@ namespace InGame.UI
                 return;
             }
 
-            _questManager.OnNextQuest.Subscribe(_questUI.SetQuest).RegisterTo(destroyCancellationToken);
+            _questManager.OnNextQuest.Subscribe(OnQuestChanged).RegisterTo(destroyCancellationToken);
         }
 
         private void LateUpdate()
@@ -64,6 +66,14 @@ namespace InGame.UI
             _reloadDisposable = rifle.Reloading
                    .Subscribe(x => _reloadGageView.SetReloading(x, rifle))
                    .RegisterTo(destroyCancellationToken);
+        }
+
+        private void OnQuestChanged(QuestData quest)
+        {
+            if (_allySelector != null)
+                _allySelector.SetQuestVisible(quest != null);
+
+            _questUI.SetQuest(quest);
         }
 
     }

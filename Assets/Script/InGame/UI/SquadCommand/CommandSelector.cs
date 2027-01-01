@@ -231,8 +231,8 @@ namespace InGame.UI.SquadCommand
         private const float ShakeDistance = 10f;
         private const int ShakeVibrato = 20;
         private static readonly Color DisabledColor = new Color32(155, 166, 174, 195);
-        private static readonly Color PromptColor = new Color32(255, 206, 125, 255);
-        private static readonly Color ActiveColor = new Color32(102, 240, 201, 255);
+        private static readonly Color PromptColor = new Color32(255, 222, 120, 255);
+        private static readonly Color ActiveColor = new Color32(255, 199, 31, 255);
 
         private readonly Button _button;
         private readonly HoverChecker _hover;
