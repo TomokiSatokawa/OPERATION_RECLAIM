@@ -83,8 +83,14 @@ namespace InGame.UI.Item
         internal void Expand()
         {
             FinishTransition();
+            // 収納完了は親の無効化中にも呼ばれるため、並び順は展開時に整える。
             foreach (ItemView view in _views)
+            {
+                view.transform.SetAsLastSibling();
                 view.gameObject.SetActive(true);
+            }
+
+            _selector.CurrentSelect.transform.SetAsFirstSibling();
 
             if (_views.Count <= 1 || _expandDuration <= 0f)
                 return;
@@ -137,11 +143,8 @@ namespace InGame.UI.Item
             foreach (ItemView view in _views)
             {
                 view.ResetVisuals();
-                view.transform.SetAsLastSibling();
                 view.gameObject.SetActive(view == selected);
             }
-
-            selected.transform.SetAsFirstSibling();
         }
 
         private void FinishTransition()
