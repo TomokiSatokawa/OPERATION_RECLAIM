@@ -52,9 +52,10 @@ namespace Title
             try
             {
                 UniTask fade = _fade.FadeOut();
-                UniTask scene = SceneLoader.LoadAsync(_inGameSceneName);
 
-                await UniTask.WhenAll(fade, scene);
+                await fade;
+                UniTask scene = SceneLoader.LoadAsync(_inGameSceneName);
+                await scene;
                 sceneMoved = await SceneLoader.TryMoveSceneAsync();
             }
             catch (Exception exception)
