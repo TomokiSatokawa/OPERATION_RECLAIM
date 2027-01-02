@@ -10,7 +10,8 @@ namespace Title
     /// </summary>
     public sealed class LoadoutView : MonoBehaviour
     {
-        [SerializeField] private LoadoutRowView[] _rows;
+        [SerializeField] private TitlePanelNavigator _navigator;
+        [SerializeField] private LoadoutRowView[]  _rows;
         [SerializeField] private LoadoutRowView _selected;
         [SerializeField] private TMP_Text _total;
         [SerializeField] private TMP_Text _description;
@@ -18,20 +19,7 @@ namespace Title
         [SerializeField] private Color _filledColor;
         [SerializeField] private Color _emptyColor;
 
-        private readonly ItemLoadout _loadout = new ItemLoadout();
-
-        private void Awake()
-        {
-            if (_rows == null || _rows.Length != _loadout.ItemTypes ||
-                Array.Exists(_rows, row => !row || !row.IsConfigured) ||
-                Array.IndexOf(_rows, _selected) < 0 || !_total || !_description ||
-                _segments == null || _segments.Length != ItemLoadout.Capacity ||
-                Array.Exists(_segments, segment => !segment))
-            {
-                Debug.LogError($"[Title] 持ち込み画面の設定不正: 行数={_rows?.Length}, ゲージ数={_segments?.Length}", this);
-                enabled = false;
-            }
-        }
+       [SerializeField ] private ItemLoadout _loadout = new ();
 
         private void OnEnable()
         {
@@ -42,6 +30,7 @@ namespace Title
                 row.Decreased += Decrease;
             }
 
+            _loadout.Initialize();
             Refresh();
         }
 
@@ -58,16 +47,24 @@ namespace Title
             }
         }
 
+        public void OnActive()
+        {
+            _navigator.NavigateTo(TitlePanelType.Loadout);
+        }
+
         private void Refresh()
         {
-            bool canAdd = _loadout.Total < ItemLoadout.Capacity;
+            bool canAdd = _loadout.Total < _loadout.Capacity;
             for (int i = 0; i < _rows.Length; i++)
-                _rows[i].Display(_loadout[i], canAdd, _rows[i] == _selected);
+            {
+                var view = _rows[i];
+                view.Display(_loadout[view.Type], canAdd, _rows[i] == _selected);
+            }
 
             for (int i = 0; i < _segments.Length; i++)
                 _segments[i].color = i < _loadout.Total ? _filledColor : _emptyColor;
 
-            _total.text = $"{_loadout.Total} / {ItemLoadout.Capacity}";
+            _total.text = $"{_loadout.Total} / {_loadout.Capacity}";
             _description.text = _selected.Description;
         }
 
@@ -79,13 +76,13 @@ namespace Title
 
         private void Increase(LoadoutRowView row)
         {
-            _loadout.Increase(Array.IndexOf(_rows, row));
+            _loadout.Increase(row.Type);
             Select(row);
         }
 
         private void Decrease(LoadoutRowView row)
         {
-            _loadout.Decrease(Array.IndexOf(_rows, row));
+            _loadout.Decrease(row.Type );
             Select(row);
         }
     }

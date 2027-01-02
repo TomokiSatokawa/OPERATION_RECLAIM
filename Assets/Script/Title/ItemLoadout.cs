@@ -1,38 +1,65 @@
+using System.Collections.Generic;
+using UnityEngine;
+using InGame.Item;
+using UnityEngine.Rendering;
+
 namespace Title
 {
     /// <summary>
     /// 持ち込み候補の種類別の個数を合計上限の範囲で管理する。
     /// </summary>
-    public sealed class ItemLoadout
+    [System.Serializable]
+    public sealed class  ItemLoadout
     {
-        public const int Capacity = 8;
-        private const int SmokeCount = 2;
-        private const int GrenadeCount = 3;
-        private const int CameraCount = 1;
-        private const int BombCount = 0;
+        [SerializeField] private int _capacity = 8;
+        [SerializeField] private List<ItemCount> _defaultCount = new();
 
-        private readonly int[] _counts = { SmokeCount, GrenadeCount, CameraCount, BombCount };
-
-        public int ItemTypes => _counts.Length;
-        public int Total { get; private set; } = SmokeCount + GrenadeCount + CameraCount + BombCount;
-        public int this[int index] => _counts[index];
-
-        public void Increase(int index)
+        [System.Serializable]
+        private class ItemCount
         {
-            if (Total >= Capacity)
-                return;
-
-            _counts[index]++;
-            Total++;
+            public ItemType Type;
+            public int Count;
         }
 
-        public void Decrease(int index)
+        private readonly Dictionary<ItemType, int> _counts = new();
+
+        public int Capacity => _capacity;
+        public int ItemTypes => _counts.Count;
+        public int Total => GetTotal();
+        public int this[ItemType type] => _counts[type];
+
+        public void Initialize()
         {
-            if (_counts[index] <= 0)
+            foreach(var data in _defaultCount)
+            {
+                _counts.Add(data.Type, data.Count);
+            }
+        }
+
+        public void Increase(ItemType type)
+        {
+            if (Total >= _capacity)
+                    return;
+
+            _counts[type]++;
+        }
+
+        public void Decrease(ItemType type)
+        {
+            if (_counts[type] <= 0)
                 return;
 
-            _counts[index]--;
-            Total--;
+            _counts[type]--;
+        }
+
+        private int GetTotal()
+        {
+            var result = 0;
+            foreach(var kv in _counts)
+            {
+                result += kv.Value;
+            }
+            return result;
         }
     }
 }

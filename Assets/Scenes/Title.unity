@@ -9456,6 +9456,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d053bc58bdeaafc48937b06b695a4266, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OperationReclaim.Title.LoadoutRowView
+  _type: 0
   _minus: {fileID: 830003064}
   _plus: {fileID: 830003084}
   _count: {fileID: 830003072}
@@ -10377,6 +10378,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d053bc58bdeaafc48937b06b695a4266, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OperationReclaim.Title.LoadoutRowView
+  _type: 1
   _minus: {fileID: 830004064}
   _plus: {fileID: 830004084}
   _count: {fileID: 830004072}
@@ -11298,6 +11300,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d053bc58bdeaafc48937b06b695a4266, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OperationReclaim.Title.LoadoutRowView
+  _type: 2
   _minus: {fileID: 830005064}
   _plus: {fileID: 830005084}
   _count: {fileID: 830005072}
@@ -12219,6 +12222,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d053bc58bdeaafc48937b06b695a4266, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OperationReclaim.Title.LoadoutRowView
+  _type: 3
   _minus: {fileID: 830006064}
   _plus: {fileID: 830006084}
   _count: {fileID: 830006072}
@@ -12511,6 +12515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23efde4cd2f6d8d4e84503c854418202, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OperationReclaim.Title.LoadoutView
+  _navigator: {fileID: 1706661516}
   _rows:
   - {fileID: 830003090}
   - {fileID: 830004090}
@@ -12530,6 +12535,17 @@ MonoBehaviour:
   - {fileID: 830001092}
   _filledColor: {r: 1, g: 0.86, b: 0, a: 1}
   _emptyColor: {r: 0.6, g: 0.65, b: 0.72, a: 1}
+  _loadout:
+    _capacity: 8
+    _defaultCount:
+    - Type: 0
+      Count: 2
+    - Type: 1
+      Count: 2
+    - Type: 2
+      Count: 2
+    - Type: 3
+      Count: 0
 --- !u!114 &830009001
 MonoBehaviour:
   m_ObjectHideFlags: 0

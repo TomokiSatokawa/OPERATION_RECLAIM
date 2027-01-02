@@ -1,4 +1,5 @@
 using System;
+using InGame.Item;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,6 +12,7 @@ namespace Title
     /// </summary>
     public sealed class LoadoutRowView : MonoBehaviour, IPointerEnterHandler
     {
+        [SerializeField] private ItemType _type;
         [SerializeField] private Button _minus;
         [SerializeField] private Button _plus;
         [SerializeField] private TMP_Text _count;
@@ -19,6 +21,7 @@ namespace Title
 
         public string Description => _description;
         public bool IsConfigured => _minus && _plus && _count && _highlight;
+        public ItemType Type => _type;
 
         public event Action<LoadoutRowView> Hovered;
         public event Action<LoadoutRowView> Increased;
