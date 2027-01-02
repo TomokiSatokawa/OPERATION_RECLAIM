@@ -100,6 +100,11 @@ namespace InGame.Bot
             }
 
             UpdateMoveSpeed();
+
+            // シーン遷移直後は、生成したBotのUpdateがAnimationPlayerのStartに先行することがある。
+            if (!_animationPlayer.didStart)
+                return;
+
             float gameSpeed = GameTimer.TimeScale > Mathf.Epsilon
                 ? _agent.velocity.magnitude / GameTimer.TimeScale
                 : 0f;
