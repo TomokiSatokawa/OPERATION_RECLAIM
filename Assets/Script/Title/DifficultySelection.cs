@@ -15,12 +15,12 @@ namespace Title
     /// </summary>
     public sealed class DifficultySelection
     {
-        public DifficultyLevel Confirmed { get; private set; } = DifficultyLevel.Normal;
-        public DifficultyLevel Pending { get; private set; } = DifficultyLevel.Normal;
+        public DifficultyData Confirmed { get; private set; } 
+        public DifficultyData Pending { get; private set; } 
 
-        public void Select(DifficultyLevel level)
+        public void Select(DifficultyData data)
         {
-            Pending = level;
+            Pending = data;
         }
 
         public void Confirm()
